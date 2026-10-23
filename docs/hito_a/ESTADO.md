@@ -43,6 +43,10 @@
 - **Pendiente sin tocar:** en `audit_2024q1.py`, con vab = 0, `residual_pct`/`identity_pct` valen `inf`; con `allow_nan=False` la salida falla (antes emitía `Infinity`, también inválido).
 - **Pendiente sin tocar:** `DataSource._resolve` cae del API al seed en silencio (`except DataSourceError: pass`). Para C7.
 - **Obs. 3 de la revisión (para C7):** si EPH no tiene datos (devuelve `None`/`[]` sin excepción), App B usa el índice proxy del ejército de reserva **sin aviso**. Mismo patrón que `_resolve_source`.
+- **Revisión de `8136999` (Cristian):** sin objeciones de fondo. Anotado para después:
+  - **Para C10:** hay dos listas de variables obligatorias que difieren a propósito: `data_loader.CGI_IMO_REQUIRED` (5, con OTROS_IMP; disponibilidad) y `marxian_metrics.CGI_IMO_DECOMPOSITION_VARS` (4; la descomposición no usa OTROS_IMP porque c es residuo). Revisarlas juntas cuando se elimine el residuo (H3).
+  - **Para C5:** `_check_complete` solo valida `None`; un `NaN` pasaría. Hoy no ocurre (la API manda `None` y C3 los descarta), pero el validador del contrato debe rechazar `NaN` al leer los archivos congelados.
+  - El rango del mensaje (`2 trimestres (2024-Q1 → 2024-Q4)`) puede sugerir continuidad si los huecos no son consecutivos; queda como está (la lista exacta va en `faltantes`).
 - **Obs. 5 de la revisión (anotada):** `DataSource.warnings` se acumula y nunca se vacía; hoy `serve.py` crea una instancia por pedido, así que no hay duplicados. Cuidar si se reutiliza la instancia.
 - Decisiones de esta sesión (Cristian): C2.1 «cualquier incompleto → False»; C2.2 «serie trimestral vacía»; C2.4 «`ebe_rta` también `None`; inf anotado».
 - Revisión manual de C2.2/C2.3 hecha (ver tabla). `8136999` y `47cab46` también tocan `marxian_metrics.py`: **revisión manual pendiente** de esos dos.
@@ -59,7 +63,7 @@
 - `decompose_cgi_imo_quarterly` (~líneas 170–200, `ebe = row.get("EBE", 0.0)` en ~178): cálculo por trimestre. Cubierta desde C1c por T02b–T02d; corregida en C2.2.
 
 ## Pendiente, en este orden
-1. **Revisión manual** de `8136999` y `47cab46` (tocan `marxian_metrics.py`).
+1. **Revisión manual** de `47cab46` (toca `marxian_metrics.py`). `8136999` ya revisado.
 2. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q7, Q14 respondidas; Q13 parcial; **Q6 requiere búsqueda manual** del anexo `sh_VBP_VAB` en el sitio del INDEC. Decidir Q3, Q9, Q10, Q12 y las aperturas M/N del contrato.
 3. **C4** (fuentes congeladas): **bloqueado** hasta la sesión 1 (Q3, Q4, Q6).
 4. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
