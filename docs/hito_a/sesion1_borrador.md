@@ -50,14 +50,30 @@ La **API de series** (323.1) devuelve **EBE y OINS nulos en todo el rango** e IM
 - La recomendación de `04_preguntas_abiertas.md` (congelar el CSV) queda reforzada. Falta decidir si además se congela la publicación
   del INDEC (xls/PDF) para tener la **fecha de publicación** que el CSV no informa.
 
-## Q6 — Anexo `sh_VBP_VAB`
-**No se pudo localizar en esta consulta.**
-- `https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB.xls` (y variantes `.xlsx`, minúsculas) responde `200` con una página HTML
-  de 37 KB que es la misma para cualquier ruta: es un «no encontrado» disfrazado, no el archivo.
-- Las páginas de Cuentas Nacionales del INDEC se arman con JavaScript; el HTML no trae los enlaces a los cuadros.
-- Búsqueda web del nombre exacto: sin resultados.
-→ Hay que buscarlo **a mano en el navegador** (Cuentas nacionales → Agregados macroeconómicos → «Series por sector de actividad
-económica: VBP y VAB»), anotar el nombre exacto del archivo y su fecha, y pasarlo para C4.
+## Q6 — Anexo `sh_VBP_VAB` (resuelto: link encontrado por Cristian)
+
+| Campo | Valor |
+|---|---|
+| URL | `https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB_09_26.xls` (el nombre lleva la edición: `09_26` = sep-2026) |
+| Descarga | 2026-10-23T15:39:33Z |
+| `Last-Modified` (HTTP) | Thu, 17 Sep 2026 18:53:39 GMT (coincide con «guardado» del xls: 17-sep-2026) |
+| Tamaño / SHA-256 | 792 576 bytes / `6c9677e2f8b953648a9b2a2f3377c8e440d9921cb262fbd5d53877dd36a2a396` |
+| Cuadros | 1–2: VBP a precios básicos por rama, **anual**, 2004–2025 (precios de 2004 / corrientes). 3–4: VAB a precios básicos por rama, **trimestral**, 2004–2026-T2 (precios de 2004 / corrientes). 5–6: índices de volumen y de precios implícitos |
+| Estado de los datos | 2004–2023 definitivos; **2024 provisorios**; 2025–2026 preliminares (notas al pie) |
+
+**Es la misma versión que el CSV 323.1.** El VAB total a precios corrientes (Cuadro 4) coincide **exactamente** con
+`total_general_vab_pb` del CSV en los 42 trimestres comunes (2016-T1 → 2026-T2; diferencia 0 en todos). 2024-T1 = 358 465 219,40847397 M ARS
+en ambos. → Resuelve también la parte abierta de **Q2**: el 358,5 corresponde a la edición **sep-2026** (2024 aún provisorio).
+→ El control `entre_fuentes` (CSV vs anexo) pasa con esta pareja de archivos; hay que congelarlos **juntos** en C4.
+
+### Dos hallazgos para decidir (no se implementa nada)
+1. **Los valores trimestrales están anualizados.** En el Cuadro 4, el «Total» 2024 (490,1 billones) es el **promedio** de los cuatro
+   trimestres (358,5 / 472,3 / 534,1 / 595,6), no la suma (1 960,5). Confirma la `temporalidad: anualizado` del contrato y H2:
+   sumar trimestres (como hace `decompose_cgi_imo`, T03) suma tasas anuales.
+2. **El VBP solo es anual** (Cuadros 1–2, hasta 2025). No hay VBP de 2024-T1. Calcular `CI = VBP − VAB_P` para 2024-T1 obligaría a
+   combinar un VBP anual con un VAB trimestral, lo que la **regla 5** prohíbe. Opciones para la sesión: (a) la capa de producción
+   (VBP, CI) se hace en base **anual 2024** y se rotula como tal; (b) se busca otra fuente con VBP trimestral; (c) VBP/CI quedan
+   `no_disponible` para 2024-T1. **Decisión de Pablo y Cristian.**
 
 ## Q14 / Q12 — Qué hace hoy `app/api/[[...path]]/route.js` con la CGI
 - `GET /api/cgi-imo`: si la colección `cgi_imo` está vacía o tiene más de 7 días, **corre el ingester** (`python3 -m python.indec_ingester`)
@@ -75,7 +91,7 @@ económica: VBP y VAB»), anotar el nombre exacto del archivo y su fecha, y pasa
 
 ## Para decidir en la sesión
 1. **Q3**: CSV 323.1 congelado como fuente de la capa convencional (¿y además el xls del INDEC para la fecha de publicación?).
-2. **Q6**: nombre y edición del anexo VBP/VAB (búsqueda manual).
+2. **Q6 resuelta** (`sh_VBP_VAB_09_26.xls`, misma versión que el CSV). Decidir: **VBP solo anual** → cómo se trata 2024-T1 (opciones a/b/c arriba).
 3. **Q7**: aperturas M/N pública-privada: ¿de qué fuente, o se quitan del contrato?
 4. **Q9 / Q10**: alcance temporal (solo 2024-T1 o cualquier trimestre del CSV) y formato `2024-T1` vs `2024-Q1`.
 5. **Q12**: Mongo para la cuenta: no (regla 14). Para App B: mantener o retirar.

@@ -64,7 +64,7 @@
 - `decompose_cgi_imo_quarterly` (~líneas 170–200, `ebe = row.get("EBE", 0.0)` en ~178): cálculo por trimestre. Cubierta desde C1c por T02b–T02d; corregida en C2.2.
 
 ## Pendiente, en este orden
-1. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q7, Q14 respondidas; Q13 parcial; **Q6 requiere búsqueda manual** del anexo `sh_VBP_VAB` en el sitio del INDEC. Decidir Q3, Q9, Q10, Q12 y las aperturas M/N del contrato.
+1. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q6, Q7, Q14 respondidas (anexo `sh_VBP_VAB_09_26.xls` = misma versión que el CSV 323.1); Q13 parcial. Decidir Q3, Q9, Q10, Q12, las aperturas M/N del contrato y **cómo tratar el VBP, que solo es anual** (regla 5).
 2. **C4** (fuentes congeladas): **bloqueado** hasta la sesión 1 (Q3, Q4, Q6).
 3. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
 
