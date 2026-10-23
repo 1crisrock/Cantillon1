@@ -24,6 +24,7 @@
 | C2.2 `MissingDataError` (H1) | Hecho `1122665`. 8 ocurrencias (l.159–162 y 196–199). Caller `_compute_cgi_imo`: c/v/s/ratios `None`, `quarterly = []`, motivo en `warnings`; `payloads.build_app_b` tolera `None`. T02, T02b, T02d invertidos; T02c (completo) sin cambios; T02e nuevo |
 | C2.3 errores → `warnings` (H10) | Hecho `6da5770`. `DataSource.warnings`; `has_cgi_imo/has_cou/has_eph`; 4 `except: pass` en marxian, 1 en reproduction; `serve.py` emite `warnings`. T13 invertido; golden T14 regenerado (solo la clave `warnings`) |
 | Revisión manual de `1122665` y `6da5770` (Cristian, 23-oct-2026) | Hecha. 5 observaciones: 1, 2 y 4 corregidas; 3 y 5 anotadas para C7 |
+| Revisión manual de `8136999` y `47cab46` (Cristian, 23-oct-2026) | Hecha. Sin objeciones de fondo; notas para C5 y C10. **Revisión manual de C2 completa** |
 | C2.2b (obs. 1 y 2) | Hecho `8136999`. `_check_complete`: entrada vacía → `MissingDataError`; el error lista todos los faltantes (`missing`), el warning lleva `faltantes`. T02e cambia a propósito; T02f y T02g nuevos |
 | C2.3b (obs. 4) | Hecho `47cab46`. `data_loader.error_warning`: `"<Tipo>: <mensaje>"` en los 7 puntos de C2.3. T13 y golden T14 cambian a propósito (solo el prefijo del tipo) |
 | C3 ingester (H11, H12, H14) | Hecho `c48abf9`. `_unit_for` (*_PCT → percent, IMO_JOBS → thousands_of_jobs); `publication_date = None`; nulos → `logging.warning` por serie. T05 sin xfail, T05b nuevo, T06 y T07 invertidos. Q1 respondida en `dry_run_ingester.txt` |
@@ -49,7 +50,7 @@
   - El rango del mensaje (`2 trimestres (2024-Q1 → 2024-Q4)`) puede sugerir continuidad si los huecos no son consecutivos; queda como está (la lista exacta va en `faltantes`).
 - **Obs. 5 de la revisión (anotada):** `DataSource.warnings` se acumula y nunca se vacía; hoy `serve.py` crea una instancia por pedido, así que no hay duplicados. Cuidar si se reutiliza la instancia.
 - Decisiones de esta sesión (Cristian): C2.1 «cualquier incompleto → False»; C2.2 «serie trimestral vacía»; C2.4 «`ebe_rta` también `None`; inf anotado».
-- Revisión manual de C2.2/C2.3 hecha (ver tabla). `8136999` y `47cab46` también tocan `marxian_metrics.py`: **revisión manual pendiente** de esos dos.
+- Revisión manual de C2.2/C2.3 y de C2.2b/C2.3b hecha (ver tabla).
 
 ## Notas de C3
 - **Q1 respondida** (`docs/hito_a/dry_run_ingester.txt`): la API de series manda nulos. IMB desde 2019-Q2; **EBE y OTROS_IMP en todo el rango** 2016-Q1 → 2026-Q1. No es el ingester ni Mongo.
@@ -63,10 +64,9 @@
 - `decompose_cgi_imo_quarterly` (~líneas 170–200, `ebe = row.get("EBE", 0.0)` en ~178): cálculo por trimestre. Cubierta desde C1c por T02b–T02d; corregida en C2.2.
 
 ## Pendiente, en este orden
-1. **Revisión manual** de `47cab46` (toca `marxian_metrics.py`). `8136999` ya revisado.
-2. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q7, Q14 respondidas; Q13 parcial; **Q6 requiere búsqueda manual** del anexo `sh_VBP_VAB` en el sitio del INDEC. Decidir Q3, Q9, Q10, Q12 y las aperturas M/N del contrato.
-3. **C4** (fuentes congeladas): **bloqueado** hasta la sesión 1 (Q3, Q4, Q6).
-4. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
+1. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q7, Q14 respondidas; Q13 parcial; **Q6 requiere búsqueda manual** del anexo `sh_VBP_VAB` en el sitio del INDEC. Decidir Q3, Q9, Q10, Q12 y las aperturas M/N del contrato.
+2. **C4** (fuentes congeladas): **bloqueado** hasta la sesión 1 (Q3, Q4, Q6).
+3. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
 
 ## Decisiones económicas
 Ninguna de D1a–D6 está cerrada. D1a es «propuesta». No se implementa nada que dependa de ellas.
