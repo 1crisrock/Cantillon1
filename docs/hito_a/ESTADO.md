@@ -73,4 +73,10 @@ Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `REA
 Ninguna de D1a–D6 está cerrada. D1a es «propuesta». No se implementa nada que dependa de ellas.
 
 ## Preguntas abiertas
-Q1–Q14 sin responder (ver `04_preguntas_abiertas.md`). La más urgente para no frenar C3/C4: **Q1** (`python3 -m python.indec_ingester --dry-run`, para saber dónde se corta la IMB) y **Q2** (de qué versión sale el VAB de 358,5).
+Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
+- **Respondidas (datos, no decisiones):** Q1 (`dry_run_ingester.txt`: la API manda nulos), Q2 (CSV 323.1, edición sep-2026),
+  Q6 (`sh_VBP_VAB_09_26.xls`, misma versión que el CSV), Q7 (17 ramas, nombres no uniformes, sin aperturas M/N), Q14 (lectura de `app/api/[[...path]]/route.js`).
+- **Parcial:** Q13 (coherente con revisión de vintage; confirmarlo requiere el archivo de jul-2024).
+- **A decidir en la sesión 1:** Q3, Q9, Q10, Q12, VBP solo anual, aperturas M/N. Fichas en blanco en `decisiones/`.
+- **Datos que aporta Pablo:** Q4, Q5, Q8.
+- **Sin tratar todavía:** Q11 (para C10).
