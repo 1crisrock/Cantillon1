@@ -35,3 +35,36 @@ def test_t03_suma_de_trimestres_sin_normalizar():
     uno = _decompose({"2024-Q1": f})
     dos = _decompose({"2024-Q1": f, "2024-Q2": f})
     assert round(dos["total"], 2) == round(2 * uno["total"], 2)
+
+
+# --- C1c: decompose_cgi_imo_quarterly (mismo patrón .get(x, 0.0) que T02, por trimestre) ---
+
+def _decompose_q(cgi_ts, alpha=0.5):
+    return mm.decompose_cgi_imo_quarterly(cgi_ts, imb_alpha=alpha)
+
+
+def test_t02b_trimestral_faltantes_se_convierten_en_cero():
+    """H1: trimestre con solo RTA y VAB_pb -> s = 0 y c = VAB − RTA."""
+    (r,) = _decompose_q({"2024-Q1": {"RTA": 155.3, "VAB_pb": 358.5}})
+    assert r == {
+        "q": "2024-Q1", "c": 203.2, "v": 155.3, "s": 0.0, "total": 358.5,
+        "c_v": 1.308, "s_v": 0.0, "p_prime": 0.0,
+    }
+
+
+def test_t02c_trimestral_completo_alpha_05():
+    """Trimestre completo con α = 0,5: v = RTA + α·IMB, s = EBE + (1−α)·IMB, c = residuo."""
+    (r,) = _decompose_q({"2024-Q1": _fila(100.0, 40.0, 20.0, 43.17)}, alpha=0.5)
+    assert r == {
+        "q": "2024-Q1", "c": -3.17, "v": 50.0, "s": 53.17, "total": 100.0,
+        "c_v": -0.063, "s_v": 1.063, "p_prime": 1.135,
+    }
+
+
+def test_t02d_trimestral_vacio_todo_cero():
+    """H1: trimestre sin ninguna variable -> todo 0 (ni RTA ni VAB_pb levantan error)."""
+    (r,) = _decompose_q({"2024-Q1": {}})
+    assert r == {
+        "q": "2024-Q1", "c": 0.0, "v": 0.0, "s": 0.0, "total": 0.0,
+        "c_v": None, "s_v": None, "p_prime": None,
+    }
