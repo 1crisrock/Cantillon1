@@ -60,8 +60,9 @@
 
 ## Pendiente, en este orden
 1. **Revisión manual** de `8136999` y `47cab46` (tocan `marxian_metrics.py`).
-2. **C4** (fuentes congeladas): **bloqueado** por Q2–Q4 y Q6 de `04_preguntas_abiertas.md`.
-3. C5 (núcleo: tipos y contrato) no depende de fuentes y podría adelantarse; confirmar orden con Pablo y Cristian. C6 está **bloqueado**.
+2. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q7, Q14 respondidas; Q13 parcial; **Q6 requiere búsqueda manual** del anexo `sh_VBP_VAB` en el sitio del INDEC. Decidir Q3, Q9, Q10, Q12 y las aperturas M/N del contrato.
+3. **C4** (fuentes congeladas): **bloqueado** hasta la sesión 1 (Q3, Q4, Q6).
+4. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
 
 ## Decisiones económicas
 Ninguna de D1a–D6 está cerrada. D1a es «propuesta». No se implementa nada que dependa de ellas.
