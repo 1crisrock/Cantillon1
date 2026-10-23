@@ -29,6 +29,9 @@ SEED_PATH = REPO_ROOT / "lib" / "seedData.js"
 USD_REFERENCE = 1200.0  # real-2024 ARS/USD blue reference used by the API
 USD_FACTOR = 1000.0 / USD_REFERENCE  # T ARS -> B USD (route.js factor)
 
+# CGI-IMO variables a quarter must carry to count as available (H5)
+CGI_IMO_REQUIRED = ("RTA", "EBE", "IMB", "VAB_pb", "OTROS_IMP")
+
 
 class DataSourceError(RuntimeError):
     """Raised when neither the API nor the seed dataset can satisfy a request."""
@@ -482,6 +485,10 @@ class DataSource:
             n_actual = len(actual_qs)
             if n_actual == 0:
                 return False
+            # Every quarter considered must carry all the variables the decomposition needs
+            for row in ts.values():
+                if any(row.get(var) is None for var in CGI_IMO_REQUIRED):
+                    return False
             return len(ts) >= n_actual * 0.7  # tolerate up to 30% missing quarters
         except Exception:
             return False
