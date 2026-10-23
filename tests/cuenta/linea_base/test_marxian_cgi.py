@@ -4,6 +4,11 @@ VERIFICAR antes de ejecutar: nombre/firma de `decompose_cgi_imo`, su alpha por d
 y las claves del resultado ("c", "v", "s", "total"). Si difieren, ajustar SOLO `_decompose`
 y las claves; NO cambiar los valores esperados.
 """
+import json
+
+import pytest
+
+from python import data_loader, payloads
 from python import marxian_metrics as mm
 
 
@@ -23,10 +28,11 @@ def test_t01_c_es_el_residuo_distributivo():
     assert round(d["total"], 2) == 100.0
 
 
-def test_t02_faltantes_se_convierten_en_cero():
-    """H1: sin EBE ni IMB, s = 0 y c = VAB − RTA (la fila 155,3 / 0 / 203,2 de Marxian Accounts)."""
-    d = _decompose({"2024-Q1": {"RTA": 155.3, "VAB_pb": 358.5}})
-    assert (round(d["v"], 1), round(d["s"], 1), round(d["c"], 1)) == (155.3, 0.0, 203.2)
+def test_t02_faltante_lanza_error():
+    """H1 (invertido en C2.2): sin EBE ni IMB ya no da s = 0 / c = VAB − RTA; lanza MissingDataError."""
+    with pytest.raises(mm.MissingDataError) as exc:
+        _decompose({"2024-Q1": {"RTA": 155.3, "VAB_pb": 358.5}})
+    assert (exc.value.variable, exc.value.quarter) == ("EBE", "2024-Q1")
 
 
 def test_t03_suma_de_trimestres_sin_normalizar():
@@ -43,13 +49,11 @@ def _decompose_q(cgi_ts, alpha=0.5):
     return mm.decompose_cgi_imo_quarterly(cgi_ts, imb_alpha=alpha)
 
 
-def test_t02b_trimestral_faltantes_se_convierten_en_cero():
-    """H1: trimestre con solo RTA y VAB_pb -> s = 0 y c = VAB − RTA."""
-    (r,) = _decompose_q({"2024-Q1": {"RTA": 155.3, "VAB_pb": 358.5}})
-    assert r == {
-        "q": "2024-Q1", "c": 203.2, "v": 155.3, "s": 0.0, "total": 358.5,
-        "c_v": 1.308, "s_v": 0.0, "p_prime": 0.0,
-    }
+def test_t02b_trimestral_faltante_lanza_error():
+    """H1 (invertido en C2.2): trimestre con solo RTA y VAB_pb lanza MissingDataError (antes s = 0)."""
+    with pytest.raises(mm.MissingDataError) as exc:
+        _decompose_q({"2024-Q1": {"RTA": 155.3, "VAB_pb": 358.5}})
+    assert (exc.value.variable, exc.value.quarter) == ("EBE", "2024-Q1")
 
 
 def test_t02c_trimestral_completo_alpha_05():
@@ -61,10 +65,44 @@ def test_t02c_trimestral_completo_alpha_05():
     }
 
 
-def test_t02d_trimestral_vacio_todo_cero():
-    """H1: trimestre sin ninguna variable -> todo 0 (ni RTA ni VAB_pb levantan error)."""
-    (r,) = _decompose_q({"2024-Q1": {}})
-    assert r == {
-        "q": "2024-Q1", "c": 0.0, "v": 0.0, "s": 0.0, "total": 0.0,
-        "c_v": None, "s_v": None, "p_prime": None,
-    }
+@pytest.mark.parametrize("falta", ["RTA", "EBE", "IMB", "VAB_pb"])
+def test_t02d_trimestral_cada_faltante_lanza_error(falta):
+    """H1 (invertido en C2.2): antes un trimestre vacío daba todo 0. Ahora cada variable faltante
+    lanza MissingDataError con su nombre y su trimestre, en las dos funciones."""
+    fila = _fila(100.0, 40.0, 20.0, 43.17)
+    del fila[falta]
+    for fn in (_decompose, _decompose_q):
+        with pytest.raises(mm.MissingDataError) as exc:
+            fn({"2024-Q2": fila})
+        assert (exc.value.variable, exc.value.quarter) == (falta, "2024-Q2")
+
+
+def test_t02e_caller_devuelve_none_y_warning():
+    """C2.2: _compute_cgi_imo captura MissingDataError -> c/v/s None, serie trimestral vacía,
+    motivo en warnings; build_app_b arma el payload sin romperse y sin NaN."""
+    class DS(data_loader.DataSource):
+        def cgi_imo_ts(self, period):
+            return {"2024-Q1": {"RTA": 155.3, "VAB_pb": 358.5}}
+
+        def cgi_imo_totals(self, sector="TOTAL"):
+            return None
+
+        def eph_metrics(self, period):
+            return None
+
+        def eph_quarterly(self, period):
+            return []
+
+    ds = DS(prefer_api=False)
+    flows = ds.fiscal_flows("milei", "nominal")
+    rep = mm._compute_cgi_imo("milei", "nominal", ds, flows, ds.timeseries("milei", "nominal"), 0.5)
+    dec = rep["decomposition"]["destination"]
+    assert (dec["c"], dec["v"], dec["s"], dec["total"]) == (None, None, None, None)
+    assert rep["quarterly"] == []
+    assert [r["value"] for r in rep["ratios"].values()] == [None, None, None]
+    assert rep["warnings"] == [{"fuente": "cgi_imo", "error": "CGI-IMO: falta EBE en 2024-Q1",
+                                "variable": "EBE", "trimestre": "2024-Q1"}]
+    payload = payloads.build_app_b("milei", "nominal", rep, flows)
+    kpis = {k["key"]: k["value"] for k in payload["kpis"]}
+    assert (kpis["c"], kpis["v"], kpis["s"]) == (None, None, None)
+    json.dumps(payload, allow_nan=False)

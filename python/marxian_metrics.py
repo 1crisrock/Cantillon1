@@ -120,6 +120,25 @@ def rate_of_profit(flows: dict, side: str = "destination", **maps) -> dict:
 # --------------------------------------------------------------------------- #
 # CGI-IMO decomposition — INDEC national accounts as primary source
 # --------------------------------------------------------------------------- #
+class MissingDataError(KeyError):
+    """A CGI-IMO variable needed by the decomposition is missing for a quarter (H1)."""
+
+    def __init__(self, variable: str, quarter: str):
+        self.variable = variable
+        self.quarter = quarter
+        super().__init__(f"CGI-IMO: falta {variable} en {quarter}")
+
+    def __str__(self) -> str:
+        return self.args[0]
+
+
+def _require(row: dict, variable: str, quarter: str) -> float:
+    value = row.get(variable)
+    if value is None:
+        raise MissingDataError(variable, quarter)
+    return value
+
+
 def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
                       imb_alpha: float = 0.5) -> dict:
     """Decompose using INDEC CGI-IMO data as the primary value source.
@@ -137,10 +156,10 @@ def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
     quarters = sorted(cgi_ts.keys())
     for q in quarters:
         row = cgi_ts[q]
-        total_rta += row.get("RTA", 0.0)
-        total_ebe += row.get("EBE", 0.0)
-        total_imb += row.get("IMB", 0.0)
-        total_vab += row.get("VAB_pb", 0.0)
+        total_rta += _require(row, "RTA", q)
+        total_ebe += _require(row, "EBE", q)
+        total_imb += _require(row, "IMB", q)
+        total_vab += _require(row, "VAB_pb", q)
 
     v = total_rta + imb_alpha * total_imb
     s = total_ebe + (1 - imb_alpha) * total_imb
@@ -174,10 +193,10 @@ def decompose_cgi_imo_quarterly(cgi_ts: dict[str, dict[str, float]],
     out: list[dict] = []
     for q in sorted(cgi_ts.keys()):
         row = cgi_ts[q]
-        rta = row.get("RTA", 0.0)
-        ebe = row.get("EBE", 0.0)
-        imb = row.get("IMB", 0.0)
-        vab = row.get("VAB_pb", 0.0)
+        rta = _require(row, "RTA", q)
+        ebe = _require(row, "EBE", q)
+        imb = _require(row, "IMB", q)
+        vab = _require(row, "VAB_pb", q)
 
         v = rta + imb_alpha * imb
         s = ebe + (1 - imb_alpha) * imb
@@ -282,20 +301,30 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
 def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     """CGI-IMO national accounts as primary value source."""
     cgi_ts = ds.cgi_imo_ts(period)
-    dec = decompose_cgi_imo(cgi_ts, imb_alpha)
-    quarterly = decompose_cgi_imo_quarterly(cgi_ts, imb_alpha)
+    warnings: list[dict] = []
+    try:
+        dec = decompose_cgi_imo(cgi_ts, imb_alpha)
+        quarterly = decompose_cgi_imo_quarterly(cgi_ts, imb_alpha)
+    except MissingDataError as e:
+        # Missing input -> no decomposition (None), never a zero-filled one
+        warnings.append({"fuente": "cgi_imo", "error": str(e),
+                         "variable": e.variable, "trimestre": e.quarter})
+        dec = {"side": "cgi_imo", "c": None, "v": None, "s": None, "total": None,
+               "imComponents": None, "unclassified": []}
+        quarterly = []
+    complete = dec["c"] is not None
 
     # Ratio computations use the period-level decomposition directly
     def _srv(d):
-        return {"value": round(d["s"] / d["v"], 3) if d["v"] else None,
+        return {"value": round(d["s"] / d["v"], 3) if complete and d["v"] else None,
                 "formula": "s' = s / v", **d}
 
     def _occ(d):
-        return {"value": round(d["c"] / d["v"], 3) if d["v"] else None,
+        return {"value": round(d["c"] / d["v"], 3) if complete and d["v"] else None,
                 "formula": "q = c / v", **d}
 
     def _rop(d):
-        return {"value": round(d["s"] / (d["c"] + d["v"]), 3) if (d["c"] + d["v"]) else None,
+        return {"value": round(d["s"] / (d["c"] + d["v"]), 3) if complete and (d["c"] + d["v"]) else None,
                 "formula": "p' = s / (c + v)", **d}
 
     # CGI-IMO overlay for KPIs
@@ -328,9 +357,9 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
         "reserve_army": ra,
         "eph": eph_data,
         "value_identity": {
-            "c_plus_v_plus_s": round(dec["c"] + dec["v"] + dec["s"], 2),
-            "sum_of_flows": round(dec["total"], 2),
-            "balanced": abs(dec["c"] + dec["v"] + dec["s"] - dec["total"]) < 1.0,
+            "c_plus_v_plus_s": round(dec["c"] + dec["v"] + dec["s"], 2) if complete else None,
+            "sum_of_flows": round(dec["total"], 2) if complete else None,
+            "balanced": abs(dec["c"] + dec["v"] + dec["s"] - dec["total"]) < 1.0 if complete else None,
         },
         "ratios": {
             "rate_of_surplus_value": _srv(dec),
@@ -343,6 +372,7 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
             "s": f"surplus value (EBE + {1-imb_alpha:.0%} IMB)",
         },
         "cgi_imo": cgi_imo_totals,
+        "warnings": warnings,
     }
 
 
