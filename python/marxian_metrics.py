@@ -120,23 +120,43 @@ def rate_of_profit(flows: dict, side: str = "destination", **maps) -> dict:
 # --------------------------------------------------------------------------- #
 # CGI-IMO decomposition — INDEC national accounts as primary source
 # --------------------------------------------------------------------------- #
-class MissingDataError(KeyError):
-    """A CGI-IMO variable needed by the decomposition is missing for a quarter (H1)."""
+CGI_IMO_DECOMPOSITION_VARS = ("RTA", "EBE", "IMB", "VAB_pb")
 
-    def __init__(self, variable: str, quarter: str):
-        self.variable = variable
-        self.quarter = quarter
-        super().__init__(f"CGI-IMO: falta {variable} en {quarter}")
+
+class MissingDataError(KeyError):
+    """CGI-IMO input the decomposition needs is missing (H1).
+
+    `missing` lists every (variable, quarter) gap, sorted by quarter; it is empty
+    when there are no quarters at all. `variable`/`quarter` are the first gap.
+    """
+
+    def __init__(self, missing: list[tuple[str, str]]):
+        self.missing = missing
+        self.variable, self.quarter = missing[0] if missing else (None, None)
+        super().__init__(_describe_missing(missing))
 
     def __str__(self) -> str:
         return self.args[0]
 
 
-def _require(row: dict, variable: str, quarter: str) -> float:
-    value = row.get(variable)
-    if value is None:
-        raise MissingDataError(variable, quarter)
-    return value
+def _describe_missing(missing: list[tuple[str, str]]) -> str:
+    if not missing:
+        return "CGI-IMO: no hay trimestres"
+    by_var: dict[str, list[str]] = {}
+    for variable, quarter in missing:
+        by_var.setdefault(variable, []).append(quarter)
+    parts = [f"falta {var} en {qs[0]}" if len(qs) == 1
+             else f"falta {var} en {len(qs)} trimestres ({qs[0]} → {qs[-1]})"
+             for var, qs in by_var.items()]
+    return "CGI-IMO: " + "; ".join(parts)
+
+
+def _check_complete(cgi_ts: dict[str, dict[str, float]]) -> None:
+    """Raise MissingDataError listing every gap; no quarters at all is a gap too."""
+    missing = [(var, q) for q in sorted(cgi_ts)
+               for var in CGI_IMO_DECOMPOSITION_VARS if cgi_ts[q].get(var) is None]
+    if missing or not cgi_ts:
+        raise MissingDataError(missing)
 
 
 def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
@@ -149,6 +169,7 @@ def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
 
     imb_alpha: share of IMB allocated to v (0.0–1.0, default 0.5).
     """
+    _check_complete(cgi_ts)
     total_rta = 0.0
     total_ebe = 0.0
     total_imb = 0.0
@@ -156,10 +177,10 @@ def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
     quarters = sorted(cgi_ts.keys())
     for q in quarters:
         row = cgi_ts[q]
-        total_rta += _require(row, "RTA", q)
-        total_ebe += _require(row, "EBE", q)
-        total_imb += _require(row, "IMB", q)
-        total_vab += _require(row, "VAB_pb", q)
+        total_rta += row["RTA"]
+        total_ebe += row["EBE"]
+        total_imb += row["IMB"]
+        total_vab += row["VAB_pb"]
 
     v = total_rta + imb_alpha * total_imb
     s = total_ebe + (1 - imb_alpha) * total_imb
@@ -190,13 +211,14 @@ def decompose_cgi_imo_quarterly(cgi_ts: dict[str, dict[str, float]],
     Unlike the fiscal mode which models quarterly shares from GDP/wage indexes,
     CGI-IMO provides actual quarterly national-accounts values.
     """
+    _check_complete(cgi_ts)
     out: list[dict] = []
     for q in sorted(cgi_ts.keys()):
         row = cgi_ts[q]
-        rta = _require(row, "RTA", q)
-        ebe = _require(row, "EBE", q)
-        imb = _require(row, "IMB", q)
-        vab = _require(row, "VAB_pb", q)
+        rta = row["RTA"]
+        ebe = row["EBE"]
+        imb = row["IMB"]
+        vab = row["VAB_pb"]
 
         v = rta + imb_alpha * imb
         s = ebe + (1 - imb_alpha) * imb
@@ -312,7 +334,7 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     except MissingDataError as e:
         # Missing input -> no decomposition (None), never a zero-filled one
         warnings.append({"fuente": "cgi_imo", "error": str(e),
-                         "variable": e.variable, "trimestre": e.quarter})
+                         "faltantes": [{"variable": var, "trimestre": q} for var, q in e.missing]})
         dec = {"side": "cgi_imo", "c": None, "v": None, "s": None, "total": None,
                "imComponents": None, "unclassified": []}
         quarterly = []

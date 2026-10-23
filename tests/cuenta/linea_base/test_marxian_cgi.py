@@ -100,9 +100,35 @@ def test_t02e_caller_devuelve_none_y_warning():
     assert (dec["c"], dec["v"], dec["s"], dec["total"]) == (None, None, None, None)
     assert rep["quarterly"] == []
     assert [r["value"] for r in rep["ratios"].values()] == [None, None, None]
-    assert rep["warnings"] == [{"fuente": "cgi_imo", "error": "CGI-IMO: falta EBE en 2024-Q1",
-                                "variable": "EBE", "trimestre": "2024-Q1"}]
+    # C2.2b (revisión de Cristian): el warning lista todos los faltantes, no solo el primero
+    assert rep["warnings"] == [{
+        "fuente": "cgi_imo",
+        "error": "CGI-IMO: falta EBE en 2024-Q1; falta IMB en 2024-Q1",
+        "faltantes": [{"variable": "EBE", "trimestre": "2024-Q1"},
+                      {"variable": "IMB", "trimestre": "2024-Q1"}],
+    }]
     payload = payloads.build_app_b("milei", "nominal", rep, flows)
     kpis = {k["key"]: k["value"] for k in payload["kpis"]}
     assert (kpis["c"], kpis["v"], kpis["s"]) == (None, None, None)
     json.dumps(payload, allow_nan=False)
+
+
+def test_t02f_sin_trimestres_lanza_error():
+    """C2.2b (revisión de Cristian): sin ningún trimestre ya no devuelve c = v = s = 0."""
+    for fn in (_decompose, _decompose_q):
+        with pytest.raises(mm.MissingDataError) as exc:
+            fn({})
+        assert exc.value.missing == []
+        assert str(exc.value) == "CGI-IMO: no hay trimestres"
+
+
+def test_t02g_error_lista_todos_los_faltantes():
+    """C2.2b (revisión de Cristian): el error enumera cada variable faltante en cada trimestre."""
+    fila = {"RTA": 155.3, "VAB_pb": 358.5}
+    for fn in (_decompose, _decompose_q):
+        with pytest.raises(mm.MissingDataError) as exc:
+            fn({"2024-Q1": fila, "2024-Q2": fila})
+        assert exc.value.missing == [("EBE", "2024-Q1"), ("IMB", "2024-Q1"),
+                                     ("EBE", "2024-Q2"), ("IMB", "2024-Q2")]
+        assert str(exc.value) == ("CGI-IMO: falta EBE en 2 trimestres (2024-Q1 → 2024-Q2); "
+                                  "falta IMB en 2 trimestres (2024-Q1 → 2024-Q2)")
