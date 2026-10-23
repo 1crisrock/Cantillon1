@@ -4,6 +4,8 @@ T11: nombre desconocido en department_of -> Dept III (H9). Se invertirá en C10.
 T12: cou_enhanced_value_category usa split 0.6/0.4 (H7). Se invertirá en C10.
 T13: excepción al cargar COU deja cou_available False sin rastro (H10).
 """
+import json
+
 import pytest
 
 from python import reproduction_metrics as rm
@@ -48,3 +50,5 @@ def test_t13_cou_exception_sin_rastro_cou_available_false():
     # No debe aparecer 'boom'
     s = str(out)
     assert "boom" not in s
+    # Tampoco en el payload serializado (lo que llega a la UI)
+    assert "boom" not in json.dumps(out, default=str)
