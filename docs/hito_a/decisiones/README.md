@@ -18,12 +18,12 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 ### Operativas (sesión 1; desbloquean C4)
 | ID | Tema | Estado | Ficha | Origen / insumos |
 |---|---|---|---|---|
-| Q3 | Fuente de la capa convencional (CSV 323.1, anexo, publicación INDEC) | pendiente | — | `04_preguntas_abiertas.md`; `sesion1_borrador.md` |
-| Q9 | Alcance temporal del motor (solo 2024-T1 o cualquier trimestre) | pendiente | — | `04_preguntas_abiertas.md` |
-| Q10 | Formato de trimestre (`2024-T1` / `2024-Q1`) | pendiente | — | `04_preguntas_abiertas.md` |
-| Q12 | Ingesta a Mongo (`cgi_imo`): mantener o retirar | pendiente | — | `sesion1_borrador.md` (Q14/Q12) |
-| VBP | VBP solo anual vs VAB trimestral anualizado (regla 5) | pendiente | — | `sesion1_borrador.md` (Q6, hallazgo 2) |
-| MN | Aperturas M/N pública-privada (no están en el CSV 323.1; las usa D1a) | pendiente | — | `sesion1_borrador.md` (Q7); `00_contexto.md` (regla de D1a) |
+| Q3 | Fuente de la capa convencional (CSV 323.1, anexo, publicación INDEC) | pendiente | [Q3](Q3_fuente_capa_convencional.md) | `04_preguntas_abiertas.md`; `sesion1_borrador.md` |
+| Q9 | Alcance temporal del motor (solo 2024-T1 o cualquier trimestre) | pendiente | [Q9](Q9_alcance_temporal.md) | `04_preguntas_abiertas.md` |
+| Q10 | Formato de trimestre (`2024-T1` / `2024-Q1`) | pendiente | [Q10](Q10_formato_trimestre.md) | `04_preguntas_abiertas.md` |
+| Q12 | Ingesta a Mongo (`cgi_imo`): mantener o retirar | pendiente | [Q12](Q12_ingesta_mongo.md) | `sesion1_borrador.md` (Q14/Q12) |
+| VBP | VBP solo anual vs VAB trimestral anualizado (regla 5) | pendiente | [VBP](VBP_vbp_solo_anual.md) | `sesion1_borrador.md` (Q6, hallazgo 2) |
+| MN | Aperturas M/N pública-privada (no están en el CSV 323.1; las usa D1a) | pendiente | [MN](MN_aperturas_publica_privada.md) | `sesion1_borrador.md` (Q7); `00_contexto.md` (regla de D1a) |
 
 ### Datos que aporta Pablo
 | ID | Tema | Estado | Ficha | Origen |
