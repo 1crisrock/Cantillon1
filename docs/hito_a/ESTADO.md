@@ -1,13 +1,13 @@
 # Estado del Hito A
 
-**Última actualización:** 23-oct-2026, al cerrar C3 (ingester).
+**Última actualización:** 23-oct-2026, tras la revisión manual de C2 (C2.2b, C2.3b).
 
 ## Repositorio
 - Rama: `hito-a-cuenta-referencia` (base `c7b9d77`, que es `origin/main`). **Nada publicado todavía.**
 - Commits locales de C0 (infraestructura + paquete + tests de línea base): `f948bdb`, `d6ebc96`, `b6d5a84`, `2464e08`.
 - Estructura vigente: `docs/hito_a/` (paquete), `spec/cuenta_referencia_2024T1.yaml` (contrato, **borrador con PENDIENTE**),
   `tests/cuenta/linea_base/` (tests que se ejecutan). La copia `docs/hito_a/tests_linea_base/` es solo el origen: no se edita.
-- Tests: **29 passed** con `yarn test:cuenta` (T05 ya no es `xfail` desde C3).
+- Tests: **31 passed** con `yarn test:cuenta` (T05 ya no es `xfail` desde C3).
 
 ## Hecho
 | Tarea | Estado |
@@ -23,6 +23,9 @@
 | C2.1 `has_cgi_imo` exige las 5 variables (H5) | Hecho `780b1b8`. T04 invertido; T04b control positivo. Cualquier trimestre incompleto → `False` (la regla del 70 % de trimestres no cambia) |
 | C2.2 `MissingDataError` (H1) | Hecho `1122665`. 8 ocurrencias (l.159–162 y 196–199). Caller `_compute_cgi_imo`: c/v/s/ratios `None`, `quarterly = []`, motivo en `warnings`; `payloads.build_app_b` tolera `None`. T02, T02b, T02d invertidos; T02c (completo) sin cambios; T02e nuevo |
 | C2.3 errores → `warnings` (H10) | Hecho `6da5770`. `DataSource.warnings`; `has_cgi_imo/has_cou/has_eph`; 4 `except: pass` en marxian, 1 en reproduction; `serve.py` emite `warnings`. T13 invertido; golden T14 regenerado (solo la clave `warnings`) |
+| Revisión manual de `1122665` y `6da5770` (Cristian, 23-oct-2026) | Hecha. 5 observaciones: 1, 2 y 4 corregidas; 3 y 5 anotadas para C7 |
+| C2.2b (obs. 1 y 2) | Hecho `8136999`. `_check_complete`: entrada vacía → `MissingDataError`; el error lista todos los faltantes (`missing`), el warning lleva `faltantes`. T02e cambia a propósito; T02f y T02g nuevos |
+| C2.3b (obs. 4) | Hecho `47cab46`. `data_loader.error_warning`: `"<Tipo>: <mensaje>"` en los 7 puntos de C2.3. T13 y golden T14 cambian a propósito (solo el prefijo del tipo) |
 | C3 ingester (H11, H12, H14) | Hecho `c48abf9`. `_unit_for` (*_PCT → percent, IMO_JOBS → thousands_of_jobs); `publication_date = None`; nulos → `logging.warning` por serie. T05 sin xfail, T05b nuevo, T06 y T07 invertidos. Q1 respondida en `dry_run_ingester.txt` |
 | C2.4 JSON sin NaN (H18/H23) | Hecho `05b237f`. `allow_nan=False` en `serve.py` y `audit_2024q1.py`; s_v/c_v/p_prime/ebe_rta → `None`. T10 invertido; T10b nuevo |
 
@@ -39,8 +42,10 @@
 - Por lo anterior, `MissingDataError` hoy no es alcanzable desde `serve.py`; queda como defensa (T02e la ejercita directamente).
 - **Pendiente sin tocar:** en `audit_2024q1.py`, con vab = 0, `residual_pct`/`identity_pct` valen `inf`; con `allow_nan=False` la salida falla (antes emitía `Infinity`, también inválido).
 - **Pendiente sin tocar:** `DataSource._resolve` cae del API al seed en silencio (`except DataSourceError: pass`). Para C7.
+- **Obs. 3 de la revisión (para C7):** si EPH no tiene datos (devuelve `None`/`[]` sin excepción), App B usa el índice proxy del ejército de reserva **sin aviso**. Mismo patrón que `_resolve_source`.
+- **Obs. 5 de la revisión (anotada):** `DataSource.warnings` se acumula y nunca se vacía; hoy `serve.py` crea una instancia por pedido, así que no hay duplicados. Cuidar si se reutiliza la instancia.
 - Decisiones de esta sesión (Cristian): C2.1 «cualquier incompleto → False»; C2.2 «serie trimestral vacía»; C2.4 «`ebe_rta` también `None`; inf anotado».
-- `marxian_metrics.py` cambió en C2.2 y C2.3: **revisión manual obligatoria** (AGENTS.md) pendiente.
+- Revisión manual de C2.2/C2.3 hecha (ver tabla). `8136999` y `47cab46` también tocan `marxian_metrics.py`: **revisión manual pendiente** de esos dos.
 
 ## Notas de C3
 - **Q1 respondida** (`docs/hito_a/dry_run_ingester.txt`): la API de series manda nulos. IMB desde 2019-Q2; **EBE y OTROS_IMP en todo el rango** 2016-Q1 → 2026-Q1. No es el ingester ni Mongo.
@@ -54,7 +59,7 @@
 - `decompose_cgi_imo_quarterly` (~líneas 170–200, `ebe = row.get("EBE", 0.0)` en ~178): cálculo por trimestre. Cubierta desde C1c por T02b–T02d; corregida en C2.2.
 
 ## Pendiente, en este orden
-1. **Revisión manual** de los diffs de `marxian_metrics.py` (`1122665`, `6da5770`).
+1. **Revisión manual** de `8136999` y `47cab46` (tocan `marxian_metrics.py`).
 2. **C4** (fuentes congeladas): **bloqueado** por Q2–Q4 y Q6 de `04_preguntas_abiertas.md`.
 3. C5 (núcleo: tipos y contrato) no depende de fuentes y podría adelantarse; confirmar orden con Pablo y Cristian. C6 está **bloqueado**.
 
