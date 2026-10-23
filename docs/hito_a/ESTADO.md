@@ -69,6 +69,7 @@
 3. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
 
 ## Decisiones económicas
+Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
 Ninguna de D1a–D6 está cerrada. D1a es «propuesta». No se implementa nada que dependa de ellas.
 
 ## Preguntas abiertas

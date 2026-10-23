@@ -18,6 +18,7 @@ el trabajo sin depender de ninguna conversación previa.
 | 5 | `03_tests_caracterizacion.md` | Tests T01–T15 que fijan el comportamiento actual |
 | 6 | `04_preguntas_abiertas.md` | Lo que hay que resolver con datos o con Pablo antes de seguir |
 | 7 | `05_prompts.md` | **Un prompt por commit (C0–C11)**, listos para pegar en el agente |
+| – | `decisiones/` | Fichas de decisión (Q y D1a–D6): índice en `decisiones/README.md`, formato en `_plantilla.md` |
 | – | `contrato_cuenta_referencia_2024T1.yaml` | Borrador del contrato de datos → `spec/` |
 | – | `tests_linea_base/*.py` | Tests ejecutables de la línea base → `tests/cuenta/linea_base/` |
 
