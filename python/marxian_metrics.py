@@ -238,22 +238,25 @@ def compute_all(period: str = "milei", mode: str = "nominal",
     resolved_source = _resolve_source(source, period, ds)
 
     if resolved_source == "cgi_imo":
-        return _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha)
+        report = _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha)
     else:
-        return _compute_fiscal(period, mode, ds, flows, series_rows)
+        report = _compute_fiscal(period, mode, ds, flows, series_rows)
+    report["warnings"] = [*ds.warnings, *report["warnings"]]
+    return report
 
 
 def _compute_fiscal(period, mode, ds, flows, series_rows):
     """Original fiscal-flow based computation."""
     decompositions = {"destination": decompose(flows, "destination"), "source": decompose(flows, "source")}
     dest = decompositions["destination"]
+    warnings: list[dict] = []
 
     # CGI-IMO overlay: fetch INDEC data when available
     cgi_imo = None
     try:
         cgi_imo = ds.cgi_imo_totals()
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append({"fuente": "cgi_imo", "error": str(e)})
 
     # EPH data: prefer real microdata over proxy index
     eph_data = None
@@ -261,8 +264,8 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
     try:
         eph_data = ds.eph_metrics(period)
         eph_quarterly = ds.eph_quarterly(period)
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append({"fuente": "eph", "error": str(e)})
 
     if eph_quarterly:
         ra = reserve_army_eph(eph_quarterly)
@@ -295,6 +298,7 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
             "s": "surplus value (capture above reproduction)",
         },
         "cgi_imo": cgi_imo,
+        "warnings": warnings,
     }
 
 
@@ -331,8 +335,8 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     cgi_imo_totals = None
     try:
         cgi_imo_totals = ds.cgi_imo_totals()
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append({"fuente": "cgi_imo", "error": str(e)})
 
     # EPH data: prefer real microdata over proxy index
     eph_data = None
@@ -340,8 +344,8 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     try:
         eph_data = ds.eph_metrics(period)
         eph_quarterly = ds.eph_quarterly(period)
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append({"fuente": "eph", "error": str(e)})
 
     if eph_quarterly:
         ra = reserve_army_eph(eph_quarterly)

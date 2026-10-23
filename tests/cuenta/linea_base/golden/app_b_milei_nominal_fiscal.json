@@ -620,7 +620,8 @@
         "balanced": true,
         "c_plus_v_plus_s": 84.0,
         "sum_of_flows": 84.0
-      }
+      },
+      "warnings": []
     },
     "reserveArmy": [
       {
@@ -766,5 +767,6 @@
   },
   "period": "milei",
   "real_term": 100,
-  "source": "fiscal"
+  "source": "fiscal",
+  "warnings": []
 }

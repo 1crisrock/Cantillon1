@@ -2,7 +2,7 @@
 
 T11: nombre desconocido en department_of -> Dept III (H9). Se invertirá en C10.
 T12: cou_enhanced_value_category usa split 0.6/0.4 (H7). Se invertirá en C10.
-T13: excepción al cargar COU deja cou_available False sin rastro (H10).
+T13: excepción al cargar COU deja cou_available False (H10). Invertido en C2.3: el error queda en warnings.
 """
 import json
 
@@ -35,8 +35,8 @@ def test_t12_cou_enhanced_value_category_split_60_40():
     assert res[1]["vab"] == pytest.approx(200.0)
 
 
-def test_t13_cou_exception_sin_rastro_cou_available_false():
-    """H10: excepción de COU -> cou_available False y sin campo con el error."""
+def test_t13_cou_exception_queda_en_warnings():
+    """H10 (invertido en C2.3): excepción de COU -> cou_available False, con el error en warnings."""
     class DummyDS(data_loader.DataSource):
         def cou_matrix(self, year=2018):
             raise Exception("boom")
@@ -44,11 +44,8 @@ def test_t13_cou_exception_sin_rastro_cou_available_false():
     ds = DummyDS()
     out = rm.compute_all(period="milei", mode="nominal", ds=ds)
     assert out.get("cou_available") is False
-    # Sin rastro del error en el resultado
+    assert {"fuente": "cou", "error": "boom"} in out["warnings"]
+    # El error viaja en warnings, no en claves sueltas
     assert "cou_error" not in out
     assert "error" not in out
-    # No debe aparecer 'boom'
-    s = str(out)
-    assert "boom" not in s
-    # Tampoco en el payload serializado (lo que llega a la UI)
-    assert "boom" not in json.dumps(out, default=str)
+    assert "boom" in json.dumps(out, default=str)

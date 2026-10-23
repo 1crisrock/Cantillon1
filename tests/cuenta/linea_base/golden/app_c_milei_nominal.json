@@ -665,7 +665,13 @@
             "v": 0.0
           }
         }
-      }
+      },
+      "warnings": [
+        {
+          "error": "COU no disponible (golden T14)",
+          "fuente": "cou"
+        }
+      ]
     },
     "sankey": {
       "col_totals": {
@@ -1103,5 +1109,11 @@
   },
   "period": "milei",
   "real_term": 100,
-  "source": "auto"
+  "source": "auto",
+  "warnings": [
+    {
+      "error": "COU no disponible (golden T14)",
+      "fuente": "cou"
+    }
+  ]
 }

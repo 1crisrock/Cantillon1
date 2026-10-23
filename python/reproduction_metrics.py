@@ -359,10 +359,12 @@ def compute_all(period: str = "milei", mode: str = "nominal",
 
     # Try to load COU data for enhanced analysis
     cou = None
+    warnings: list[dict] = []
     try:
         cou = ds.cou_matrix(2018)
-    except Exception:
-        pass  # Fall back to hardcoded assignments
+    except Exception as e:
+        # Fall back to hardcoded assignments, but leave the reason visible (H10)
+        warnings.append({"fuente": "cou", "error": str(e)})
 
     # Build enhanced flows if COU available
     if cou:
@@ -380,6 +382,7 @@ def compute_all(period: str = "milei", mode: str = "nominal",
         "simple_reproduction": simple_reproduction(flows),
         "expanded_reproduction": expanded_reproduction(flows, accumulation_rate),
         "pipeline": build_pipeline(flows),
+        "warnings": [*ds.warnings, *warnings],
     }
 
     # Add COU-enhanced metrics if available

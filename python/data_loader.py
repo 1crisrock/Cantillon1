@@ -296,6 +296,11 @@ class DataSource:
             prefer_api = os.environ.get("CANTILLON_PREFER_API", "1") != "0"
         self.client = CantillonClient(api_url) if (api_url or prefer_api) else None
         self.prefer_api = prefer_api and self.client is not None
+        # Errors behind an availability check, surfaced in the engine payloads (H10)
+        self.warnings: list[dict] = []
+
+    def _warn(self, fuente: str, exc: Exception) -> None:
+        self.warnings.append({"fuente": fuente, "error": str(exc)})
 
     def _resolve(self, api_call, seed_call):
         if self.prefer_api:
@@ -490,7 +495,8 @@ class DataSource:
                 if any(row.get(var) is None for var in CGI_IMO_REQUIRED):
                     return False
             return len(ts) >= n_actual * 0.7  # tolerate up to 30% missing quarters
-        except Exception:
+        except Exception as e:
+            self._warn("cgi_imo", e)
             return False
 
     def cou_matrix(self, year: int = 2018) -> dict:
@@ -519,7 +525,8 @@ class DataSource:
         try:
             self.cou_matrix(2018)
             return True
-        except Exception:
+        except Exception as e:
+            self._warn("cou", e)
             return False
 
     def eph_metrics(self, period: str) -> dict | None:
@@ -561,7 +568,8 @@ class DataSource:
         try:
             result = self.eph_metrics("milei")
             return result is not None and result.get("quarter_count", 0) > 0
-        except Exception:
+        except Exception as e:
+            self._warn("eph", e)
             return False
 
 
