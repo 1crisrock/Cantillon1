@@ -60,14 +60,23 @@ def test_t09_identity_value_siempre_ok(monkeypatch, alpha):
     assert r["metrics"]["c"] == r["metrics"]["otros_imp"]
 
 
-def test_t10_nan_en_el_json(monkeypatch):
-    """H18: con v = 0, s_v es NaN y json.dumps emite 'NaN' (JSON inválido para JSON.parse)."""
+def test_t10_sin_nan_en_el_json(monkeypatch):
+    """H18 (invertido en C2.4): con v = 0, s_v/c_v/p_prime (y ebe_rta, rta = 0) son None, no NaN,
+    y el resultado se serializa con allow_nan=False."""
     sin_red(monkeypatch, csv_row(100, 0, 20, 0, 80))
     r = audit.run_audit("2024-Q1", 0.0)
-    assert r["metrics"]["s_v"] != r["metrics"]["s_v"]      # NaN
-    assert "NaN" in json.dumps(r)
+    m = r["metrics"]
+    assert (m["s_v"], m["c_v"], m["p_prime"], m["ebe_rta"]) == (None, None, None, None)
+    json.dumps(r, allow_nan=False)
+
+
+def test_t10b_serve_rechaza_nan_sin_salida_parcial(monkeypatch, capsys):
+    """H23 (C2.4): serve.py serializa con allow_nan=False antes de escribir en stdout."""
+    from python import serve
+    monkeypatch.setattr(serve, "emit", lambda *a, **k: {"x": float("nan")})
     with pytest.raises(ValueError):
-        json.dumps(r, allow_nan=False)
+        serve.main(["--app", "a"])
+    assert capsys.readouterr().out == ""
 
 
 def test_t15_contrato_con_la_interfaz(monkeypatch):

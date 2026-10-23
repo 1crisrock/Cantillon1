@@ -96,7 +96,8 @@ def main(argv=None):
         os.environ["EPH_DATA_DIR"] = args.eph_dir
     result = emit(args.app, args.period, args.mode, args.accumulation_rate,
                   args.real_term, args.source, args.imb_alpha)
-    json.dump(result, sys.stdout)
+    # dumps before writing: NaN/inf must fail before any partial output (H23)
+    sys.stdout.write(json.dumps(result, allow_nan=False))
 
 
 if __name__ == "__main__":
