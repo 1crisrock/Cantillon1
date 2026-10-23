@@ -1,13 +1,13 @@
 # Estado del Hito A
 
-**Última actualización:** 23-oct-2026, al cerrar la sesión B (C2.1–C2.4).
+**Última actualización:** 23-oct-2026, al cerrar C3 (ingester).
 
 ## Repositorio
 - Rama: `hito-a-cuenta-referencia` (base `c7b9d77`, que es `origin/main`). **Nada publicado todavía.**
 - Commits locales de C0 (infraestructura + paquete + tests de línea base): `f948bdb`, `d6ebc96`, `b6d5a84`, `2464e08`.
 - Estructura vigente: `docs/hito_a/` (paquete), `spec/cuenta_referencia_2024T1.yaml` (contrato, **borrador con PENDIENTE**),
   `tests/cuenta/linea_base/` (tests que se ejecutan). La copia `docs/hito_a/tests_linea_base/` es solo el origen: no se edita.
-- Tests: **27 passed, 1 xfailed** (T05, esperado) con `yarn test:cuenta`.
+- Tests: **29 passed** con `yarn test:cuenta` (T05 ya no es `xfail` desde C3).
 
 ## Hecho
 | Tarea | Estado |
@@ -23,6 +23,7 @@
 | C2.1 `has_cgi_imo` exige las 5 variables (H5) | Hecho `780b1b8`. T04 invertido; T04b control positivo. Cualquier trimestre incompleto → `False` (la regla del 70 % de trimestres no cambia) |
 | C2.2 `MissingDataError` (H1) | Hecho `1122665`. 8 ocurrencias (l.159–162 y 196–199). Caller `_compute_cgi_imo`: c/v/s/ratios `None`, `quarterly = []`, motivo en `warnings`; `payloads.build_app_b` tolera `None`. T02, T02b, T02d invertidos; T02c (completo) sin cambios; T02e nuevo |
 | C2.3 errores → `warnings` (H10) | Hecho `6da5770`. `DataSource.warnings`; `has_cgi_imo/has_cou/has_eph`; 4 `except: pass` en marxian, 1 en reproduction; `serve.py` emite `warnings`. T13 invertido; golden T14 regenerado (solo la clave `warnings`) |
+| C3 ingester (H11, H12, H14) | Hecho `c48abf9`. `_unit_for` (*_PCT → percent, IMO_JOBS → thousands_of_jobs); `publication_date = None`; nulos → `logging.warning` por serie. T05 sin xfail, T05b nuevo, T06 y T07 invertidos. Q1 respondida en `dry_run_ingester.txt` |
 | C2.4 JSON sin NaN (H18/H23) | Hecho `05b237f`. `allow_nan=False` en `serve.py` y `audit_2024q1.py`; s_v/c_v/p_prime/ebe_rta → `None`. T10 invertido; T10b nuevo |
 
 ## Notas de la sesión A
@@ -41,6 +42,12 @@
 - Decisiones de esta sesión (Cristian): C2.1 «cualquier incompleto → False»; C2.2 «serie trimestral vacía»; C2.4 «`ebe_rta` también `None`; inf anotado».
 - `marxian_metrics.py` cambió en C2.2 y C2.3: **revisión manual obligatoria** (AGENTS.md) pendiente.
 
+## Notas de C3
+- **Q1 respondida** (`docs/hito_a/dry_run_ingester.txt`): la API de series manda nulos. IMB desde 2019-Q2; **EBE y OTROS_IMP en todo el rango** 2016-Q1 → 2026-Q1. No es el ingester ni Mongo.
+- Metadatos de la API: IMO_JOBS se contradice (dataset «miles de puestos» vs `field.units` «millones de pesos»); `is_updated: "False"` en IMO_JOBS y EBE; ninguna fecha de publicación de la versión (solo altas de 2017).
+- Decisiones (Cristian): IMO_JOBS = `thousands_of_jobs`; `publication_date = null` hasta C4.
+- Por qué importa para C4: si la API no tiene EBE, la cuenta 2024-T1 necesita la distribución CSV 323.1 (la que usa `audit_2024q1.py`) o el cuadro del INDEC. Hay que confirmarlo al congelar las fuentes.
+
 ## Hallazgo de la sesión A (no estaba en la auditoría)
 `marxian_metrics.py` tiene **dos funciones** con el patrón `.get(x, 0.0)`:
 - `decompose_cgi_imo` (~líneas 139–143): acumula los totales del período. Cubierta por T02.
@@ -48,8 +55,8 @@
 
 ## Pendiente, en este orden
 1. **Revisión manual** de los diffs de `marxian_metrics.py` (`1122665`, `6da5770`).
-2. **C3** (ingester) según `02_plan_commits.md`. Antes: correr `python3 -m python.indec_ingester --dry-run` (Q1).
-3. Luego C4 en adelante. C4 y C6 están **bloqueados** hasta resolver preguntas abiertas.
+2. **C4** (fuentes congeladas): **bloqueado** por Q2–Q4 y Q6 de `04_preguntas_abiertas.md`.
+3. C5 (núcleo: tipos y contrato) no depende de fuentes y podría adelantarse; confirmar orden con Pablo y Cristian. C6 está **bloqueado**.
 
 ## Decisiones económicas
 Ninguna de D1a–D6 está cerrada. D1a es «propuesta». No se implementa nada que dependa de ellas.
