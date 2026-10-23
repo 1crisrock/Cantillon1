@@ -33,6 +33,11 @@ USD_FACTOR = 1000.0 / USD_REFERENCE  # T ARS -> B USD (route.js factor)
 CGI_IMO_REQUIRED = ("RTA", "EBE", "IMB", "VAB_pb", "OTROS_IMP")
 
 
+def error_warning(fuente: str, exc: Exception) -> dict:
+    """Warning entry for a caught exception; keeps the type (str(KeyError('x')) is just "'x'")."""
+    return {"fuente": fuente, "error": f"{type(exc).__name__}: {exc}"}
+
+
 class DataSourceError(RuntimeError):
     """Raised when neither the API nor the seed dataset can satisfy a request."""
 
@@ -300,7 +305,7 @@ class DataSource:
         self.warnings: list[dict] = []
 
     def _warn(self, fuente: str, exc: Exception) -> None:
-        self.warnings.append({"fuente": fuente, "error": str(exc)})
+        self.warnings.append(error_warning(fuente, exc))
 
     def _resolve(self, api_call, seed_call):
         if self.prefer_api:

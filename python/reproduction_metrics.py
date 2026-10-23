@@ -364,7 +364,7 @@ def compute_all(period: str = "milei", mode: str = "nominal",
         cou = ds.cou_matrix(2018)
     except Exception as e:
         # Fall back to hardcoded assignments, but leave the reason visible (H10)
-        warnings.append({"fuente": "cou", "error": str(e)})
+        warnings.append(data_loader.error_warning("cou", e))
 
     # Build enhanced flows if COU available
     if cou:

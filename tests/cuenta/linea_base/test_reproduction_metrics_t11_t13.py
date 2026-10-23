@@ -44,7 +44,8 @@ def test_t13_cou_exception_queda_en_warnings():
     ds = DummyDS()
     out = rm.compute_all(period="milei", mode="nominal", ds=ds)
     assert out.get("cou_available") is False
-    assert {"fuente": "cou", "error": "boom"} in out["warnings"]
+    # C2.3b (revisión de Cristian): el error conserva el tipo de excepción
+    assert {"fuente": "cou", "error": "Exception: boom"} in out["warnings"]
     # El error viaja en warnings, no en claves sueltas
     assert "cou_error" not in out
     assert "error" not in out

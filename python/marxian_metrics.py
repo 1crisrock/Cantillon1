@@ -278,7 +278,7 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
     try:
         cgi_imo = ds.cgi_imo_totals()
     except Exception as e:
-        warnings.append({"fuente": "cgi_imo", "error": str(e)})
+        warnings.append(data_loader.error_warning("cgi_imo", e))
 
     # EPH data: prefer real microdata over proxy index
     eph_data = None
@@ -287,7 +287,7 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
         eph_data = ds.eph_metrics(period)
         eph_quarterly = ds.eph_quarterly(period)
     except Exception as e:
-        warnings.append({"fuente": "eph", "error": str(e)})
+        warnings.append(data_loader.error_warning("eph", e))
 
     if eph_quarterly:
         ra = reserve_army_eph(eph_quarterly)
@@ -358,7 +358,7 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     try:
         cgi_imo_totals = ds.cgi_imo_totals()
     except Exception as e:
-        warnings.append({"fuente": "cgi_imo", "error": str(e)})
+        warnings.append(data_loader.error_warning("cgi_imo", e))
 
     # EPH data: prefer real microdata over proxy index
     eph_data = None
@@ -367,7 +367,7 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
         eph_data = ds.eph_metrics(period)
         eph_quarterly = ds.eph_quarterly(period)
     except Exception as e:
-        warnings.append({"fuente": "eph", "error": str(e)})
+        warnings.append(data_loader.error_warning("eph", e))
 
     if eph_quarterly:
         ra = reserve_army_eph(eph_quarterly)
