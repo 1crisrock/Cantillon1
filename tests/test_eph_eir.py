@@ -37,3 +37,17 @@ class TestEIR(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCacheCongelado(unittest.TestCase):
+    def test_fallback_congelado_version_2(self):
+        import pathlib
+        from python import eph_processor as e
+        old = e.CACHE_DIR
+        try:
+            e.CACHE_DIR = pathlib.Path("/tmp/__sin_cache_eph__")
+            d = e.load_or_process(None)
+        finally:
+            e.CACHE_DIR = old
+        self.assertEqual(d.get("method_version"), e.EIR_METHOD_VERSION)
+        self.assertAlmostEqual(d["quarters"]["2024-Q2"]["EIR_sobre_PEA_pct"], 34.14, places=2)
