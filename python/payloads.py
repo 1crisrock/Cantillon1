@@ -160,11 +160,16 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     else:
         scale, unit = 1.0, "T ARS (2024 real)"
 
-    c, v, s = dec["c"] * scale, dec["v"] * scale, dec["s"] * scale
-    labels = ["c (constant)", "v (variable)", "s (surplus)"]
-    values = [round(c, 2), round(v, 2), round(s, 2)]
+    c = dec["c"] * scale if dec.get("c") is not None else None
+    v, s = dec["v"] * scale, dec["s"] * scale
+    if c is None:
+        labels = ["v (variable)", "s (surplus)"]
+        values = [round(v, 2), round(s, 2)]
+    else:
+        labels = ["c (constant)", "v (variable)", "s (surplus)"]
+        values = [round(c, 2), round(v, 2), round(s, 2)]
 
-    q_vals = [round(r["c"] * scale, 2) for r in quarterly]
+    q_vals = [round(r["c"] * scale, 2) if r.get("c") is not None else None for r in quarterly]
     v_vals = [round(r["v"] * scale, 2) for r in quarterly]
     s_vals = [round(r["s"] * scale, 2) for r in quarterly]
 
@@ -186,17 +191,18 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     }
 
     ra_latest = reserve_army[-1]["value"] if reserve_army else None
+    base = f" · {dec['base']}" if dec.get("base") else ""
     kpis = [
         kpi("rate_of_surplus_value", "Rate of Surplus Value (s')", srv["value"], "x",
-            TONE_AMBER if (srv["value"] or 0) > 1 else TONE_GREEN, "s' = s / v"),
+            TONE_AMBER if (srv["value"] or 0) > 1 else TONE_GREEN, "s' = s / v" + base),
         kpi("organic_composition", "Organic Composition (c/v)", occ["value"], "x",
-            TONE_NEUTRAL, "q = c / v"),
+            TONE_NEUTRAL, "q = c / v" + base),
         kpi("rate_of_profit", "Rate of Profit (p')", rop["value"], "x",
-            TONE_NEUTRAL, "p' = s / (c + v)"),
+            TONE_NEUTRAL, "p' = s / (c + v)" + base),
         kpi("reserve_army", "Reserve Army Index", ra_latest, "idx",
             TONE_AMBER if (ra_latest or 0) > 110 else TONE_GREEN,
             "custom index (peak wage / peak gdp / CPI)"),
-        kpi("c", flow_labels.get("c", "Constant Capital"), round(c, 2), unit, TONE_NEUTRAL),
+        kpi("c", flow_labels.get("c", "Constant Capital"), round(c, 2) if c is not None else None, unit, TONE_NEUTRAL),
         kpi("v", flow_labels.get("v", "Variable Capital"), round(v, 2), unit, TONE_GREEN),
         kpi("s", flow_labels.get("s", "Surplus Value"), round(s, 2), unit, TONE_RED),
         kpi("source_mode", "Data Source", source_mode, "",
@@ -279,7 +285,7 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
         "rows": [
             {
                 "q": r["q"],
-                "c": round(r["c"] * scale, 2),
+                "c": round(r["c"] * scale, 2) if r.get("c") is not None else None,
                 "v": round(r["v"] * scale, 2),
                 "s": round(r["s"] * scale, 2),
                 "c_v": r["c_v"],
