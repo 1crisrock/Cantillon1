@@ -1,0 +1,39 @@
+"""EIR: códigos de la EPH según el diseño de registro del INDEC."""
+import unittest
+
+import pandas as pd
+
+from python.eph_processor import EPHProcessor
+
+
+def _proc(rows):
+    p = EPHProcessor.__new__(EPHProcessor)
+    cols = ["CH06", "ESTADO", "CAT_OCUP", "PP07H", "INTENSI", "PP10A", "PP02E", "PONDERA"]
+    p.df = pd.DataFrame(rows, columns=cols)
+    p.clean_and_prepare_variables()
+    return p.calculate_eir()
+
+
+class TestEIR(unittest.TestCase):
+    def test_ocupado_pleno_registrado_no_es_eir(self):
+        # INTENSI 2 = ocupado pleno; PP07H 1 = con descuento jubilatorio
+        r = _proc([[30, 1, 3, 1, 2, 0, 0, 100]])
+        self.assertEqual(r["EIR_Total_poblacion"], 0)
+
+    def test_subocupado_es_flotante(self):
+        r = _proc([[30, 1, 3, 1, 1, 0, 0, 100]])
+        self.assertEqual(r["Desglose_EIR"]["Flotante_poblacion"], 100)
+
+    def test_desocupado_mas_de_un_anio_es_estancado(self):
+        # PP10A 5 = «más de 1 año» buscando
+        r = _proc([[40, 2, 0, 0, 0, 5, 0, 100], [40, 2, 0, 0, 0, 2, 5, 50]])
+        self.assertEqual(r["Desglose_EIR"]["Estancado_poblacion"], 100)
+
+    def test_inactivo_desalentado_es_latente(self):
+        # PP02E 3 = «se cansó de buscar trabajo»; 5 = otras razones (no cuenta)
+        r = _proc([[40, 3, 0, 0, 0, 0, 3, 100], [40, 3, 0, 0, 0, 0, 5, 70]])
+        self.assertEqual(r["Desglose_EIR"]["Latente_poblacion"], 100)
+
+
+if __name__ == "__main__":
+    unittest.main()

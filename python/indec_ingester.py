@@ -32,9 +32,9 @@ SERIES_CATALOG = [
     ("323.1_TOTAL_GENEUTO__41",  "CGI_EBE_TOTAL_Q",       "EBE",         "Excedente Bruto de Explotación"),
     ("323.1_TOTAL_GENEDAD__35",  "CGI_TAXNET_TOTAL_Q",    "OTROS_IMP",   "Otros Impuestos Netos de Subsidios"),
     ("324.1_TOTAL_GENEAJO__29",  "CGI_IMO_JOBS_TOTAL_Q",  "IMO_JOBS",    "Puestos de trabajo totales"),
-    ("53.1_TRTA_0_0_37",         "CGI_RTA_PCT_GDP_Q",     "RTA_PCT",     "RTA / PIB (%)"),
-    ("53.1_EBE_0_0_27",          "CGI_EBE_PCT_GDP_Q",     "EBE_PCT",     "EBE / PIB (%)"),
-    ("53.1_TINSA_0_0_41",        "CGI_TAXNET_PCT_GDP_Q",  "OTROS_IMP_PCT", "Otros impuestos netos / PIB (%)"),
+    ("53.1_TRTA_0_0_37",         "CGI_RTA_PCT_GDP_Q",     "RTA_PCT",     "RTA / VAB (%)"),
+    ("53.1_EBE_0_0_27",          "CGI_EBE_PCT_GDP_Q",     "EBE_PCT",     "EBE / VAB (%)"),
+    ("53.1_TINSA_0_0_41",        "CGI_TAXNET_PCT_GDP_Q",  "OTROS_IMP_PCT", "Otros impuestos netos / VAB (%)"),
 ]
 
 QUARTER_MAP = {"01": "Q1", "04": "Q2", "07": "Q3", "10": "Q4"}
@@ -105,6 +105,15 @@ def fetch_all_series() -> dict[str, list[tuple[str, float]]]:
 # --------------------------------------------------------------------------- #
 # Normalization — metadata contract
 # --------------------------------------------------------------------------- #
+def _is_pct_variable(variable: str) -> bool:
+    """True for share series (RTA_PCT, EBE_PCT, OTROS_IMP_PCT).
+
+    Antes se buscaba "_PCT_" en el nombre, que no coincide con ninguna variable,
+    así que las participaciones quedaban rotuladas como ARS_millions y sin escalar.
+    """
+    return variable.endswith("_PCT")
+
+
 def normalize_observations(raw_series: dict[str, list[tuple[str, float]]]) -> list[dict]:
     """Convert raw series into metadata-contract documents."""
     now = datetime.now(timezone.utc).isoformat()
@@ -128,7 +137,8 @@ def normalize_observations(raw_series: dict[str, list[tuple[str, float]]]) -> li
         series_id, variable, description = catalog_map[api_id]
 
         # Determine unit based on variable type
-        if "_PCT_" in variable:
+        is_pct = _is_pct_variable(variable)
+        if is_pct:
             unit = "percent"
             current_or_constant = "current"
             price_basis = "n/a"
@@ -151,7 +161,9 @@ def normalize_observations(raw_series: dict[str, list[tuple[str, float]]]) -> li
                 "price_basis": price_basis,
                 "seasonal_adjustment": "unadjusted",
                 "nature": "observed",
-                "value": round(value, 2),
+                # Las series 53.1 vienen como fracción (0.47); se guardan en % (47.0).
+                # Se escala ANTES de redondear para no perder precisión.
+                "value": round(value * 100.0 if is_pct else value, 2),
                 "sector": "TOTAL",
                 "variable": variable,
                 "description": description,
