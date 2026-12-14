@@ -104,20 +104,51 @@ backend:
         agent: "testing"
         comment: "✅ REGRESSION TEST AFTER CANTILLON_PREFER_API=0 CHANGE - ALL 32 TESTS PASSED (100% success rate). Comprehensive validation confirms NO REGRESSIONS from the CANTILLON_PREFER_API=0 environment variable change. (1) /api/python/health: 200 OK, 556ms - returns service info with apps/periods/modes metadata. (2) /api/python engines with default params: app=a 424ms (11 KPIs), app=b 353ms (7 KPIs incl. rate_of_surplus_value, organic_composition, rate_of_profit, reserve_army), app=c 382ms (8 KPIs incl. dept1, dept2, dept3, balance_i, balance_ii, accumulation_rate), app=all 312ms (nested a/b/c structure). ALL response times well under 3s threshold. (3) Parameter variations tested: periods (kirchner/macri/fernandez/all), modes (nominal/usd), real_term (50/100), accumulation_rate (0.3/0.5) - all return 200 with valid payloads. (4) Negative cases: app=x, period=bogus, accumulation_rate=2, real_term=250 - all correctly return 400. (5) Main data endpoints UNAFFECTED: /api/metrics (5/5 pass), /api/fiscal-flows (4/4 pass), /api/extraction-destination (3/3 pass), /api/timeseries (4/4 pass), /api/bcra/live (200 OK), /api/bcra/history (200 OK). ✅ CONCLUSION: The CANTILLON_PREFER_API=0 change (engine reads embedded seed data directly instead of HTTP self-calls) is working correctly with no performance degradation or functional regressions."
 
+  - task: "EPH EIR/PEA value correct (~34%) after origin/main sync + stale cache invalidation"
+    implemented: true
+    working: true
+    file: "/app/python/eph_processor.py, /app/eph_data/.cache/eph_aggregated.json, /app/requirements.txt"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "BUG FIX: After syncing workspace to origin/main (commit f65976e, PR #4 'fix EIR codes'), the EPH EIR/PEA ratio for Marxian Accounts period=milei was showing the OLD stale value (~70%) because a pre-existing cache at eph_data/.cache/eph_aggregated.json was computed with the old EIR method (no method_version field). The new eph_processor.py uses EIR_METHOD_VERSION=2 and discards caches lacking that version. Fix: (1) python/data/eph_aggregated.json (old embedded cache) was removed during the sync; (2) regenerated eph_data/.cache/eph_aggregated.json from raw microdata with method_version=2 -> EIR_sobre_PEA_pct now 33.77% (quarters ~32-35%); (3) re-added pandas>=2.0.0 to requirements.txt (eph_processor imports pandas; origin/main requirements.txt only had xlrd). VERIFY via GET /api/python?app=b&period=milei: the EPH EIR/PEA aggregate should be ~34% (NOT ~70%), surplus value s != 0, c/v ~1.92, p' ~0.34, EBE % VAB ~44.71%. Also regression-check /api/python?app={a|c|all} and /api/metrics still 200 OK."
+      - working: true
+        agent: "testing"
+        comment: "PASS. GET /api/python?app=b&period=milei 200. EIR/PEA aggregate = 33.77% (payload.eph.EIR_sobre_PEA_pct and KPI eph_eir_pea=33.77); quarterly eir_sobre_pea = 32.96, 34.14, 34.19, 33.5, 32.86, 34.77, 33.57, 33.3, 34.63 (all 32-35, none ~70). s=248702.73 B ARS, c/v=1.92 (1.919), p'=0.34 (0.341), EBE%VAB=44.71. Regression 200 OK: app=a/c/all (period=milei), /api/metrics?period=milei|all, /api/python/health."
+
 metadata:
   created_by: "main_agent"
-  version: "1.3"
-  test_sequence: 1
+  version: "1.4"
+  test_sequence: 2
   run_ui: true
 
 test_plan:
   current_focus:
-    - "Multi-app API endpoints (Cantillon + Python engines a/b/c) after branch bring-up"
+    - "EPH EIR/PEA value correct (~34%) after origin/main sync + stale cache invalidation"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
+  - agent: "main"
+    message: |
+      EIR/PEA BUG FIX — PLEASE VERIFY (backend). After syncing the workspace to origin/main (commit
+      f65976e, which includes PR #4 fixing the EPH EIR classification codes), the Marxian Accounts
+      EPH EIR/PEA ratio for period=milei must now read ~34% (it was stuck at the old ~70% from a stale
+      cache computed with the old method). I regenerated eph_data/.cache/eph_aggregated.json with
+      EIR_METHOD_VERSION=2 and re-added pandas>=2.0.0 to requirements.txt.
+
+      PLEASE TEST (base /api):
+        - GET /api/python?app=b&period=milei  -> confirm EPH EIR/PEA aggregate is ~34% (33-35%, NOT ~70%),
+          surplus value s != 0, organic composition c/v ~1.92, rate of profit p' ~0.34, EBE % VAB ~44.71%.
+        - GET /api/python?app={a|c|all}&period=milei -> 200 OK, valid payload shapes (regression).
+        - GET /api/metrics?period={milei|all} -> 200 OK (regression).
+        - GET /api/python/health -> 200 OK.
+      Report the exact EIR/PEA numeric value you observe for period=milei.
+
   - agent: "main"
     message: |
       CONTINUATION BRING-UP COMPLETE. The refactored branch imported without node_modules or .env.
@@ -348,3 +379,6 @@ agent_communication:
       ✅ CONCLUSION: The CANTILLON_PREFER_API=0 change is working correctly. The engine 
       successfully reads embedded seed data directly without making re-entrant HTTP calls, 
       and all functionality remains intact with no regressions.
+
+  - agent: "testing"
+    message: "EIR/PEA fix verified: app=b&period=milei EIR/PEA = 33.77% (quarters 32.86-34.77), NOT ~70%. s=248702.73, c/v=1.92, p'=0.34, EBE%VAB=44.71. All regression endpoints (app=a/c/all, metrics milei/all, python/health) return 200 with valid shapes."
