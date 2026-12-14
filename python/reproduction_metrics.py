@@ -22,6 +22,16 @@ from .marxian_metrics import DESTINATION_CATEGORIES, SOURCE_CATEGORIES, _classif
 
 DEPT_NAMES = {1: "Dept I (means of production)", 2: "Dept II (means of consumption)", 3: "Dept III (money/finance/state)"}
 
+# Base de los datos de App C. Mientras sea fiscal, la pestaña es una vista de
+# redistribución agrupada por sector, no un esquema de reproducción.
+FISCAL_BASIS = "fiscal_redistribution"
+GROUP_NAMES = {1: "Group I (production-linked)", 2: "Group II (consumption-linked)", 3: "Group III (finance/state)"}
+REPRODUCTION_NOTE = (
+    "Fiscal flows (taxes → spending) redistribute income already generated; they are not c, v, s. "
+    "Reproduction schemas (Capital II, ch. 20-21) need production data by branch (COU + CGI) "
+    "and are not computed on this basis."
+)
+
 DEPT_SOURCE: dict[str, int] = {
     "Export Duties": 1,
     "Fuel Tax": 1,
@@ -357,7 +367,8 @@ def compute_all(period: str = "milei", mode: str = "nominal",
     ds = ds or data_loader.DataSource()
     flows = ds.fiscal_flows(period, mode)
 
-    # Try to load COU data for enhanced analysis
+    # COU se carga aparte y NO se mezcla con los flujos fiscales: antes se sumaban
+    # links del COU (millones de pesos 2018) a links fiscales (T ARS del período).
     cou = None
     warnings: list[dict] = []
     try:
@@ -366,28 +377,38 @@ def compute_all(period: str = "milei", mode: str = "nominal",
         # Fall back to hardcoded assignments, but leave the reason visible (H10)
         warnings.append(data_loader.error_warning("cou", e))
 
-    # Build enhanced flows if COU available
-    if cou:
-        flows = _augment_flows_with_cou(flows, cou)
+    # Los flujos fiscales (recaudación → gasto) miden redistribución de un ingreso ya
+    # generado, no producción: no son c, v, s ni alimentan los esquemas de reproducción
+    # (Marx, El capital II, cap. 20-21). Ver «Del excedente al atesoramiento», §4 (problema 6)
+    # y §5.3. Los esquemas reales se reconstruirán desde COU + CGI por rama.
+    pipeline = build_pipeline(flows)
+    for e in pipeline["edges"]:
+        e["source_kind"] = e["target_kind"] = None
+    for n in pipeline["nodes"]:
+        n["kind"] = None
 
-    # Compute base metrics
     result = {
         "period": period,
         "mode": mode,
+        "basis": FISCAL_BASIS,
+        "reproduction_valid": False,
+        "reproduction_note": REPRODUCTION_NOTE,
         "flows_unit": flows.get("unit", "T ARS"),
         "cou_available": cou is not None,
         "department_totals": department_totals(flows),
         "departmental_flow_matrix": departmental_flow_matrix(flows),
-        "value_category_matrix": value_category_matrix(flows),
-        "simple_reproduction": simple_reproduction(flows),
-        "expanded_reproduction": expanded_reproduction(flows, accumulation_rate),
-        "pipeline": build_pipeline(flows),
+        # Se dejan de calcular sobre flujos fiscales (no tienen sentido como c/v/s):
+        "value_category_matrix": None,
+        "simple_reproduction": None,
+        "expanded_reproduction": None,
+        "accumulation_rate": accumulation_rate,
+        "pipeline": pipeline,
         "warnings": [*ds.warnings, *warnings],
     }
 
     # Add COU-enhanced metrics if available
     if cou:
-        result["cou_enhanced_value_category"] = cou_enhanced_value_category(flows, cou)
+        # cou_enhanced_value_category se omite: reparte v/s con un 60/40 supuesto, sin dato.
         result["cou_dept_flow_matrix"] = cou.get("dept_flow_matrix", {})
         result["cou_dept_value_added"] = cou.get("dept_value_added", {})
         result["cou_final_demand"] = cou.get("final_demand_totals", {})
@@ -402,6 +423,4 @@ if __name__ == "__main__":
         m = report["departmental_flow_matrix"]
         print(f"[{period.upper():9s}] dept matrix I->II->III: "
               f"I={m['row_totals'][1]:6.1f} II={m['row_totals'][2]:6.1f} III={m['row_totals'][3]:6.1f} | "
-              f"edges={len(report['pipeline']['edges'])} | "
-              f"balI={report['simple_reproduction']['balance_I_x1_minus_c']:+.1f} "
-              f"balII={report['simple_reproduction']['balance_II_x2_minus_v_minus_s']:+.1f}")
+              f"edges={len(report['pipeline']['edges'])} | basis={report['basis']}")

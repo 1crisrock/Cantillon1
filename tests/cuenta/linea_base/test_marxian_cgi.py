@@ -57,11 +57,16 @@ def test_t02b_trimestral_faltante_lanza_error():
 
 
 def test_t02c_trimestral_completo_alpha_05():
-    """Trimestre completo con α = 0,5: v = RTA + α·IMB, s = EBE + (1−α)·IMB, c = residuo."""
+    """Trimestre completo con α = 0,5: v = RTA + α·IMB, s = EBE + (1−α)·IMB.
+
+    Invertido por la ficha VBP (aprobada 2026-12-14): c ya no es el residuo VAB − v − s
+    (antes c = −3,17, c_v = −0,063, p′ = 1,135). Como el VBP solo es anual, por trimestre
+    c, c/v y p′ quedan en None; c sale de la capa de producción anual (bloque_anual_cgi).
+    """
     (r,) = _decompose_q({"2024-Q1": _fila(100.0, 40.0, 20.0, 43.17)}, alpha=0.5)
     assert r == {
-        "q": "2024-Q1", "c": -3.17, "v": 50.0, "s": 53.17, "total": 100.0,
-        "c_v": -0.063, "s_v": 1.063, "p_prime": 1.135,
+        "q": "2024-Q1", "c": None, "v": 50.0, "s": 53.17, "total": 100.0,
+        "c_v": None, "s_v": 1.063, "p_prime": None,
     }
 
 

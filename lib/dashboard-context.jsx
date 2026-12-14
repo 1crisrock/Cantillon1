@@ -18,7 +18,7 @@ export const DASHBOARD_PERIODS = [
 export const DASHBOARD_VIEWS = [
   { id: 'cantillon',     label: 'Cantillon & Fiscal',       icon: '🏛️' },
   { id: 'marxian',       label: 'Marxian Accounts',         icon: '🛠️' },
-  { id: 'reproduction',  label: 'Integrated Reproduction',  icon: '🔄' },
+  { id: 'reproduction',  label: 'Fiscal Redistribution',  icon: '🔄' },
   // Icon is a React element (Navbar renders v.icon verbatim) — lucide audit shield.
   { id: 'backtest',      label: 'Backtesting',              icon: <ShieldCheck size={12} aria-hidden="true" /> },
 ]
