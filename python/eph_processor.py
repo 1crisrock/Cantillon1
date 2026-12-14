@@ -36,6 +36,11 @@ PERIOD_QUARTERS = {
 }
 
 
+# Sube cuando cambia la clasificación: invalida el caché agregado en /tmp.
+# v2 (2026-12-14): INTENSI==1, PP10A==5 (estancado), PP02E==3 (latente).
+EIR_METHOD_VERSION = 2
+
+
 def _safe_series(df, col, default=0):
     """Return a numeric Series always, even if column is missing from DataFrame.
 
@@ -113,9 +118,10 @@ class EPHProcessor:
         df["is_asalariado"] = df["is_ocupado"] & (df["CAT_OCUP"] == 3)
         df["is_informal_asalariado"] = df["is_asalariado"] & (df["PP07H"] == 2)
 
-        # Subocupacion (PP03J / INTENSI)
+        # Subocupación: INTENSI 1 = subocupado por insuficiencia horaria.
+        # (Antes isin([1, 2]) incluía INTENSI 2 = ocupado pleno: casi todos los ocupados.)
         intensidad = _safe_series(df, "INTENSI")
-        df["is_subocupado"] = df["is_ocupado"] & intensidad.isin([1, 2])
+        df["is_subocupado"] = df["is_ocupado"] & (intensidad == 1)
 
         self.df = df
         return self.df
@@ -154,9 +160,13 @@ class EPHProcessor:
         """Ejército Industrial de Reserva — relative surplus population.
 
         Classification is mutually exclusive by priority:
-          1. Estancado: long-term unemployed (PP02E==5, >= 1 year looking)
-          2. Flotante: subocupados + informal salaried (excluding estancados)
-          3. Latente: discouraged inactives (PP02C2==1) + unpaid family workers
+          1. Estancado: long-term unemployed (PP10A==5, more than 1 year looking)
+          2. Flotante: subocupados (INTENSI==1) + informal salaried (excluding estancados)
+          3. Latente: discouraged inactives (PP02E==3, "se cansó de buscar") + unpaid family workers
+
+        Códigos según el diseño de registro de la EPH (INDEC). Versión anterior usaba
+        PP02E==5 («por otras razones») para el desempleo de larga duración y
+        PP02C2==1 (un método de búsqueda) para los desalentados.
              (excluding anyone already classified above)
 
         Marx (Cap. XXIII): the three forms coexist but each individual belongs
@@ -166,15 +176,15 @@ class EPHProcessor:
         import pandas as pd
         df = self.df
 
-        pp02e = _safe_series(df, "PP02E")
-        pp02c2 = _safe_series(df, "PP02C2")
+        pp02e = _safe_series(df, "PP02E")   # motivo por el que no buscó (inactivos)
+        pp10a = _safe_series(df, "PP10A")   # tiempo buscando trabajo (desocupados)
 
         # Base: working-age population
         base = df["is_pet"]
 
         # 1. Estancado: desocupados de larga duración (>= 1 año buscando)
-        #    PP02E is only meaningful for desocupados (ESTADO==2); restrict explicitly.
-        estancado = base & df["is_desocupado"] & (pp02e == 5)
+        #    PP10A 5 = «más de 1 año»; solo aplica a desocupados (ESTADO==2).
+        estancado = base & df["is_desocupado"] & (pp10a == 5)
 
         # 2. Flotante: subocupados + asalariados informales
         #    Exclude anyone already classified as estancado.
@@ -185,7 +195,7 @@ class EPHProcessor:
         # 3. Latente: inactivos desalentados + trabajadores familiares sin remuneración
         #    Exclude anyone already classified as estancado or flotante.
         latente = base & ~estancado & ~flotante & (
-            ((df["ESTADO"] == 3) & (pp02c2 == 1))
+            ((df["ESTADO"] == 3) & (pp02e == 3))
             | (df["is_ocupado"] & (df["CAT_OCUP"] == 4))
         )
 
@@ -344,10 +354,12 @@ def load_or_process(data_dir: str | None = None) -> dict:
     """
     cache_path = CACHE_DIR / "eph_aggregated.json"
 
-    # Try cache first
+    # Try cache first (descartado si fue calculado con otra versión del método)
     if cache_path.exists():
         try:
-            return json.loads(cache_path.read_text(encoding="utf-8"))
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            if cached.get("method_version") == EIR_METHOD_VERSION:
+                return cached
         except Exception:
             pass
 
@@ -355,6 +367,7 @@ def load_or_process(data_dir: str | None = None) -> dict:
     if data_dir and Path(data_dir).is_dir():
         result = process_directory(data_dir)
         if result.get("quarters"):
+            result["method_version"] = EIR_METHOD_VERSION
             CACHE_DIR.mkdir(parents=True, exist_ok=True)
             cache_path.write_text(
                 json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
