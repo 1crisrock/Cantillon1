@@ -11,9 +11,9 @@ import * as d3 from 'd3'
 import { sankey, sankeyLinkHorizontal, sankeyJustify } from 'd3-sankey'
 
 const DEPT_META = [
-  { id: 1, short: 'Dept I',    label: 'Dept I — Means of Production',     color: '#22d3ee' },
-  { id: 2, short: 'Dept II',   label: 'Dept II — Means of Consumption',    color: '#ffb020' },
-  { id: 3, short: 'Dept III',  label: 'Dept III — Money / Finance / State', color: '#f6465d' },
+  { id: 1, short: 'Group I',   label: 'Group I — Production-linked',     color: '#22d3ee' },
+  { id: 2, short: 'Group II',  label: 'Group II — Consumption-linked',    color: '#ffb020' },
+  { id: 3, short: 'Group III', label: 'Group III — Finance / State', color: '#f6465d' },
 ]
 
 const fmt = (n, d = 2) =>

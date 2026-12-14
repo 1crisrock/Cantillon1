@@ -1,6 +1,6 @@
 'use client'
 
-// Integrated Reproduction dashboard tab (App C) — full render pass over the
+// Fiscal Redistribution tab (App C; formerly "Integrated Reproduction") — render pass over the
 // python/reproduction_metrics.py payload:
 //   * Super-Sankey diagram of the 3x3 inter-department flow matrix
 //   * Departmental flow matrix table (row/col totals)
@@ -24,9 +24,9 @@ const fmt = (n, d = 2) =>
   n === null || n === undefined || Number.isNaN(n) ? '—' : Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 
 const DEPT_META = [
-  { id: '1', short: 'Dept I',   label: 'Dept I — Means of Production',      color: '#22d3ee', tint: 'text-cyan-300 border-cyan-500/40 bg-cyan-500/10' },
-  { id: '2', short: 'Dept II',  label: 'Dept II — Means of Consumption',     color: '#ffb020', tint: 'text-amber-300 border-amber-500/40 bg-amber-500/10' },
-  { id: '3', short: 'Dept III', label: 'Dept III — Money / Finance / State', color: '#f6465d', tint: 'text-red-400 border-red-500/40 bg-red-500/10' },
+  { id: '1', short: 'Group I',   label: 'Group I — Production-linked',      color: '#22d3ee', tint: 'text-cyan-300 border-cyan-500/40 bg-cyan-500/10' },
+  { id: '2', short: 'Group II',  label: 'Group II — Consumption-linked',     color: '#ffb020', tint: 'text-amber-300 border-amber-500/40 bg-amber-500/10' },
+  { id: '3', short: 'Group III', label: 'Group III — Finance / State', color: '#f6465d', tint: 'text-red-400 border-red-500/40 bg-red-500/10' },
 ]
 
 function Panel({ icon: Icon, title, sub, tip, children, className = '', ...rest }) {
@@ -81,7 +81,7 @@ export default function ReproductionView() {
       </div>
       <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
         <h1 className="text-xl font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
-          Integrated Reproduction
+          Fiscal Redistribution
         </h1>
         <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-500">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 blink" />
@@ -89,9 +89,9 @@ export default function ReproductionView() {
         </div>
       </div>
       <p className="mb-6 text-[11px] font-mono text-muted-foreground max-w-3xl">
-        Fiscal flows structured as Marxian reproduction schemas (Das Kapital II, ch. 20-21): Dept I — means of
-        production · Dept II — means of consumption · Dept III — money/finance/state. Matrix cells are inter-department
-        flows; balances measure schema equilibrium residuals.
+        Fiscal flows (revenue → spending) grouped by the sector they touch: Group I — production-linked · Group II —
+        consumption-linked · Group III — finance/state. This is a redistribution view: taxes and spending redistribute
+        income already generated, so they are not classified as c / v / s and do not feed reproduction schemas.
       </p>
 
       {isPending && (
@@ -128,9 +128,9 @@ export default function ReproductionView() {
           {/* Super-Sankey */}
           <Panel
             icon={GitBranch}
-            title="Super-Sankey · Inter-Department Flows"
+            title="Super-Sankey · Revenue → Spending by Group"
             tip={REPRODUCTION_PANEL_TIPS.sankey}
-            sub={`Dept i → Dept j flow matrix · unit ${unit}`}
+            sub={`Group i → Group j fiscal flow matrix · unit ${unit}`}
             className="mb-5"
           >
             <div data-testid={REPRODUCTION.sankeyCard}>
@@ -139,7 +139,7 @@ export default function ReproductionView() {
             {sankey?.detailed_pipeline && (
               <div className="mt-1.5 text-[9px] font-mono text-slate-500">
                 {sankey.detailed_pipeline.nodes?.length} pipeline nodes // {sankey.detailed_pipeline.edges?.length} edges
-                {' '}— diagram above aggregates at department level.
+                {' '}— diagram above aggregates at group level.
               </div>
             )}
           </Panel>
@@ -148,9 +148,9 @@ export default function ReproductionView() {
             {/* Departmental flow matrix */}
             <Panel
               icon={Grid3X3}
-              title="Departmental Flow Matrix"
+              title="Fiscal Flow Matrix by Group"
               tip={REPRODUCTION_PANEL_TIPS.flow_matrix}
-              sub={`Fiscal flows re-attributed to dept I/II/III · ${unit}`}
+              sub={`Fiscal flows grouped I/II/III · ${unit}`}
               data-testid={REPRODUCTION.flowMatrix}
             >
               {matrix ? (
@@ -207,6 +207,24 @@ export default function ReproductionView() {
               )}
             </Panel>
 
+            {raw?.reproduction_valid === false ? (
+              <Panel
+                icon={Scale}
+                title="Reproduction Schemas · Not Computed"
+                sub="Fiscal flows are redistribution, not production"
+                data-testid={REPRODUCTION.valueCategory}
+              >
+                <div className="text-[10px] font-mono text-slate-400 leading-relaxed space-y-2">
+                  <p>{raw?.reproduction_note}</p>
+                  <p className="text-slate-500">
+                    The c / v / s value matrix and the simple and expanded reproduction balances were removed from this
+                    view: computed on taxes and spending they produced large &quot;imbalances&quot; that only reflected
+                    fiscal redistribution. They will return once the schemas are rebuilt from production data by branch.
+                  </p>
+                </div>
+              </Panel>
+            ) : (
+              <>
             {/* Value category c/v/s per department */}
             <Panel
               icon={Layers}
@@ -245,8 +263,11 @@ export default function ReproductionView() {
                 c — means of production · v — reproduction of labor power · s — surplus value, per department destinations.
               </div>
             </Panel>
+              </>
+            )}
           </div>
 
+          {raw?.reproduction_valid !== false && (
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-5">
             {/* Simple reproduction balances */}
             <Panel
@@ -372,6 +393,7 @@ export default function ReproductionView() {
               )}
             </Panel>
           </div>
+          )}
 
           {/* Detailed pipeline edge list */}
           <Panel
@@ -389,7 +411,7 @@ export default function ReproductionView() {
                       <th className="text-left py-1.5 pr-2 border-b border-border/60">source</th>
                       <th className="text-left px-2 py-1.5 border-b border-border/60">target</th>
                       <th className="text-right px-2 py-1.5 border-b border-border/60">value</th>
-                      <th className="text-right px-2 py-1.5 border-b border-border/60">dept path</th>
+                      <th className="text-right px-2 py-1.5 border-b border-border/60">group path</th>
                       <th className="text-right pl-2 py-1.5 border-b border-border/60">type</th>
                     </tr>
                   </thead>
@@ -404,9 +426,15 @@ export default function ReproductionView() {
                           {e.intra_department && <span className="ml-1.5 px-1 py-0.5 rounded-sm border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 text-[8px] uppercase">intra</span>}
                         </td>
                         <td className="pl-2 py-1 text-right tabular">
-                          <span className="text-slate-400">{e.source_kind}</span>
-                          <span className="text-slate-600"> → </span>
-                          <span className="text-slate-400">{e.target_kind}</span>
+                          {e.source_kind ? (
+                            <>
+                              <span className="text-slate-400">{e.source_kind}</span>
+                              <span className="text-slate-600"> → </span>
+                              <span className="text-slate-400">{e.target_kind}</span>
+                            </>
+                          ) : (
+                            <span className="text-slate-600">redistribution</span>
+                          )}
                         </td>
                       </tr>
                     ))}
