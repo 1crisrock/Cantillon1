@@ -19,6 +19,7 @@ custom source/destination maps to override the defaults.
 from __future__ import annotations
 
 from . import data_loader
+from . import produccion
 
 CATEGORIES = ("c", "v", "s")
 
@@ -126,7 +127,8 @@ def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
 
     v = RTA + α × IMB     (variable capital: wages + proportional mixed income)
     s = EBE + (1-α) × IMB (surplus value: operating surplus + proportional mixed income)
-    c = VAB − v − s       (constant capital: residual, ≈ other taxes net + depreciation)
+    c = VAB − v − s       (residuo: solo los impuestos netos a la actividad; NO es capital
+                           constante. _compute_cgi_imo lo reemplaza por CI anual, ver bloque_anual_cgi)
 
     imb_alpha: share of IMB allocated to v (0.0–1.0, default 0.5).
     """
@@ -181,20 +183,79 @@ def decompose_cgi_imo_quarterly(cgi_ts: dict[str, dict[str, float]],
 
         v = rta + imb_alpha * imb
         s = ebe + (1 - imb_alpha) * imb
-        c = vab - v - s
         t = vab
 
+        # c no se calcula por trimestre: el VBP solo es anual (ficha VBP, regla 5).
+        # Antes c = VAB − v − s, que es solo el residuo de impuestos netos (≈ −1 % del VAB).
         out.append({
             "q": q,
-            "c": round(c, 2),
+            "c": None,
             "v": round(v, 2),
             "s": round(s, 2),
             "total": round(t, 2),
-            "c_v": round(c / v, 3) if v else None,
+            "c_v": None,
             "s_v": round(s / v, 3) if v else None,
-            "p_prime": round(s / (c + v), 3) if (c + v) else None,
+            "p_prime": None,
         })
     return out
+
+
+VAB_REL_TOL = 1e-6  # VAB anual 2024: xls (Cuadro 4 «Total») vs promedio CGI trimestral
+
+
+def bloque_anual_cgi(cgi_ts: dict[str, dict[str, float]], imb_alpha: float = 0.5,
+                     year: int = produccion.ANIO_BASE, prod: dict | None = None) -> dict:
+    """c, v, s del año base en una misma frecuencia anual.
+
+    c = CI = VBP − VAB (capital constante circulante, ficha VBP).
+    v y s = promedio de los cuatro trimestres CGI (los valores trimestrales están
+    anualizados, así que el promedio es el valor anual, igual que el «Total» del xls).
+
+    Devuelve {"disponible": False, "motivo": ...} si falta algún trimestre, si no está
+    el xls congelado o si el VAB anual de ambas fuentes no coincide (misma versión).
+    """
+    qs = [f"{year}-Q{i}" for i in range(1, 5)]
+    if not all(q in cgi_ts for q in qs):
+        return {"disponible": False, "motivo": f"el período no incluye los cuatro trimestres de {year}"}
+    try:
+        prod = prod or produccion.produccion_anual(year)
+    except produccion.ProduccionNoDisponible as exc:
+        return {"disponible": False, "motivo": str(exc)}
+
+    def mean(key):
+        return sum(cgi_ts[q].get(key, 0.0) for q in qs) / 4.0
+
+    rta, ebe, imb, vab, oins = mean("RTA"), mean("EBE"), mean("IMB"), mean("VAB_pb"), mean("OTROS_IMP")
+    if not prod["VAB"] or abs(vab - prod["VAB"]) / abs(prod["VAB"]) > VAB_REL_TOL:
+        return {"disponible": False,
+                "motivo": f"VAB {year} no coincide entre CGI ({vab:,.0f}) y el xls ({prod['VAB']:,.0f})"}
+
+    v = rta + imb_alpha * imb
+    s = ebe + (1 - imb_alpha) * imb
+    c = prod["CI"]
+    return {
+        "disponible": True,
+        "side": "cgi_imo",
+        "base": produccion.ROTULO,
+        "year": year,
+        "estado_datos": prod["estado"],
+        "c": round(c, 2),
+        "v": round(v, 2),
+        "s": round(s, 2),
+        "total": round(prod["VBP"], 2),
+        "imComponents": {
+            "vbp": round(prod["VBP"], 2),
+            "ci": round(c, 2),
+            "vab": round(vab, 2),
+            "rta": round(rta, 2),
+            "ebe": round(ebe, 2),
+            "imb": round(imb, 2),
+            "otros_imp": round(oins, 2),
+            "imb_alpha": imb_alpha,
+        },
+        "fuente": prod["fuente"],
+        "unclassified": [],
+    }
 
 
 def _resolve_source(source: str, period: str,
@@ -282,21 +343,35 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
 def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     """CGI-IMO national accounts as primary value source."""
     cgi_ts = ds.cgi_imo_ts(period)
-    dec = decompose_cgi_imo(cgi_ts, imb_alpha)
     quarterly = decompose_cgi_imo_quarterly(cgi_ts, imb_alpha)
+    anual = bloque_anual_cgi(cgi_ts, imb_alpha)
 
-    # Ratio computations use the period-level decomposition directly
+    if anual["disponible"]:
+        # c, v y s en la misma base anual 2024: es la única forma de tener c (ficha VBP).
+        dec = {k: v for k, v in anual.items() if k != "disponible"}
+    else:
+        # Sin capa de producción, c queda no disponible (antes: residuo del VAB).
+        dec = decompose_cgi_imo(cgi_ts, imb_alpha)
+        dec["c"] = None
+        dec["c_no_disponible"] = anual["motivo"]
+
     def _srv(d):
         return {"value": round(d["s"] / d["v"], 3) if d["v"] else None,
                 "formula": "s' = s / v", **d}
 
     def _occ(d):
-        return {"value": round(d["c"] / d["v"], 3) if d["v"] else None,
-                "formula": "q = c / v", **d}
+        ok = d["c"] is not None and d["v"]
+        return {"value": round(d["c"] / d["v"], 3) if ok else None,
+                "formula": "q = c / v (c = CI)", **d}
 
     def _rop(d):
-        return {"value": round(d["s"] / (d["c"] + d["v"]), 3) if (d["c"] + d["v"]) else None,
-                "formula": "p' = s / (c + v)", **d}
+        ok = d["c"] is not None and (d["c"] + d["v"])
+        return {"value": round(d["s"] / (d["c"] + d["v"]), 3) if ok else None,
+                "formula": "p' = s / (c + v), flujos anuales", **d}
+
+    comp = dec.get("imComponents", {})
+    vab_closure = comp.get("vab", 0.0) - (comp.get("rta", 0.0) + comp.get("ebe", 0.0)
+                                          + comp.get("imb", 0.0) + comp.get("otros_imp", 0.0))
 
     # CGI-IMO overlay for KPIs
     cgi_imo_totals = None
@@ -327,18 +402,25 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
         "quarterly": quarterly,
         "reserve_army": ra,
         "eph": eph_data,
-        "value_identity": {
-            "c_plus_v_plus_s": round(dec["c"] + dec["v"] + dec["s"], 2),
-            "sum_of_flows": round(dec["total"], 2),
-            "balanced": abs(dec["c"] + dec["v"] + dec["s"] - dec["total"]) < 1.0,
-        },
+        "value_identity": (
+            {
+                # VBP = CI + VAB y VAB = RTA + EBE + IMB + OINS (cierre de la CGI)
+                "vbp_minus_ci_minus_vab": round(comp["vbp"] - comp["ci"] - comp["vab"], 2),
+                "vab_closure_residual": round(vab_closure, 2),
+                "balanced": abs(comp["vbp"] - comp["ci"] - comp["vab"]) < 1.0 and abs(vab_closure) < 1.0,
+            }
+            if anual["disponible"] else
+            {"c_plus_v_plus_s": None, "sum_of_flows": round(dec["total"], 2), "balanced": None,
+             "nota": "c no disponible: " + anual["motivo"]}
+        ),
         "ratios": {
             "rate_of_surplus_value": _srv(dec),
             "organic_composition": _occ(dec),
             "rate_of_profit": _rop(dec),
         },
         "flow_labels": {
-            "c": "constant capital (VAB residual)",
+            "c": ("constant capital = CI (VBP − VAB), " + produccion.ROTULO
+                  if anual["disponible"] else "constant capital — no disponible (VBP solo anual 2024)"),
             "v": f"variable capital (RTA + {imb_alpha:.0%} IMB)",
             "s": f"surplus value (EBE + {1-imb_alpha:.0%} IMB)",
         },
