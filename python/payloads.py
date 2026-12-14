@@ -10,6 +10,7 @@ CLI bridge (serve.py) wraps them with engine/period/mode metadata.
 from __future__ import annotations
 
 from .marxian_metrics import SOURCE_CATEGORIES
+from .reproduction_metrics import GROUP_NAMES
 from . import data_loader
 
 TONE_GREEN = "positive"
@@ -307,62 +308,50 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
 def build_app_c(period, mode, report):
     dept = report["department_totals"]
     matrix = report["departmental_flow_matrix"]
-    er = report["expanded_reproduction"]
-    sr = report["simple_reproduction"]
-    ew = er["economy_wide"]
     unit = report.get("flows_unit", "T ARS")
     cou_available = report.get("cou_available", False)
 
-    dept_labels = ["Dept I\n(production)", "Dept II\n(consumption)", "Dept III\n(finance/state)"]
+    # Vista de redistribución fiscal: grupos por sector, sin c/v/s ni balances de
+    # reproducción (los flujos fiscales no son producción; ver reproduction_metrics).
+    dept_labels = ["Group I\n(production)", "Group II\n(consumption)", "Group III\n(finance/state)"]
     src_vals = [dept["sources"][d] for d in (1, 2, 3)]
     dst_vals = [dept["destinations"][d] for d in (1, 2, 3)]
-    acc = er["departments"]
     charts = {
         "x": dept_labels,
         "traces": [
-            _bar("Sources (extraction)", dept_labels, src_vals, unit),
-            _bar("Destinations (spend)", dept_labels, dst_vals, unit),
-            _bar("Surplus consumed", dept_labels,
-                 [acc[d]["s_consumed"] for d in (1, 2, 3)], unit),
-            _bar("Δc accumulated", dept_labels, [acc[d]["delta_c"] for d in (1, 2, 3)], unit),
-            _bar("Δv accumulated", dept_labels, [acc[d]["delta_v"] for d in (1, 2, 3)], unit),
+            _bar("Revenue (sources)", dept_labels, src_vals, unit),
+            _bar("Spending (destinations)", dept_labels, dst_vals, unit),
         ],
-        "layout_hint": {"title": f"Super-Sankey department flows — {period}"},
+        "layout_hint": {"title": f"Fiscal redistribution by sector group — {period}"},
     }
 
     kpis = [
-        kpi("dept1", "Dept I (production) output", dept["sources"][1], unit),
-        kpi("dept2", "Dept II (consumption) output", dept["sources"][2], unit),
-        kpi("dept3", "Dept III (finance/state) output", dept["sources"][3], unit,
+        kpi("dept1", "Group I (production) · revenue", dept["sources"][1], unit),
+        kpi("dept2", "Group II (consumption) · revenue", dept["sources"][2], unit),
+        kpi("dept3", "Group III (finance/state) · revenue", dept["sources"][3], unit,
             TONE_AMBER),
-        kpi("balance_i", "Simple balance I (X1 − c)", sr["balance_I_x1_minus_c"], unit,
-            TONE_GREEN if abs(sr["balance_I_x1_minus_c"]) < 1 else TONE_AMBER),
-        kpi("balance_ii", "Simple balance II (X2 − v − s)", sr["balance_II_x2_minus_v_minus_s"], unit,
-            TONE_AMBER),
-        kpi("accumulation_rate", "Accumulation Rate", er["accumulation_rate"], "share",
-            TONE_NEUTRAL, "surplus reinvested"),
-        kpi("delta_c_total", "Accumulated Constant Capital (Δc)", ew["delta_c"], unit),
-        kpi("delta_v_total", "Accumulated Variable Capital (Δv)", ew["delta_v"], unit),
+        kpi("reproduction_status", "Reproduction schemas", "Not computed", "",
+            TONE_AMBER, report.get("reproduction_note")),
         kpi("cou_status", "COU Data", "Available" if cou_available else "Not Available", "",
             TONE_GREEN if cou_available else TONE_AMBER,
             "INDEC COU 2018 (Supply and Use Tables)"),
     ]
 
-    # Add COU-enhanced KPIs if available
+    # COU: datos de producción reales, mostrados aparte (no se mezclan con lo fiscal)
     if cou_available:
-        cou_enhanced = report.get("cou_enhanced_value_category", {})
         cou_fd = report.get("cou_final_demand", {})
         cou_va = report.get("cou_dept_value_added", {})
+        cou_unit = "thousand ARS 2018 (COU)"
 
         if cou_fd:
             kpis.extend([
-                kpi("cou_household", "Household Consumption (COU)", cou_fd.get("household_consumption", 0), unit,
+                kpi("cou_household", "Household Consumption (COU)", cou_fd.get("household_consumption", 0), cou_unit,
                     TONE_NEUTRAL, "Final demand from COU"),
-                kpi("cou_government", "Government Consumption (COU)", cou_fd.get("government_consumption", 0), unit,
+                kpi("cou_government", "Government Consumption (COU)", cou_fd.get("government_consumption", 0), cou_unit,
                     TONE_NEUTRAL),
-                kpi("cou_exports", "Exports (COU)", cou_fd.get("exports", 0), unit,
+                kpi("cou_exports", "Exports (COU)", cou_fd.get("exports", 0), cou_unit,
                     TONE_GREEN),
-                kpi("cou_investment", "Investment (COU)", cou_fd.get("gross_fixed_capital_formation", 0), unit,
+                kpi("cou_investment", "Investment (COU)", cou_fd.get("gross_fixed_capital_formation", 0), cou_unit,
                     TONE_GREEN),
             ])
 
@@ -372,16 +361,16 @@ def build_app_c(period, mode, report):
                 vab = cou_va.get("dept_vab", {}).get(str(d), 0)
                 vbp = cou_va.get("dept_vbp", {}).get(str(d), 0)
                 kpis.extend([
-                    kpi(f"cou_vab_{d}", f"{dept_name} VAB (COU)", vab, unit,
+                    kpi(f"cou_vab_{d}", f"{dept_name} VAB (COU)", vab, cou_unit,
                         TONE_NEUTRAL, "Gross Value Added at basic prices"),
-                    kpi(f"cou_vbp_{d}", f"{dept_name} VBP (COU)", vbp, unit,
+                    kpi(f"cou_vbp_{d}", f"{dept_name} VBP (COU)", vbp, cou_unit,
                         TONE_NEUTRAL, "Gross Production at basic prices"),
                 ])
 
     m = matrix["matrix"]
     sankey = {
         "nodes": [
-            {"name": f"Dept {i}", "full_name": report["pipeline"]["department_names"][i],
+            {"name": f"Group {i}", "full_name": GROUP_NAMES[i],
              "index": i - 1} for i in (1, 2, 3)
         ],
         "links": [
