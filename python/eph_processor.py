@@ -27,6 +27,11 @@ CACHE_DIR = Path(os.environ.get(
     str(Path(__file__).resolve().parent.parent / "eph_data" / ".cache"),
 ))
 
+# Caché congelado versionado y trackeado en git (sirve en producción, donde
+# eph_data/ está en .gitignore y no hay microdatos crudos). Se usa como
+# fallback cuando no hay caché dinámico válido en CACHE_DIR (/tmp/eph_data/.cache).
+FROZEN_CACHE = Path(__file__).resolve().parent.parent / "data" / "congelado" / "eph_aggregated.json"
+
 # Quarter -> period mapping for the four policy administrations
 PERIOD_QUARTERS = {
     "kirchner": [f"{y}-Q{q}" for y in range(2003, 2016) for q in range(1, 5)],
@@ -348,13 +353,16 @@ def load_or_process(data_dir: str | None = None) -> dict:
     """Load cached EPH data or process from raw files.
 
     Priority:
-      1. Cache at /tmp/cantillon_eph/eph_aggregated.json
-      2. Process from data_dir if provided
-      3. Return empty (no EPH data available)
+      1. Caché dinámico en CACHE_DIR (/tmp/eph_data/.cache) — descartado si
+         method_version != EIR_METHOD_VERSION.
+      2. Caché congelado trackeado (data/congelado/eph_aggregated.json) —
+         fallback para producción, también descartado si method_version != 2.
+      3. Procesar desde data_dir (microdatos crudos) si está disponible.
+      4. Vacío (sin datos EPH).
     """
     cache_path = CACHE_DIR / "eph_aggregated.json"
 
-    # Try cache first (descartado si fue calculado con otra versión del método)
+    # Try dynamic cache first (descartado si fue calculado con otra versión del método)
     if cache_path.exists():
         try:
             cached = json.loads(cache_path.read_text(encoding="utf-8"))
@@ -363,7 +371,7 @@ def load_or_process(data_dir: str | None = None) -> dict:
         except Exception:
             pass
 
-    # Process from raw files
+    # Process from raw files (regenera el caché dinámico)
     if data_dir and Path(data_dir).is_dir():
         result = process_directory(data_dir)
         if result.get("quarters"):
@@ -372,7 +380,17 @@ def load_or_process(data_dir: str | None = None) -> dict:
             cache_path.write_text(
                 json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
             )
-        return result
+            return result
+
+    # Fallback: caché congelado trackeado (producción sin eph_data/ ni crudos).
+    # También se descarta si method_version no es el esperado.
+    if FROZEN_CACHE.exists():
+        try:
+            frozen = json.loads(FROZEN_CACHE.read_text(encoding="utf-8"))
+            if frozen.get("method_version") == EIR_METHOD_VERSION:
+                return frozen
+        except Exception:
+            pass
 
     return {"quarters": {}, "periods": {}, "metadata": {"source": "none"}}
 
