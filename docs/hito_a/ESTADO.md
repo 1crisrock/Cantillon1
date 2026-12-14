@@ -1,13 +1,25 @@
 # Estado del Hito A
 
-**Última actualización:** 23-oct-2026, tras la revisión manual de C2 (C2.2b, C2.3b).
+**Última actualización:** 14-dic-2026, tras aprobar Q3 y VBP y publicar en `main` las correcciones de la app (PR #1–#5).
 
 ## Repositorio
-- Rama: `hito-a-cuenta-referencia` (base `c7b9d77`, que es `origin/main`). **Nada publicado todavía.**
+- **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
+  | PR | Merge | Qué corrige |
+  |---|---|---|
+  | #1 | `4ef5b1f` | Series 53.1 en % (no fracción) y rotuladas sobre VAB |
+  | #2 | `589df67` | c = CI = VBP − VAB, base anual 2024 (ficha VBP); `data/congelado/` |
+  | #3 | `a8aac1f` | App C pasa a «Fiscal Redistribution»: sin c/v/s ni esquemas sobre flujos fiscales; COU no se mezcla |
+  | #4 | `f65976e` | EIR con los códigos correctos de la EPH (INTENSI, PP10A, PP02E) |
+  | #5 | `be8615e` | Caché EPH congelado (método v2) y `pandas` en `requirements.txt` |
+- **`hito-a-cuenta-referencia` publicada en GitHub (14-dic-2026)** e integrada con `main` en el merge `68089a5`
+  (rama `hito-a-sobre-main`). Conflictos en `indec_ingester.py`, `marxian_metrics.py`, `payloads.py` y `reproduction_metrics.py`
+  resueltos combinando ambos lados; T02c invertido (ficha VBP) y golden T14 `app_c` regenerado (PR #3).
+
+- Rama: `hito-a-cuenta-referencia` (base `c7b9d77`). Publicada el 14-dic-2026; integrada con `main` en `hito-a-sobre-main`.
 - Commits locales de C0 (infraestructura + paquete + tests de línea base): `f948bdb`, `d6ebc96`, `b6d5a84`, `2464e08`.
 - Estructura vigente: `docs/hito_a/` (paquete), `spec/cuenta_referencia_2024T1.yaml` (contrato, **borrador con PENDIENTE**),
   `tests/cuenta/linea_base/` (tests que se ejecutan). La copia `docs/hito_a/tests_linea_base/` es solo el origen: no se edita.
-- Tests: **31 passed** con `yarn test:cuenta` (T05 ya no es `xfail` desde C3).
+- Tests: **31 passed** con `yarn test:cuenta` (`tests/cuenta`) y **20 OK** en `tests/test_*.py` (unittest, PR #1–#5).
 
 ## Hecho
 | Tarea | Estado |
@@ -63,9 +75,17 @@
 - `decompose_cgi_imo` (~líneas 139–143): acumula los totales del período. Cubierta por T02.
 - `decompose_cgi_imo_quarterly` (~líneas 170–200, `ebe = row.get("EBE", 0.0)` en ~178): cálculo por trimestre. Cubierta desde C1c por T02b–T02d; corregida en C2.2.
 
+## Notas del 14-dic-2026
+- **Q1 cambió:** la API de series 323.1 trae hoy las cinco variables completas (42 trimestres, 0 nulos) e idénticas al CSV 323.1
+  (diferencia relativa máxima 2e-16). `dry_run_ingester.txt` refleja la API de octubre.
+- El CSV 323.1 descargado el 14-dic-2026 tiene el mismo SHA-256 que el del 23-oct (`ed0af42f…7eda97`).
+- PR #3 adopta el criterio de «Del excedente al atesoramiento» §5.3 (los flujos fiscales no son c, v, s) para App C. Si D3 decide otra cosa, revisarlo.
+- Producción en Emergent no tiene Python: los motores solo corren en preview. Escalado a la plataforma; plan B: servir resultados precalculados.
+
 ## Pendiente, en este orden
-1. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q6, Q7, Q14 respondidas (anexo `sh_VBP_VAB_09_26.xls` = misma versión que el CSV 323.1); Q13 parcial. Decidir Q3, Q9, Q10, Q12, las aperturas M/N del contrato y **cómo tratar el VBP, que solo es anual** (regla 5).
-2. **C4** (fuentes congeladas): **bloqueado** hasta la sesión 1 (Q3, Q4, Q6).
+0. Mergear `hito-a-sobre-main` en `main` (PR).
+1. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q6, Q7, Q14 respondidas (anexo `sh_VBP_VAB_09_26.xls` = misma versión que el CSV 323.1); Q13 parcial. Decidir Q9, Q10, Q12 y las aperturas M/N del contrato. **Q3 y VBP aprobadas el 14-dic-2026.**
+2. **C4** (fuentes congeladas): Q3 ya no bloquea; falta Q4. El xls del VBP ya está congelado en `main` (PR #2); falta el CSV 323.1.
 3. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
 
 ## Decisiones económicas
@@ -77,6 +97,7 @@ Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
 - **Respondidas (datos, no decisiones):** Q1 (`dry_run_ingester.txt`: la API manda nulos), Q2 (CSV 323.1, edición sep-2026),
   Q6 (`sh_VBP_VAB_09_26.xls`, misma versión que el CSV), Q7 (17 ramas, nombres no uniformes, sin aperturas M/N), Q14 (lectura de `app/api/[[...path]]/route.js`).
 - **Parcial:** Q13 (coherente con revisión de vintage; confirmarlo requiere el archivo de jul-2024).
-- **A decidir en la sesión 1:** Q3, Q9, Q10, Q12, VBP solo anual, aperturas M/N. Fichas en blanco en `decisiones/`.
+- **Resueltas por decisión (14-dic-2026):** Q3 y VBP (fichas aprobadas).
+- **A decidir en la sesión 1:** Q9, Q10, Q12, aperturas M/N. Nueva: Q15 (EIR).
 - **Datos que aporta Pablo:** Q4, Q5, Q8.
 - **Sin tratar todavía:** Q11 (para C10).
