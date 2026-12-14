@@ -167,9 +167,9 @@ export default function MarxianView() {
                   {payload.raw.cgi_imo.series?.map((s) => {
                     const varName = s._id?.variable
                     const label = {
-                      RTA_PCT: 'RTA % GDP',
-                      EBE_PCT: 'EBE % GDP',
-                      OTROS_IMP_PCT: 'Net Taxes % GDP',
+                      RTA_PCT: 'RTA % VAB',
+                      EBE_PCT: 'EBE % VAB',
+                      OTROS_IMP_PCT: 'Net Taxes % VAB',
                       IMO_JOBS: 'IMO Jobs (thousand)',
                     }[varName] || varName
                     return (

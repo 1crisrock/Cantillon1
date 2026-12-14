@@ -213,10 +213,10 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
             val = series.get("latest_value")
             period_range = f"{series.get('min_period', '')} → {series.get('max_period', '')}"
             if var == "RTA_PCT" and val is not None:
-                kpis.append(kpi("cgi_rta_pct", "RTA % GDP (INDEC)", round(val, 2), "%",
+                kpis.append(kpi("cgi_rta_pct", "RTA % VAB (INDEC)", round(val, 2), "%",
                                 TONE_GREEN, f"CGI-IMO {period_range}"))
             elif var == "EBE_PCT" and val is not None:
-                kpis.append(kpi("cgi_ebe_pct", "EBE % GDP (INDEC)", round(val, 2), "%",
+                kpis.append(kpi("cgi_ebe_pct", "EBE % VAB (INDEC)", round(val, 2), "%",
                                 TONE_GREEN, f"CGI-IMO {period_range}"))
             elif var == "IMO_JOBS" and val is not None:
                 kpis.append(kpi("cgi_imo_jobs", "IMO Jobs (INDEC)", round(val, 2), "thousand",
