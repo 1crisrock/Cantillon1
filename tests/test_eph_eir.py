@@ -29,6 +29,17 @@ class TestEIR(unittest.TestCase):
         r = _proc([[40, 2, 0, 0, 0, 5, 0, 100], [40, 2, 0, 0, 0, 2, 5, 50]])
         self.assertEqual(r["Desglose_EIR"]["Estancado_poblacion"], 100)
 
+    def test_desocupado_de_un_anio_o_menos_es_flotante(self):
+        # Ficha Q15: PP10A 1–4 (hasta 1 año buscando) -> población flotante
+        r = _proc([[40, 2, 0, 0, 0, 4, 0, 100], [40, 2, 0, 0, 0, 5, 0, 30]])
+        self.assertEqual(r["Desglose_EIR"]["Flotante_poblacion"], 100)
+        self.assertEqual(r["Desglose_EIR"]["Estancado_poblacion"], 30)
+
+    def test_desocupado_sin_duracion_queda_fuera_y_se_informa(self):
+        r = _proc([[40, 2, 0, 0, 0, 9, 0, 80]])
+        self.assertEqual(r["EIR_Total_poblacion"], 0)
+        self.assertEqual(r["Desocupados_sin_duracion_poblacion"], 80)
+
     def test_inactivo_desalentado_es_latente(self):
         # PP02E 3 = «se cansó de buscar trabajo»; 5 = otras razones (no cuenta)
         r = _proc([[40, 3, 0, 0, 0, 0, 3, 100], [40, 3, 0, 0, 0, 0, 5, 70]])
@@ -50,4 +61,5 @@ class TestCacheCongelado(unittest.TestCase):
         finally:
             e.CACHE_DIR = old
         self.assertEqual(d.get("method_version"), e.EIR_METHOD_VERSION)
-        self.assertAlmostEqual(d["quarters"]["2024-Q2"]["EIR_sobre_PEA_pct"], 34.14, places=2)
+        # Método v3 (ficha Q15): antes 34,14 %; los desocupados de un año o menos suman ≈ 5,6 p.p.
+        self.assertAlmostEqual(d["quarters"]["2024-Q2"]["EIR_sobre_PEA_pct"], 39.72, places=2)

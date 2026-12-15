@@ -63,7 +63,7 @@
 - **Env**: `EPH_DATA_DIR` environment variable can also specify the EPH data directory
 - **Fallback**: If EPH unavailable, falls back to the proxy Reserve Army index (wage/GDP/CPI)
 - **KPIs**: 8 EPH-specific KPIs appear in App B when data is available (unemployment, informal, precarization, EIR breakdown)
-- **EIR Theory**: Marx's relative surplus population — Flotante (subocupados + informal), Latente (discouraged + unpaid family), Estancado (long-term unemployed)
+- **EIR Theory**: Marx's relative surplus population — Flotante (unemployed ≤ 1 year + subocupados + informal; ficha Q15), Latente (discouraged + unpaid family), Estancado (unemployed > 1 year)
 
 ## Testing
 

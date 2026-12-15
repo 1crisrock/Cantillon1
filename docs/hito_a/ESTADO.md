@@ -91,6 +91,12 @@
 - **Q4 sin datos:** no hay horas ni puestos por rama. Consecuencia: `IMB_trabajo` (D1a, `salario_equivalente_hora`) no se puede calcular,
   y la alternativa `por_puesto` tampoco. **C6 queda bloqueado para D1a** hasta que haya otra fuente o se cambie D1a.
 
+## Q15 implementada (15-dic-2026)
+- `eph_processor` método v3: los desocupados que buscan hace un año o menos (PP10A 1–4) pasan a la población flotante;
+  los que no tienen dato de duración quedan fuera y se informa su peso (`Desocupados_sin_duracion_poblacion`; 0 en 2024–2026).
+- EIR/PEA 2T2024: 34,14 % → 39,72 % (+5,58 p.p.); período Milei: 38,91 %. Caché `data/congelado/eph_aggregated.json` regenerado.
+- Tooltips del EIR (total y las tres formas) en `lib/constants/engineTips.js`.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),

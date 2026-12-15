@@ -11,7 +11,7 @@ si la fuente cambia, hace falta una ficha nueva.
 | `api_series_323_1.json` | apis.datos.gob.ar/series 323.1 (totales VAB, RTA, IMB, EBE, OINS) | 2026-12-15 | `159b157c4ddf16f6a825a8b0281161fd8850a2023e27d9bb2609c83d0dfe66b6` | control `crosscheck_api` |
 | `api_series_53_1.json` | apis.datos.gob.ar/series 53.1 (participaciones sobre el VAB pb) | 2026-12-15 | `a186c3944d6364b9a70690424d7a4387a737d786accf10d345c8a2430d223127` | control `crosscheck_api` |
 | `correspondencia_ramas_323_1.json` | Tabla explícita rama → columna del CSV 323.1 (Q7); derivada del encabezado y revisada | 2026-12-15 | — (versionada en git) | contrato `ramas.correspondencia` |
-| `eph_aggregated.json` | INDEC EPH microdatos (Personas+Hogares), agregado con `python/eph_processor.py` `method_version=2`. Cubre 2024-Q1…2026-Q1 (9 trimestres). | 2026-12-14 | `5cbee83ec7b534afc6922ff926b33c241a0f44b5914d057d3c69af64abb50c6d` | `python/eph_processor.py` (fallback de caché EPH/EIR en producción) |
+| `eph_aggregated.json` | INDEC EPH microdatos (Personas+Hogares), agregado con `python/eph_processor.py` `method_version=3` (ficha Q15). Cubre 2024-Q1…2026-Q1 (9 trimestres). | 2026-12-15 | `62a7070725c450f8df3e16ed609f0584c2ffdf0bb91f50a6c72a1ff64ffe08ea` | `python/eph_processor.py` (fallback de caché EPH/EIR en producción) |
 
 Cuadro 2: VBP a precios básicos, anual, millones de pesos corrientes (2004–2025).
 Cuadro 4: VAB a precios básicos, trimestral **anualizado**; la columna «Total» es el promedio de los cuatro trimestres.

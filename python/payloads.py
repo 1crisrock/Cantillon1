@@ -271,13 +271,13 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
                 "Población sobrante relativa / PEA — Ejército Industrial de Reserva"),
             kpi("eph_eir_flotante", "EIR Flotante (EPH)",
                 desglose.get("Flotante_pct_del_EIR", 0), "%",
-                TONE_NEUTRAL, "Subocupados + asalariados informales"),
+                TONE_NEUTRAL, "Desocupados ≤ 1 año + subocupados + asalariados informales"),
             kpi("eph_eir_latente", "EIR Latente (EPH)",
                 desglose.get("Latente_pct_del_EIR", 0), "%",
                 TONE_NEUTRAL, "Desalentados + trabajadores familiares sin remuneración"),
             kpi("eph_eir_estancado", "EIR Estancado (EPH)",
                 desglose.get("Estancado_pct_del_EIR", 0), "%",
-                TONE_AMBER, "Desempleados de larga duración (>= 1 año)"),
+                TONE_AMBER, "Desocupados que buscan hace más de 1 año"),
         ])
 
     matrix = {

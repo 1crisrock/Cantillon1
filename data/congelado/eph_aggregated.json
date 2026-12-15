@@ -8,17 +8,19 @@
       "Tasa_Desempleo_pct": 7.66,
       "Tasa_Informalidad_Asalariada_pct": 35.65,
       "Tasa_Precarizacion_General_pct": 43.48,
-      "EIR_Total_poblacion": 4681226.0,
-      "EIR_sobre_PEA_pct": 32.96,
-      "EIR_sobre_PET_pct": 18.35,
+      "EIR_Total_poblacion": 5461479.0,
+      "EIR_sobre_PEA_pct": 38.46,
+      "EIR_sobre_PET_pct": 21.41,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4324696.0,
-        "Flotante_pct_del_EIR": 92.38,
+        "Flotante_poblacion": 5104949.0,
+        "Flotante_pct_del_EIR": 93.47,
         "Latente_poblacion": 48541.0,
-        "Latente_pct_del_EIR": 1.04,
+        "Latente_pct_del_EIR": 0.89,
         "Estancado_poblacion": 307989.0,
-        "Estancado_pct_del_EIR": 6.58
-      }
+        "Estancado_pct_del_EIR": 5.64,
+        "Flotante_desocupados_poblacion": 780253.0
+      },
+      "Desocupados_sin_duracion_poblacion": 0.0
     },
     "2024-Q2": {
       "quarter": "2024-Q2",
@@ -28,17 +30,19 @@
       "Tasa_Desempleo_pct": 7.56,
       "Tasa_Informalidad_Asalariada_pct": 36.36,
       "Tasa_Precarizacion_General_pct": 44.68,
-      "EIR_Total_poblacion": 4911885.0,
-      "EIR_sobre_PEA_pct": 34.14,
-      "EIR_sobre_PET_pct": 19.2,
+      "EIR_Total_poblacion": 5714797.0,
+      "EIR_sobre_PEA_pct": 39.72,
+      "EIR_sobre_PET_pct": 22.33,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4566430.0,
-        "Flotante_pct_del_EIR": 92.97,
+        "Flotante_poblacion": 5369342.0,
+        "Flotante_pct_del_EIR": 93.96,
         "Latente_poblacion": 60141.0,
-        "Latente_pct_del_EIR": 1.22,
+        "Latente_pct_del_EIR": 1.05,
         "Estancado_poblacion": 285314.0,
-        "Estancado_pct_del_EIR": 5.81
-      }
+        "Estancado_pct_del_EIR": 4.99,
+        "Flotante_desocupados_poblacion": 802912.0
+      },
+      "Desocupados_sin_duracion_poblacion": 0.0
     },
     "2024-Q3": {
       "quarter": "2024-Q3",
@@ -48,17 +52,19 @@
       "Tasa_Desempleo_pct": 6.92,
       "Tasa_Informalidad_Asalariada_pct": 36.69,
       "Tasa_Precarizacion_General_pct": 45.35,
-      "EIR_Total_poblacion": 4911109.0,
-      "EIR_sobre_PEA_pct": 34.19,
-      "EIR_sobre_PET_pct": 19.13,
+      "EIR_Total_poblacion": 5561584.0,
+      "EIR_sobre_PEA_pct": 38.72,
+      "EIR_sobre_PET_pct": 21.67,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4501550.0,
-        "Flotante_pct_del_EIR": 91.66,
+        "Flotante_poblacion": 5152025.0,
+        "Flotante_pct_del_EIR": 92.64,
         "Latente_poblacion": 69062.0,
-        "Latente_pct_del_EIR": 1.41,
+        "Latente_pct_del_EIR": 1.24,
         "Estancado_poblacion": 340497.0,
-        "Estancado_pct_del_EIR": 6.93
-      }
+        "Estancado_pct_del_EIR": 6.12,
+        "Flotante_desocupados_poblacion": 650475.0
+      },
+      "Desocupados_sin_duracion_poblacion": 3362.0
     },
     "2024-Q4": {
       "quarter": "2024-Q4",
@@ -68,17 +74,19 @@
       "Tasa_Desempleo_pct": 6.45,
       "Tasa_Informalidad_Asalariada_pct": 36.12,
       "Tasa_Precarizacion_General_pct": 44.81,
-      "EIR_Total_poblacion": 4868581.0,
-      "EIR_sobre_PEA_pct": 33.5,
-      "EIR_sobre_PET_pct": 18.9,
+      "EIR_Total_poblacion": 5547215.0,
+      "EIR_sobre_PEA_pct": 38.17,
+      "EIR_sobre_PET_pct": 21.53,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4547237.0,
-        "Flotante_pct_del_EIR": 93.4,
+        "Flotante_poblacion": 5225871.0,
+        "Flotante_pct_del_EIR": 94.21,
         "Latente_poblacion": 63231.0,
-        "Latente_pct_del_EIR": 1.3,
+        "Latente_pct_del_EIR": 1.14,
         "Estancado_poblacion": 258113.0,
-        "Estancado_pct_del_EIR": 5.3
-      }
+        "Estancado_pct_del_EIR": 4.65,
+        "Flotante_desocupados_poblacion": 678634.0
+      },
+      "Desocupados_sin_duracion_poblacion": 0.0
     },
     "2025-Q1": {
       "quarter": "2025-Q1",
@@ -88,17 +96,19 @@
       "Tasa_Desempleo_pct": 7.89,
       "Tasa_Informalidad_Asalariada_pct": 36.29,
       "Tasa_Precarizacion_General_pct": 45.14,
-      "EIR_Total_poblacion": 4730490.0,
-      "EIR_sobre_PEA_pct": 32.86,
-      "EIR_sobre_PET_pct": 18.18,
+      "EIR_Total_poblacion": 5500353.0,
+      "EIR_sobre_PEA_pct": 38.21,
+      "EIR_sobre_PET_pct": 21.14,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4287996.0,
-        "Flotante_pct_del_EIR": 90.65,
+        "Flotante_poblacion": 5057859.0,
+        "Flotante_pct_del_EIR": 91.96,
         "Latente_poblacion": 78902.0,
-        "Latente_pct_del_EIR": 1.67,
+        "Latente_pct_del_EIR": 1.43,
         "Estancado_poblacion": 363592.0,
-        "Estancado_pct_del_EIR": 7.69
-      }
+        "Estancado_pct_del_EIR": 6.61,
+        "Flotante_desocupados_poblacion": 769863.0
+      },
+      "Desocupados_sin_duracion_poblacion": 2211.0
     },
     "2025-Q2": {
       "quarter": "2025-Q2",
@@ -108,17 +118,19 @@
       "Tasa_Desempleo_pct": 7.58,
       "Tasa_Informalidad_Asalariada_pct": 37.73,
       "Tasa_Precarizacion_General_pct": 46.56,
-      "EIR_Total_poblacion": 5005526.0,
-      "EIR_sobre_PEA_pct": 34.77,
-      "EIR_sobre_PET_pct": 19.24,
+      "EIR_Total_poblacion": 5783119.0,
+      "EIR_sobre_PEA_pct": 40.17,
+      "EIR_sobre_PET_pct": 22.23,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4634086.0,
-        "Flotante_pct_del_EIR": 92.58,
+        "Flotante_poblacion": 5411679.0,
+        "Flotante_pct_del_EIR": 93.58,
         "Latente_poblacion": 64751.0,
-        "Latente_pct_del_EIR": 1.29,
+        "Latente_pct_del_EIR": 1.12,
         "Estancado_poblacion": 306689.0,
-        "Estancado_pct_del_EIR": 6.13
-      }
+        "Estancado_pct_del_EIR": 5.3,
+        "Flotante_desocupados_poblacion": 777593.0
+      },
+      "Desocupados_sin_duracion_poblacion": 6316.0
     },
     "2025-Q3": {
       "quarter": "2025-Q3",
@@ -128,17 +140,19 @@
       "Tasa_Desempleo_pct": 6.58,
       "Tasa_Informalidad_Asalariada_pct": 36.65,
       "Tasa_Precarizacion_General_pct": 46.26,
-      "EIR_Total_poblacion": 4889406.0,
-      "EIR_sobre_PEA_pct": 33.57,
-      "EIR_sobre_PET_pct": 18.76,
+      "EIR_Total_poblacion": 5571428.0,
+      "EIR_sobre_PEA_pct": 38.25,
+      "EIR_sobre_PET_pct": 21.37,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4537754.0,
-        "Flotante_pct_del_EIR": 92.81,
+        "Flotante_poblacion": 5219776.0,
+        "Flotante_pct_del_EIR": 93.69,
         "Latente_poblacion": 75756.0,
-        "Latente_pct_del_EIR": 1.55,
+        "Latente_pct_del_EIR": 1.36,
         "Estancado_poblacion": 275896.0,
-        "Estancado_pct_del_EIR": 5.64
-      }
+        "Estancado_pct_del_EIR": 4.95,
+        "Flotante_desocupados_poblacion": 682022.0
+      },
+      "Desocupados_sin_duracion_poblacion": 0.0
     },
     "2025-Q4": {
       "quarter": "2025-Q4",
@@ -148,17 +162,19 @@
       "Tasa_Desempleo_pct": 7.49,
       "Tasa_Informalidad_Asalariada_pct": 36.32,
       "Tasa_Precarizacion_General_pct": 45.84,
-      "EIR_Total_poblacion": 4861303.0,
-      "EIR_sobre_PEA_pct": 33.3,
-      "EIR_sobre_PET_pct": 18.54,
+      "EIR_Total_poblacion": 5616810.0,
+      "EIR_sobre_PEA_pct": 38.48,
+      "EIR_sobre_PET_pct": 21.42,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4453977.0,
-        "Flotante_pct_del_EIR": 91.62,
+        "Flotante_poblacion": 5209484.0,
+        "Flotante_pct_del_EIR": 92.75,
         "Latente_poblacion": 69854.0,
-        "Latente_pct_del_EIR": 1.44,
+        "Latente_pct_del_EIR": 1.24,
         "Estancado_poblacion": 337472.0,
-        "Estancado_pct_del_EIR": 6.94
-      }
+        "Estancado_pct_del_EIR": 6.01,
+        "Flotante_desocupados_poblacion": 755507.0
+      },
+      "Desocupados_sin_duracion_poblacion": 0.0
     },
     "2026-Q1": {
       "quarter": "2026-Q1",
@@ -168,17 +184,19 @@
       "Tasa_Desempleo_pct": 7.83,
       "Tasa_Informalidad_Asalariada_pct": 37.9,
       "Tasa_Precarizacion_General_pct": 46.77,
-      "EIR_Total_poblacion": 5062071.0,
-      "EIR_sobre_PEA_pct": 34.63,
-      "EIR_sobre_PET_pct": 19.33,
+      "EIR_Total_poblacion": 5842696.0,
+      "EIR_sobre_PEA_pct": 39.97,
+      "EIR_sobre_PET_pct": 22.31,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4631805.0,
-        "Flotante_pct_del_EIR": 91.5,
+        "Flotante_poblacion": 5412430.0,
+        "Flotante_pct_del_EIR": 92.64,
         "Latente_poblacion": 66309.0,
-        "Latente_pct_del_EIR": 1.31,
+        "Latente_pct_del_EIR": 1.13,
         "Estancado_poblacion": 363957.0,
-        "Estancado_pct_del_EIR": 7.19
-      }
+        "Estancado_pct_del_EIR": 6.23,
+        "Flotante_desocupados_poblacion": 780625.0
+      },
+      "Desocupados_sin_duracion_poblacion": 0.0
     }
   },
   "periods": {
@@ -187,19 +205,20 @@
       "Tasa_Desempleo_pct": 7.33,
       "Tasa_Informalidad_Asalariada_pct": 36.63,
       "Tasa_Precarizacion_General_pct": 45.43,
-      "EIR_sobre_PEA_pct": 33.77,
-      "EIR_sobre_PET_pct": 18.85,
+      "EIR_sobre_PEA_pct": 38.91,
+      "EIR_sobre_PET_pct": 21.71,
       "PEA_poblacion": 14616218.0,
       "Desocupados_poblacion": 1144582.0,
       "Ocupados_poblacion": 13471636.0,
-      "EIR_Total_poblacion": 5062071.0,
+      "EIR_Total_poblacion": 5842696.0,
       "Desglose_EIR": {
-        "Flotante_poblacion": 4631805.0,
-        "Flotante_pct_del_EIR": 91.5,
+        "Flotante_poblacion": 5412430.0,
+        "Flotante_pct_del_EIR": 92.64,
         "Latente_poblacion": 66309.0,
-        "Latente_pct_del_EIR": 1.31,
+        "Latente_pct_del_EIR": 1.13,
         "Estancado_poblacion": 363957.0,
-        "Estancado_pct_del_EIR": 7.19
+        "Estancado_pct_del_EIR": 6.23,
+        "Flotante_desocupados_poblacion": 780625.0
       }
     }
   },
@@ -210,5 +229,5 @@
       "milei"
     ]
   },
-  "method_version": 2
+  "method_version": 3
 }
