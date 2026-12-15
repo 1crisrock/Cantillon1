@@ -43,7 +43,8 @@ PERIOD_QUARTERS = {
 
 # Sube cuando cambia la clasificación: invalida el caché agregado en /tmp.
 # v2 (2026-12-14): INTENSI==1, PP10A==5 (estancado), PP02E==3 (latente).
-EIR_METHOD_VERSION = 2
+# v3 (2026-12-15, ficha Q15): desocupados que buscan hace un año o menos (PP10A 1–4) → flotante.
+EIR_METHOD_VERSION = 3
 
 
 def _safe_series(df, col, default=0):
@@ -166,7 +167,8 @@ class EPHProcessor:
 
         Classification is mutually exclusive by priority:
           1. Estancado: long-term unemployed (PP10A==5, more than 1 year looking)
-          2. Flotante: subocupados (INTENSI==1) + informal salaried (excluding estancados)
+          2. Flotante: desocupados de un año o menos (PP10A 1–4, ficha Q15) + subocupados (INTENSI==1)
+             + informal salaried (excluding estancados)
           3. Latente: discouraged inactives (PP02E==3, "se cansó de buscar") + unpaid family workers
 
         Códigos según el diseño de registro de la EPH (INDEC). Versión anterior usaba
@@ -191,11 +193,14 @@ class EPHProcessor:
         #    PP10A 5 = «más de 1 año»; solo aplica a desocupados (ESTADO==2).
         estancado = base & df["is_desocupado"] & (pp10a == 5)
 
-        # 2. Flotante: subocupados + asalariados informales
+        # 2. Flotante: desocupados de un año o menos (ficha Q15) + subocupados + asalariados informales
         #    Exclude anyone already classified as estancado.
+        desocupado_reciente = df["is_desocupado"] & pp10a.isin([1, 2, 3, 4])
         flotante = base & ~estancado & (
-            df["is_subocupado"] | df["is_informal_asalariado"]
+            desocupado_reciente | df["is_subocupado"] | df["is_informal_asalariado"]
         )
+        # Desocupados sin dato de duración (PP10A fuera de 1–5): fuera del EIR, pero se informa su peso.
+        desocupado_sin_duracion = base & df["is_desocupado"] & ~pp10a.isin([1, 2, 3, 4, 5])
 
         # 3. Latente: inactivos desalentados + trabajadores familiares sin remuneración
         #    Exclude anyone already classified as estancado or flotante.
@@ -232,7 +237,9 @@ class EPHProcessor:
                 "Estancado_pct_del_EIR": round(
                     (estancado_pop / eir_total_pop) * 100, 2
                 ) if eir_total_pop > 0 else 0.0,
+                "Flotante_desocupados_poblacion": float(df[base & ~estancado & desocupado_reciente]["PONDERA"].sum()),
             },
+            "Desocupados_sin_duracion_poblacion": float(df[desocupado_sin_duracion]["PONDERA"].sum()),
         }
 
 

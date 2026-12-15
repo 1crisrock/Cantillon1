@@ -1,9 +1,9 @@
 # Q9 — Alcance temporal del motor
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)
 
 ## Pregunta
 ¿El motor de la cuenta soporta solo 2024-T1 o cualquier trimestre de la fuente en la capa convencional?
@@ -15,7 +15,10 @@ Origen: `04_preguntas_abiertas.md` (Q9).
 - (c) Un rango acotado y explícito (a definir).
 
 ## Decisión
-<sin decidir>
+Opción (b): el motor acepta cualquier trimestre de la fuente congelada (CSV 323.1, 2016-T1 → 2026-T2) en la capa convencional;
+las capas que dependen de decisiones (D1a–D6, capa de producción) siguen solo para 2024-T1. Los trimestres de 2024 se rotulan
+«provisorio» y los de 2025–2026 «preliminar», según el anexo del INDEC.
+**No cubre:** ampliar las capas que dependen de decisiones a otros períodos; requiere una ficha nueva.
 
 ## Fundamento / evidencia
 - La especificación v0.2 define el piloto 2024-T1.

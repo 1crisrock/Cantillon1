@@ -1,9 +1,9 @@
 # Q10 — Formato de trimestre
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)
 
 ## Pregunta
 ¿Qué formato de trimestre se usa en contrato, API y UI?
@@ -15,7 +15,8 @@ Origen: `04_preguntas_abiertas.md` (Q10).
 - (c) Uno interno y otro solo para mostrar, con una única conversión documentada.
 
 ## Decisión
-<sin decidir>
+Opción (a): `2024-T1` en contrato, API y UI. El código que hoy usa `2024-Q1` se adapta en C5 (tipos), C7 (API) y C9 (UI).
+**No cubre:** los identificadores internos de fuentes externas (`indice_tiempo` del CSV), que se convierten al leerlos.
 
 ## Fundamento / evidencia
 - La especificación y `spec/cuenta_referencia_2024T1.yaml` (`periodo: 2024-T1`) usan `T`.

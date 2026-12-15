@@ -1,0 +1,590 @@
+{
+ "count": 42,
+ "data": [
+  [
+   "2016-01-01",
+   0.5423651525088077,
+   0.3525802597279502,
+   -0.0194836410533922
+  ],
+  [
+   "2016-04-01",
+   0.4835719702430136,
+   0.4419130088020134,
+   -0.0330508739713453
+  ],
+  [
+   "2016-07-01",
+   0.5115592354989686,
+   0.4204123742561244,
+   -0.0420085020503689
+  ],
+  [
+   "2016-10-01",
+   0.5390181515449027,
+   0.3855181074680922,
+   -0.0396811414932501
+  ],
+  [
+   "2017-01-01",
+   0.5432928078880297,
+   0.3575307820554388,
+   -0.0259472122058508
+  ],
+  [
+   "2017-04-01",
+   0.5019085627974678,
+   0.4165652707518468,
+   -0.0245115150190956
+  ],
+  [
+   "2017-07-01",
+   0.5036774725153997,
+   0.4021176517761178,
+   -0.0179587580948117
+  ],
+  [
+   "2017-10-01",
+   0.5252955003651507,
+   0.3787813489168485,
+   -0.0205392329587248
+  ],
+  [
+   "2018-01-01",
+   0.506864133578043,
+   0.3681224948875318,
+   -0.0019570114262267
+  ],
+  [
+   "2018-04-01",
+   0.4613265900199146,
+   0.4468397685029794,
+   -0.0186194091260605
+  ],
+  [
+   "2018-07-01",
+   0.4533667492409062,
+   0.443490038398744,
+   -0.0188804183294057
+  ],
+  [
+   "2018-10-01",
+   0.4798532474215481,
+   0.41222505568113,
+   -0.0238693488475931
+  ],
+  [
+   "2019-01-01",
+   0.4907846378009399,
+   0.3762411064847705,
+   -0.0091090432671829
+  ],
+  [
+   "2019-04-01",
+   0.4391898433054046,
+   0.4537675044936257,
+   -0.013927734811219
+  ],
+  [
+   "2019-07-01",
+   0.4569550503464928,
+   0.4331738570499738,
+   -0.0222581950602585
+  ],
+  [
+   "2019-10-01",
+   0.4650643081132743,
+   0.4169317815790803,
+   -0.0221120536798648
+  ],
+  [
+   "2020-01-01",
+   0.4978200857709561,
+   0.3555933579205048,
+   -0.0117377545355715
+  ],
+  [
+   "2020-04-01",
+   0.4951500674800396,
+   0.4736205382909483,
+   -0.0787207604615492
+  ],
+  [
+   "2020-07-01",
+   0.4674075943858027,
+   0.4657910730734275,
+   -0.0611978255502651
+  ],
+  [
+   "2020-10-01",
+   0.4643769565616373,
+   0.4368086686324661,
+   -0.0452100313636242
+  ],
+  [
+   "2021-01-01",
+   0.4599217435667221,
+   0.4074282181859044,
+   -0.0259622972276936
+  ],
+  [
+   "2021-04-01",
+   0.3980690742760004,
+   0.5114786549667898,
+   -0.0338979647209632
+  ],
+  [
+   "2021-07-01",
+   0.4294217118746946,
+   0.4816793664503567,
+   -0.0430663502263503
+  ],
+  [
+   "2021-10-01",
+   0.4465555995154082,
+   0.4612680422833926,
+   -0.041000104359698
+  ],
+  [
+   "2022-01-01",
+   0.4657913442286651,
+   0.4118419512468167,
+   -0.0289448616293175
+  ],
+  [
+   "2022-04-01",
+   0.4068929767081771,
+   0.5003888900053639,
+   -0.0286698037981924
+  ],
+  [
+   "2022-07-01",
+   0.4187439372882779,
+   0.4760068739601925,
+   -0.0254173056900961
+  ],
+  [
+   "2022-10-01",
+   0.4574275361567002,
+   0.4381282422201789,
+   -0.0326240592354505
+  ],
+  [
+   "2023-01-01",
+   0.4703674066082357,
+   0.3988469148778419,
+   -0.0180803641941539
+  ],
+  [
+   "2023-04-01",
+   0.4411156366955542,
+   0.4627389170972214,
+   -0.0277539787413674
+  ],
+  [
+   "2023-07-01",
+   0.4396135174338489,
+   0.465299922848233,
+   -0.0280408595030507
+  ],
+  [
+   "2023-10-01",
+   0.4424755241267716,
+   0.443877419020316,
+   -0.0253024613144416
+  ],
+  [
+   "2024-01-01",
+   0.4332042776474779,
+   0.4150985965710376,
+   -0.0088330192522971
+  ],
+  [
+   "2024-04-01",
+   0.4314138418466207,
+   0.4580224016906243,
+   -0.0243714450990974
+  ],
+  [
+   "2024-07-01",
+   0.432059660762041,
+   0.4554157320415206,
+   -0.01715959160423
+  ],
+  [
+   "2024-10-01",
+   0.4548808815994555,
+   0.4168950359742284,
+   -0.0157840231758134
+  ],
+  [
+   "2025-01-01",
+   0.4892632092384746,
+   0.3551652724717352,
+   -0.0068937739047633
+  ],
+  [
+   "2025-04-01",
+   0.4537145950969513,
+   0.4188142419029539,
+   -0.0088184548100978
+  ],
+  [
+   "2025-07-01",
+   0.440657820868359,
+   0.4338169175125185,
+   -0.01193547916087
+  ],
+  [
+   "2025-10-01",
+   0.4455811497908615,
+   0.4194801130761513,
+   -0.0135356035308981
+  ],
+  [
+   "2026-01-01",
+   0.4715807878995314,
+   0.3720920282423547,
+   -0.0060963445680469
+  ],
+  [
+   "2026-04-01",
+   0.4293753935495018,
+   0.4471263503836847,
+   -0.0088075413316556
+  ]
+ ],
+ "meta": [
+  {
+   "end_date": "2026-04-01",
+   "frequency": "quarter",
+   "start_date": "2016-01-01"
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Distribución funcional del ingreso en el total de la economía y en el sector privado respecto al PIB a costo de factores",
+    "identifier": "53",
+    "issued": "2017-09-28",
+    "keyword": [
+     "empleo",
+     "ingresos",
+     "generacion del ingreso",
+     "cgi",
+     "distribucion"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-04-01",
+    "theme": [
+     {
+      "description": "Series de empleo e ingresos: mercado laboral, salarios, etc.",
+      "id": "empleo",
+      "label": "Empleo e Ingresos"
+     }
+    ],
+    "title": "Distribución funcional del ingreso respecto al Producto Interno Bruto"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Estimaciónes de la distribución funcional del ingreso. Dato trimestral",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/53/distribution/53.1/download/distribucion-funcional-ingreso-sector-privado-pib-costo-factores-anual.csv",
+    "fileName": "distribucion-funcional-ingreso-sector-privado-pib-costo-factores-anual.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "53.1",
+    "issued": "2017-09-28",
+    "last_hash": "7d0c80dc3656dc7b19ca11e2314abb4dc75b2e475d56d6ce0247e2d671bcbb32838c082acb85adc024624fb5c84326a191031426c3ed4025bf415742f2a9e6c5",
+    "title": "Distribución funcional del ingreso en el total de la economía y en el sector privado. Como porcentaje del Producto Interno Bruto a costo de factores. Valores trimestrales"
+   },
+   "field": {
+    "available": "true",
+    "average": "0.46635656533726266",
+    "days_without_data": "136",
+    "description": "Remuneración del trabajo asalariado del total de la economía",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "25239",
+    "id": "53.1_TRTA_0_0_37",
+    "is_percentage": true,
+    "is_updated": "True",
+    "last_pct_change": "-0.0894976967531198",
+    "last_value": "0.4293753935495018",
+    "max_value": "0.5432928078880297",
+    "min_value": "0.3980690742760004",
+    "representation_mode": "value",
+    "representation_mode_units": "Porcentaje",
+    "second_to_last_value": "0.4715807878995314",
+    "significant_figures": "16",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "total_remuneracion_trabajo_asalariado",
+    "type": "number",
+    "units": "Porcentaje"
+   }
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Distribución funcional del ingreso en el total de la economía y en el sector privado respecto al PIB a costo de factores",
+    "identifier": "53",
+    "issued": "2017-09-28",
+    "keyword": [
+     "empleo",
+     "ingresos",
+     "generacion del ingreso",
+     "cgi",
+     "distribucion"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-04-01",
+    "theme": [
+     {
+      "description": "Series de empleo e ingresos: mercado laboral, salarios, etc.",
+      "id": "empleo",
+      "label": "Empleo e Ingresos"
+     }
+    ],
+    "title": "Distribución funcional del ingreso respecto al Producto Interno Bruto"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Estimaciónes de la distribución funcional del ingreso. Dato trimestral",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/53/distribution/53.1/download/distribucion-funcional-ingreso-sector-privado-pib-costo-factores-anual.csv",
+    "fileName": "distribucion-funcional-ingreso-sector-privado-pib-costo-factores-anual.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "53.1",
+    "issued": "2017-09-28",
+    "last_hash": "7d0c80dc3656dc7b19ca11e2314abb4dc75b2e475d56d6ce0247e2d671bcbb32838c082acb85adc024624fb5c84326a191031426c3ed4025bf415742f2a9e6c5",
+    "title": "Distribución funcional del ingreso en el total de la economía y en el sector privado. Como porcentaje del Producto Interno Bruto a costo de factores. Valores trimestrales"
+   },
+   "field": {
+    "available": "true",
+    "average": "0.4259270036137865",
+    "days_without_data": "136",
+    "description": "Excedente bruto de explotación del total de la economía",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "25086",
+    "id": "53.1_EBE_0_0_27",
+    "is_percentage": true,
+    "is_updated": "True",
+    "last_pct_change": "0.2016552800009408",
+    "last_value": "0.4471263503836847",
+    "max_value": "0.5114786549667898",
+    "min_value": "0.3525802597279502",
+    "representation_mode": "value",
+    "representation_mode_units": "Porcentaje",
+    "second_to_last_value": "0.3720920282423547",
+    "significant_figures": "16",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "excedente_bruto_explotacion",
+    "type": "number",
+    "units": "Porcentaje"
+   }
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Distribución funcional del ingreso en el total de la economía y en el sector privado respecto al PIB a costo de factores",
+    "identifier": "53",
+    "issued": "2017-09-28",
+    "keyword": [
+     "empleo",
+     "ingresos",
+     "generacion del ingreso",
+     "cgi",
+     "distribucion"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-04-01",
+    "theme": [
+     {
+      "description": "Series de empleo e ingresos: mercado laboral, salarios, etc.",
+      "id": "empleo",
+      "label": "Empleo e Ingresos"
+     }
+    ],
+    "title": "Distribución funcional del ingreso respecto al Producto Interno Bruto"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Estimaciónes de la distribución funcional del ingreso. Dato trimestral",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/53/distribution/53.1/download/distribucion-funcional-ingreso-sector-privado-pib-costo-factores-anual.csv",
+    "fileName": "distribucion-funcional-ingreso-sector-privado-pib-costo-factores-anual.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "53.1",
+    "issued": "2017-09-28",
+    "last_hash": "7d0c80dc3656dc7b19ca11e2314abb4dc75b2e475d56d6ce0247e2d671bcbb32838c082acb85adc024624fb5c84326a191031426c3ed4025bf415742f2a9e6c5",
+    "title": "Distribución funcional del ingreso en el total de la economía y en el sector privado. Como porcentaje del Producto Interno Bruto a costo de factores. Valores trimestrales"
+   },
+   "field": {
+    "available": "true",
+    "average": "-0.024566098818671556",
+    "days_without_data": "136",
+    "description": "Impuestos netos de subsidios a la actividad",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "25092",
+    "id": "53.1_TINSA_0_0_41",
+    "is_percentage": true,
+    "is_updated": "True",
+    "last_pct_change": "0.4447249877933477",
+    "last_value": "-0.0088075413316556",
+    "max_value": "-0.0019570114262267",
+    "min_value": "-0.0787207604615492",
+    "representation_mode": "value",
+    "representation_mode_units": "Porcentaje",
+    "second_to_last_value": "-0.0060963445680469",
+    "significant_figures": "16",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "total_impuestos_netos_subsidios_actividad",
+    "type": "number",
+    "units": "Porcentaje"
+   }
+  }
+ ],
+ "params": {
+  "format": "json",
+  "identifiers": [
+   {
+    "dataset": "53",
+    "distribution": "53.1",
+    "id": "53.1_TRTA_0_0_37"
+   },
+   {
+    "dataset": "53",
+    "distribution": "53.1",
+    "id": "53.1_EBE_0_0_27"
+   },
+   {
+    "dataset": "53",
+    "distribution": "53.1",
+    "id": "53.1_TINSA_0_0_41"
+   }
+  ],
+  "ids": "53.1_TRTA_0_0_37,53.1_EBE_0_0_27,53.1_TINSA_0_0_41",
+  "limit": "5000",
+  "metadata": "full"
+ }
+}
