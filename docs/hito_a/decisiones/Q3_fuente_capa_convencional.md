@@ -3,7 +3,7 @@
 - **Estado:** aprobada
 - **Fecha:** 2026-12-14
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** Cristian (2026-12-14, sesión de trabajo) · Pablo (2026-12-14, <medio>)
+- **Aprobación registrada:** Cristian (2026-12-14, sesión de trabajo) · Pablo (2026-12-14, WhatsApp)
 
 ## Pregunta
 ¿De qué archivo(s) sale la capa convencional (VAB, RTA, IMB, OINS, EBE por rama) de la cuenta 2024-T1?

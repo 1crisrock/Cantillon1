@@ -3,7 +3,7 @@
 - **Estado:** aprobada
 - **Fecha:** 2026-12-14
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** Cristian (2026-12-14, sesión de trabajo) · Pablo (2026-12-14, <medio>)
+- **Aprobación registrada:** Cristian (2026-12-14, sesión de trabajo) · Pablo (2026-12-14, WhatsApp)
 
 ## Pregunta
 El VBP solo se publica anual; no hay VBP de 2024-T1. ¿Cómo se trata la capa de producción (VBP, CI = VBP − VAB_P) en la cuenta 2024-T1?
