@@ -93,8 +93,12 @@
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
-2. **C4** (fuentes congeladas): en curso, sin Q4 (aprobado por Pablo): horas y puestos quedan `no_disponible`.
-3. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a, que ahora está bloqueada por Q4.
+2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),
+   respuestas de la API 323.1 y 53.1, xls (hash de la ficha VBP), `correspondencia_ramas_323_1.json`; contrato sin `PENDIENTE` salvo:
+   - `PIB_PM` e `IPN`: `sh_VBP_VAB` **no los trae** (el contrato los atribuía a `produccion`). **Falta identificar la fuente**; bloquea el control `precios_mercado`.
+   - Tolerancias de `entre_fuentes` y `precios_mercado`: no delegables (AGENTS.md); las fijan Pablo y Cristian.
+   Tests: `tests/cuenta/test_c4_fuentes.py` (11), verificados por mutación (CSV alterado, columnas cruzadas, `PENDIENTE` nuevo).
+3. **C5** (tipos, contrato, operaciones): desbloqueado. Incluye adaptar el código a `2024-T1` (Q10). C6 sigue bloqueado por D1a (Q4 sin datos), la planilla de referencia y Q5.
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).

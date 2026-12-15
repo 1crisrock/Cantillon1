@@ -1,0 +1,876 @@
+{
+ "count": 42,
+ "data": [
+  [
+   "2016-01-01",
+   5886895.024150648,
+   3192846.717576808,
+   733143.4795371784,
+   2075602.9766062135,
+   -114698.14956955188
+  ],
+  [
+   "2016-04-01",
+   7143104.312563268,
+   3454205.0260775867,
+   768354.4079329112,
+   3156630.718951471,
+   -236085.84039870175
+  ],
+  [
+   "2016-07-01",
+   7191207.046042729,
+   3678728.378788415,
+   791298.0751984335,
+   3023272.427994195,
+   -302091.8359383136
+  ],
+  [
+   "2016-10-01",
+   7570524.473614921,
+   4080650.1079933625,
+   871707.1508282848,
+   2918574.2676089,
+   -300407.0528156265
+  ],
+  [
+   "2017-01-01",
+   7797313.313920164,
+   4236224.244302404,
+   975628.0857523908,
+   2787779.527057162,
+   -202318.5431917927
+  ],
+  [
+   "2017-04-01",
+   8937209.945879767,
+   4485662.1993557485,
+   947681.0214697582,
+   3722931.280871504,
+   -219064.5558172429
+  ],
+  [
+   "2017-07-01",
+   9354708.301754445,
+   4711755.833546506,
+   1049258.07629462,
+   3761693.335352052,
+   -167998.9434387351
+  ],
+  [
+   "2017-10-01",
+   9884213.926693482,
+   5192133.100338643,
+   1151139.1146734103,
+   3743955.884135657,
+   -203014.1724542303
+  ],
+  [
+   "2018-01-01",
+   10518032.86191742,
+   5331213.613501158,
+   1335478.660470374,
+   3871924.4984380864,
+   -20583.91049220033
+  ],
+  [
+   "2018-04-01",
+   12250959.117420558,
+   5651693.19411301,
+   1353155.8073337742,
+   5474215.735967668,
+   -228105.6199938945
+  ],
+  [
+   "2018-07-01",
+   12927428.060698276,
+   5860866.03592445,
+   1577451.707447027,
+   5733185.56703608,
+   -244075.2497092819
+  ],
+  [
+   "2018-10-01",
+   14216074.327066058,
+   6821629.431428748,
+   1873551.3019514752,
+   5860222.03104189,
+   -339328.4373560534
+  ],
+  [
+   "2019-01-01",
+   14728350.639947277,
+   7228448.234231766,
+   2092652.6474795863,
+   5541410.941469442,
+   -134161.18323352182
+  ],
+  [
+   "2019-04-01",
+   18012403.914766133,
+   7910864.852879794,
+   2178967.4725891263,
+   8173443.574334642,
+   -250871.98503742597
+  ],
+  [
+   "2019-07-01",
+   18638560.91678493,
+   8516984.542115632,
+   2462699.777012981,
+   8073737.322184625,
+   -414860.7245283095
+  ],
+  [
+   "2019-10-01",
+   20983948.60302711,
+   9758885.538551312,
+   2940186.186777504,
+   8748875.075623948,
+   -463998.19792566006
+  ],
+  [
+   "2020-01-01",
+   21014276.70745921,
+   10461329.03292195,
+   3327070.876958534,
+   7472537.218676069,
+   -246660.42173473517
+  ],
+  [
+   "2020-04-01",
+   20262537.00875715,
+   10032996.567202903,
+   2227869.0785360774,
+   9596753.685227824,
+   -1595082.3222096474
+  ],
+  [
+   "2020-07-01",
+   22810891.00017397,
+   10661983.688188072,
+   2919774.8433286403,
+   10625109.396732025,
+   -1395976.9280747608
+  ],
+  [
+   "2020-10-01",
+   26927793.03609968,
+   12504646.577025622,
+   3878259.40148002,
+   11762293.425309291,
+   -1217406.3677152493
+  ],
+  [
+   "2021-01-01",
+   30387119.53160024,
+   13975696.996943977,
+   4819771.997267142,
+   12380569.96656198,
+   -788919.429172861
+  ],
+  [
+   "2021-04-01",
+   39226766.4246743,
+   15614962.597510995,
+   4877857.641955541,
+   20063653.72958884,
+   -1329707.544381077
+  ],
+  [
+   "2021-07-01",
+   39886565.506715424,
+   17128157.240695883,
+   5263641.4623026885,
+   19212535.603155334,
+   -1717768.7994384724
+  ],
+  [
+   "2021-10-01",
+   45101974.0661749,
+   20140539.068449125,
+   6006521.360646498,
+   20804099.280620843,
+   -1849185.6435415645
+  ],
+  [
+   "2022-01-01",
+   49965508.7540473,
+   23273501.487616826,
+   7560359.383248091,
+   20577892.62030674,
+   -1446244.7371243546
+  ],
+  [
+   "2022-04-01",
+   66942573.41293162,
+   27238462.964493424,
+   8126020.8897335855,
+   33497320.00419944,
+   -1919230.445494845
+  ],
+  [
+   "2022-07-01",
+   74899992.75217631,
+   31363917.86790979,
+   9786919.486630056,
+   35652911.40960453,
+   -1903756.011968048
+  ],
+  [
+   "2022-10-01",
+   87054980.76464798,
+   39821345.36134185,
+   11932476.553586325,
+   38141245.6989267,
+   -2840086.849206883
+  ],
+  [
+   "2023-01-01",
+   103669935.37551086,
+   48762958.64582244,
+   15432933.027154306,
+   41348433.89010776,
+   -1874390.187573643
+  ],
+  [
+   "2023-04-01",
+   138174708.8034191,
+   60951024.64904303,
+   17119766.96318273,
+   63938815.12191807,
+   -3834897.9307247326
+  ],
+  [
+   "2023-07-01",
+   174924670.21921802,
+   76899249.56102647,
+   21538023.202171367,
+   81392435.55725475,
+   -4905038.101234582
+  ],
+  [
+   "2023-10-01",
+   239580076.0982487,
+   106008319.74190442,
+   33289536.136349715,
+   106344185.82718152,
+   -6061965.607186928
+  ],
+  [
+   "2024-01-01",
+   358465219.408474,
+   155288666.43559265,
+   57544473.66120867,
+   148798409.4959866,
+   -3166330.1843139557
+  ],
+  [
+   "2024-04-01",
+   472306199.95177007,
+   203759432.24917132,
+   63730732.2894046,
+   216326820.035282,
+   -11510784.622087892
+  ],
+  [
+   "2024-07-01",
+   534056288.3351388,
+   230744178.76591483,
+   69258661.86720134,
+   243217635.50352463,
+   -9164187.801501889
+  ],
+  [
+   "2024-10-01",
+   595626215.4566213,
+   270938977.9906551,
+   85775002.93487372,
+   248313612.51998168,
+   -9401377.988889383
+  ],
+  [
+   "2025-01-01",
+   612573365.6244205,
+   299709610.7594175,
+   99521910.83677246,
+   217564786.3109252,
+   -4222942.282694658
+  ],
+  [
+   "2025-04-01",
+   711592336.5075767,
+   322859828.83262867,
+   96982647.57927956,
+   298025004.9583724,
+   -6275144.862704034
+  ],
+  [
+   "2025-07-01",
+   751329625.2652252,
+   331079275.42321485,
+   103278326.85891208,
+   325939502.0683957,
+   -8967479.085297428
+  ],
+  [
+   "2025-10-01",
+   809226185.3677199,
+   360575934.11702144,
+   120149324.32042332,
+   339454291.7422337,
+   -10953364.811958551
+  ],
+  [
+   "2026-01-01",
+   836670762.7506686,
+   394557857.5104622,
+   135895017.41697088,
+   311318521.0829743,
+   -5100633.259738777
+  ],
+  [
+   "2026-04-01",
+   974263054.1407832,
+   418324582.2924383,
+   128900650.25396416,
+   435618683.7116305,
+   -8580862.117250035
+  ]
+ ],
+ "meta": [
+  {
+   "end_date": "2026-04-01",
+   "frequency": "quarter",
+   "start_date": "2016-01-01"
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos.",
+    "identifier": "323",
+    "issued": "2017-11-13",
+    "keyword": [
+     "actividad",
+     "valor agregado bruto",
+     "vab"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-07-01",
+    "theme": [
+     {
+      "description": "Series de actividad: cuentas nacionales, consumo, producción, etc.",
+      "id": "actividad",
+      "label": "Actividad"
+     }
+    ],
+    "title": "Componentes del VAB por sector de actividad económica"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos. Datos trimestrales.",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/323/distribution/323.1/download/distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "fileName": "distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "323.1",
+    "issued": "2017-11-13",
+    "last_hash": "50c898c79fbdf2a5d65755e7a019077fd003cd9ee78c6cedf197e462f81934d7b24d74b428d099aa897d0f97e072061fb9efef5cf108a57b3b0731ec397b33b1",
+    "title": "Componentes del VAB por sector de actividad económica. Datos trimestrales."
+   },
+   "field": {
+    "available": "true",
+    "average": "191023346.59658334",
+    "days_without_data": "136",
+    "description": "TOTAL GENERAL Valor Agregado Bruto pb",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "1071",
+    "id": "323.1_TOTAL_GENE_PB__20",
+    "is_percentage": false,
+    "is_updated": "True",
+    "last_pct_change": "0.1644521328052162",
+    "last_value": "974263054.1407832",
+    "max_value": "974263054.1407832",
+    "min_value": "5886895.024150648",
+    "representation_mode": "value",
+    "representation_mode_units": "En millones de pesos",
+    "second_to_last_value": "836670762.7506686",
+    "significant_figures": "9",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "total_general_vab_pb",
+    "type": "number",
+    "units": "En millones de pesos"
+   }
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos.",
+    "identifier": "323",
+    "issued": "2017-11-13",
+    "keyword": [
+     "actividad",
+     "valor agregado bruto",
+     "vab"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-07-01",
+    "theme": [
+     {
+      "description": "Series de actividad: cuentas nacionales, consumo, producción, etc.",
+      "id": "actividad",
+      "label": "Actividad"
+     }
+    ],
+    "title": "Componentes del VAB por sector de actividad económica"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos. Datos trimestrales.",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/323/distribution/323.1/download/distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "fileName": "distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "323.1",
+    "issued": "2017-11-13",
+    "last_hash": "50c898c79fbdf2a5d65755e7a019077fd003cd9ee78c6cedf197e462f81934d7b24d74b428d099aa897d0f97e072061fb9efef5cf108a57b3b0731ec397b33b1",
+    "title": "Componentes del VAB por sector de actividad económica. Datos trimestrales."
+   },
+   "field": {
+    "available": "true",
+    "average": "85780719.70179379",
+    "days_without_data": "136",
+    "description": "TOTAL GENERAL Remuneracion al trabajo asalariado",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "761",
+    "id": "323.1_TOTAL_GENEADO__45",
+    "is_percentage": false,
+    "is_updated": "True",
+    "last_pct_change": "0.06023634893989138",
+    "last_value": "418324582.2924383",
+    "max_value": "418324582.2924383",
+    "min_value": "3192846.717576808",
+    "representation_mode": "value",
+    "representation_mode_units": "En millones de pesos",
+    "second_to_last_value": "394557857.5104622",
+    "significant_figures": "10",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "total_general_remuneracion_trabajo_asalariado",
+    "type": "number",
+    "units": "En millones de pesos"
+   }
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos.",
+    "identifier": "323",
+    "issued": "2017-11-13",
+    "keyword": [
+     "actividad",
+     "valor agregado bruto",
+     "vab"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-07-01",
+    "theme": [
+     {
+      "description": "Series de actividad: cuentas nacionales, consumo, producción, etc.",
+      "id": "actividad",
+      "label": "Actividad"
+     }
+    ],
+    "title": "Componentes del VAB por sector de actividad económica"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos. Datos trimestrales.",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/323/distribution/323.1/download/distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "fileName": "distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "323.1",
+    "issued": "2017-11-13",
+    "last_hash": "50c898c79fbdf2a5d65755e7a019077fd003cd9ee78c6cedf197e462f81934d7b24d74b428d099aa897d0f97e072061fb9efef5cf108a57b3b0731ec397b33b1",
+    "title": "Componentes del VAB por sector de actividad económica. Datos trimestrales."
+   },
+   "field": {
+    "available": "true",
+    "average": "27196331.030864067",
+    "days_without_data": "136",
+    "description": "TOTAL GENERAL Ingreso bruto mixto",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "888",
+    "id": "323.1_TOTAL_GENEXTO__33",
+    "is_percentage": false,
+    "is_updated": "True",
+    "last_pct_change": "-0.0514689007437682",
+    "last_value": "128900650.25396416",
+    "max_value": "135895017.41697088",
+    "min_value": "733143.4795371784",
+    "representation_mode": "value",
+    "representation_mode_units": "En millones de pesos",
+    "second_to_last_value": "135895017.41697088",
+    "significant_figures": "10",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "total_general_ingreso_bruto_mixto",
+    "type": "number",
+    "units": "En millones de pesos"
+   }
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos.",
+    "identifier": "323",
+    "issued": "2017-11-13",
+    "keyword": [
+     "actividad",
+     "valor agregado bruto",
+     "vab"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-07-01",
+    "theme": [
+     {
+      "description": "Series de actividad: cuentas nacionales, consumo, producción, etc.",
+      "id": "actividad",
+      "label": "Actividad"
+     }
+    ],
+    "title": "Componentes del VAB por sector de actividad económica"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos. Datos trimestrales.",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/323/distribution/323.1/download/distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "fileName": "distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "323.1",
+    "issued": "2017-11-13",
+    "last_hash": "50c898c79fbdf2a5d65755e7a019077fd003cd9ee78c6cedf197e462f81934d7b24d74b428d099aa897d0f97e072061fb9efef5cf108a57b3b0731ec397b33b1",
+    "title": "Componentes del VAB por sector de actividad económica. Datos trimestrales."
+   },
+   "field": {
+    "available": "true",
+    "average": "80810845.59593694",
+    "days_without_data": "136",
+    "description": "TOTAL GENERAL Excedente de explotacion bruto",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "953",
+    "id": "323.1_TOTAL_GENEUTO__41",
+    "is_percentage": false,
+    "is_updated": "True",
+    "last_pct_change": "0.39927005369374435",
+    "last_value": "435618683.7116305",
+    "max_value": "435618683.7116305",
+    "min_value": "2075602.9766062135",
+    "representation_mode": "value",
+    "representation_mode_units": "En millones de pesos",
+    "second_to_last_value": "311318521.0829743",
+    "significant_figures": "10",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "total_general_excedente_explotacion_bruto",
+    "type": "number",
+    "units": "En millones de pesos"
+   }
+  },
+  {
+   "catalog": {
+    "description": "Catálogo de datos abiertos de la Subsecretaría de Programación Macroeconómica.",
+    "identifier": "sspm",
+    "issued": "2017-09-28",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "modified": "2017-09-28",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica."
+    },
+    "spatial": "ARG",
+    "superThemeTaxonomy": "http://datos.gob.ar/superThemeTaxonomy.json",
+    "title": "Datos Programación Macroeconómica"
+   },
+   "dataset": {
+    "accessLevel": "ABIERTO",
+    "accrualPeriodicity": "R/P3M",
+    "contactPoint": {
+     "fn": "Subsecretaría de Programación Macroeconómica.",
+     "hasEmail": "datoseconomicos@mecon.gov.ar"
+    },
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos.",
+    "identifier": "323",
+    "issued": "2017-11-13",
+    "keyword": [
+     "actividad",
+     "valor agregado bruto",
+     "vab"
+    ],
+    "landingPage": "https://www.economia.gob.ar/datos/",
+    "language": [
+     "SPA"
+    ],
+    "license": "Creative Commons Attribution 4.0",
+    "publisher": {
+     "mbox": "datoseconomicos@mecon.gov.ar",
+     "name": "Subsecretaría de Programación Macroeconómica"
+    },
+    "source": "Instituto Nacional de Estadística y Censos (INDEC)",
+    "spatial": "ARG",
+    "superTheme": [
+     "ECON"
+    ],
+    "temporal": "2016-01-01/2017-07-01",
+    "theme": [
+     {
+      "description": "Series de actividad: cuentas nacionales, consumo, producción, etc.",
+      "id": "actividad",
+      "label": "Actividad"
+     }
+    ],
+    "title": "Componentes del VAB por sector de actividad económica"
+   },
+   "distribution": {
+    "accessURL": "https://www.economia.gob.ar/datos/",
+    "changed": "True",
+    "description": "Componentes del Valor Agregado Bruto (VAB) por sector de actividad económica, en millones de pesos. Datos trimestrales.",
+    "downloadURL": "https://infra.datos.gob.ar/catalog/sspm/dataset/323/distribution/323.1/download/distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "fileName": "distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv",
+    "format": "CSV",
+    "frequency": "R/P3M",
+    "identifier": "323.1",
+    "issued": "2017-11-13",
+    "last_hash": "50c898c79fbdf2a5d65755e7a019077fd003cd9ee78c6cedf197e462f81934d7b24d74b428d099aa897d0f97e072061fb9efef5cf108a57b3b0731ec397b33b1",
+    "title": "Componentes del VAB por sector de actividad económica. Datos trimestrales."
+   },
+   "field": {
+    "available": "true",
+    "average": "-2764549.732026655",
+    "days_without_data": "136",
+    "description": "TOTAL GENERAL Impuestos netos de subsidios a la actividad",
+    "frequency": "R/P3M",
+    "hits_180_days": "0",
+    "hits_30_days": "0",
+    "hits_90_days": "0",
+    "hits_total": "973",
+    "id": "323.1_TOTAL_GENEDAD__35",
+    "is_percentage": false,
+    "is_updated": "True",
+    "last_pct_change": "0.6823130933529407",
+    "last_value": "-8580862.117250035",
+    "max_value": "-20583.91049220033",
+    "min_value": "-11510784.622087892",
+    "representation_mode": "value",
+    "representation_mode_units": "En millones de pesos",
+    "second_to_last_value": "-5100633.259738777",
+    "significant_figures": "11",
+    "time_index_end": "2026-04-01",
+    "time_index_size": "42",
+    "time_index_start": "2016-01-01",
+    "title": "total_general_imp_net_sub_actividad",
+    "type": "number",
+    "units": "En millones de pesos"
+   }
+  }
+ ],
+ "params": {
+  "format": "json",
+  "identifiers": [
+   {
+    "dataset": "323",
+    "distribution": "323.1",
+    "id": "323.1_TOTAL_GENE_PB__20"
+   },
+   {
+    "dataset": "323",
+    "distribution": "323.1",
+    "id": "323.1_TOTAL_GENEADO__45"
+   },
+   {
+    "dataset": "323",
+    "distribution": "323.1",
+    "id": "323.1_TOTAL_GENEXTO__33"
+   },
+   {
+    "dataset": "323",
+    "distribution": "323.1",
+    "id": "323.1_TOTAL_GENEUTO__41"
+   },
+   {
+    "dataset": "323",
+    "distribution": "323.1",
+    "id": "323.1_TOTAL_GENEDAD__35"
+   }
+  ],
+  "ids": "323.1_TOTAL_GENE_PB__20,323.1_TOTAL_GENEADO__45,323.1_TOTAL_GENEXTO__33,323.1_TOTAL_GENEUTO__41,323.1_TOTAL_GENEDAD__35",
+  "limit": "5000",
+  "metadata": "full"
+ }
+}

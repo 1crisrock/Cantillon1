@@ -1,0 +1,50 @@
+{
+  "fuentes": {
+    "cgi_imo": {
+      "archivo": "cgi_323_1.csv",
+      "bytes": 75474,
+      "fecha_descarga": "2026-12-15T23:14:53+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "Q3",
+      "last_modified_http": "Tue, 15 Dec 2026 20:10:05 GMT",
+      "publicacion": "datos.gob.ar, distribución 323.1 (INDEC, CGI por rama); misma edición que sh_VBP_VAB_09_26 (Q2, Q6)",
+      "sha256": "ed0af42f8b4b3628a46abeefaea6b55c9a65895dc2c62bb539dd00bd327eda97",
+      "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/323/distribution/323.1/download/distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv"
+    },
+    "crosscheck_api_323_1": {
+      "archivo": "api_series_323_1.json",
+      "bytes": 24731,
+      "fecha_descarga": "2026-12-15T23:14:53+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": null,
+      "last_modified_http": null,
+      "publicacion": "apis.datos.gob.ar/series 323.1 (totales VAB, RTA, IMB, EBE, OINS)",
+      "sha256": "159b157c4ddf16f6a825a8b0281161fd8850a2023e27d9bb2609c83d0dfe66b6",
+      "url": "https://apis.datos.gob.ar/series/api/series/?ids=323.1_TOTAL_GENE_PB__20,323.1_TOTAL_GENEADO__45,323.1_TOTAL_GENEXTO__33,323.1_TOTAL_GENEUTO__41,323.1_TOTAL_GENEDAD__35&limit=5000&format=json&metadata=full"
+    },
+    "crosscheck_api_53_1": {
+      "archivo": "api_series_53_1.json",
+      "bytes": 15610,
+      "fecha_descarga": "2026-12-15T23:14:53+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": null,
+      "last_modified_http": null,
+      "publicacion": "apis.datos.gob.ar/series 53.1 (participaciones sobre el VAB pb)",
+      "sha256": "a186c3944d6364b9a70690424d7a4387a737d786accf10d345c8a2430d223127",
+      "url": "https://apis.datos.gob.ar/series/api/series/?ids=53.1_TRTA_0_0_37,53.1_EBE_0_0_27,53.1_TINSA_0_0_41&limit=5000&format=json&metadata=full"
+    },
+    "produccion": {
+      "archivo": "sh_VBP_VAB_09_26.xls",
+      "bytes": 792576,
+      "fecha_descarga": "2026-12-14",
+      "fecha_publicacion": "2026-09-17",
+      "ficha": "VBP",
+      "last_modified_http": null,
+      "publicacion": "INDEC, sh_VBP_VAB edición sep-2026 (09_26)",
+      "sha256": "6c9677e2f8b953648a9b2a2f3377c8e440d9921cb262fbd5d53877dd36a2a396",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB_09_26.xls"
+    }
+  },
+  "generado": "2026-12-15T23:14:53+00:00",
+  "nota": "Generado por scripts/congelar_fuentes.py (C4). No editar a mano: el motor verifica cada SHA-256."
+}

@@ -1,0 +1,148 @@
+{
+  "fuente": "cgi_323_1.csv",
+  "nota": "Tabla explícita rama -> columna (Q7). Generada una vez desde el encabezado y revisada; el motor NO infiere por sufijo.",
+  "ramas": {
+    "A": {
+      "EBE": "a_agricultura_ganaderia_caza_silv_excedente_exp_bruto",
+      "IMB": "a_agricultura_ganaderia_caza_silvicultura_ingreso_bruto",
+      "OINS": "a_agricultura_ganaderia_caza_silvicultura_imp_net_sub_act",
+      "RTA": "a_agricultura_gan_caza_silv_rem_trabajo_asalariado",
+      "VAB": "a_agricultura_ganaderia_caza_silvicultura_vab_pb"
+    },
+    "B": {
+      "EBE": "b_pesca_excedente_explotacion_bruto",
+      "IMB": "b_pesca_ingreso_bruto_mixto",
+      "OINS": "b_pesca_imp_net_sub_actividad",
+      "RTA": "b_pesca_remuneracion_trabajo_asalariado",
+      "VAB": "b_pesca_vab_pb"
+    },
+    "C": {
+      "EBE": "c_explotacion_minas_canteras_excedente_explotacion_bruto",
+      "IMB": "c_explotacion_minas_canteras_ingreso_bruto_mixto",
+      "OINS": "c_explotacion_minas_canteras_imp_net_sub_actividad",
+      "RTA": "c_explotacion_minas_canteras_remuneracion_trabajo_asalariado",
+      "VAB": "c_explotacion_minas_canteras_vab_pb"
+    },
+    "D": {
+      "EBE": "d_industria_manufacturera_excedente_explotacion_bruto",
+      "IMB": "d_industria_manufacturera_ingreso_bruto_mixto",
+      "OINS": "d_industria_manufacturera_imp_net_sub_actividad",
+      "RTA": "d_industria_manufacturera_remuneracion_trabajo_asalariado",
+      "VAB": "d_industria_manufacturera_vab_pb"
+    },
+    "E": {
+      "EBE": "e_electricidad_gas_agua_excedente_explotacion_bruto",
+      "IMB": "e_electricidad_gas_agua_ingreso_bruto_mixto",
+      "OINS": "e_electricidad_gas_agua_imp_net_sub_actividad",
+      "RTA": "e_electricidad_gas_agua_remuneracion_trabajo_asalariado",
+      "VAB": "e_electricidad_gas_agua_vab_pb"
+    },
+    "F": {
+      "EBE": "f_construccion_excedente_explotacion_bruto",
+      "IMB": "f_construccion_ingreso_bruto_mixto",
+      "OINS": "f_construccion_imp_net_sub_actividad",
+      "RTA": "f_construccion_remuneracion_trabajo_asalariado",
+      "VAB": "f_construccion_vab_pb"
+    },
+    "G": {
+      "EBE": "g_comercio_excedente_explotacion_bruto",
+      "IMB": "g_comercio_ingreso_bruto_mixto",
+      "OINS": "g_comercio_imp_net_sub_actividad",
+      "RTA": "g_comercio_remuneracion_trabajo_asalariado",
+      "VAB": "g_comercio_vab_pb"
+    },
+    "H": {
+      "EBE": "h_hoteles_restaurantes_excedente_explotacion_bruto",
+      "IMB": "h_hoteles_restaurantes_ingreso_bruto_mixto",
+      "OINS": "h_hoteles_restaurantes_imp_net_sub_actividad",
+      "RTA": "h_hoteles_restaurantes_remuneracion_trabajo_asalariado",
+      "VAB": "h_hoteles_restaurantes_vab_pb"
+    },
+    "I": {
+      "EBE": "i_trans_almac_comun_excedente_explotacion_bruto",
+      "IMB": "i_trans_almac_comun_ingreso_bruto_mixto",
+      "OINS": "i_trans_almac_comun_imp_net_sub_actividad",
+      "RTA": "i_trans_almac_comun_remuneracion_trabajo_asalariado",
+      "VAB": "i_transporte_almacenamiento_comunicaciones_vab_pb"
+    },
+    "J": {
+      "EBE": "j_intermediacion_financiera_excedente_explotacion_bruto",
+      "IMB": "j_intermediacion_financiera_ingreso_bruto_mixto",
+      "OINS": "j_intermediacion_financiera_imp_net_sub_actividad",
+      "RTA": "j_intermediacion_financiera_remuneracion_trabajo_asalariado",
+      "VAB": "j_intermediacion_financiera_vab_pb"
+    },
+    "K": {
+      "EBE": "k_act_inmob_empresariales_alq_excedente_explotacion_bruto",
+      "IMB": "k_act_inmob_empres_alq_ingreso_bruto_mixto",
+      "OINS": "k_act_inm_empresariales_alquiler_imp_net_sub_act",
+      "RTA": "k_act_inmob_empres_alq_remuneracion_trabajo_asalariado",
+      "VAB": "k_act_inmobiliarias_empresariales_alquiler_vab_pb"
+    },
+    "L": {
+      "EBE": "l_adm_publica_def_planes_seg_soc_a_oblig_excedente_exp_bruto",
+      "IMB": "l_adm_publica_def_planes_seg_soc_oblig_ingreso_bruto_mixto",
+      "OINS": "l_adm_publica_def_planes_seg_soc_oblig_imp_net_sub_actividad",
+      "RTA": "l_adm_pub_def_plan_seg_soc_oblig_remun_trabajo_asalariado",
+      "VAB": "l_adm_publica_defensa_planes_seg_soc_a_oblig_vab_pb"
+    },
+    "M": {
+      "EBE": "m_ensenianza_excedente_explotacion_bruto",
+      "IMB": "m_ensenianza_ingreso_bruto_mixto",
+      "OINS": "m_ensenianza_imp_net_sub_actividad",
+      "RTA": "m_ensenianza_remuneracion_trabajo_asalariado",
+      "VAB": "m_ensenianza_vab_pb"
+    },
+    "N": {
+      "EBE": "n_servicios_sociales_salud_excedente_explotacion_bruto",
+      "IMB": "n_servicios_sociales_salud_ingreso_bruto_mixto",
+      "OINS": "n_servicios_sociales_salud_imp_net_sub_actividad",
+      "RTA": "n_servicios_sociales_salud_remuneracion_trabajo_asalariado",
+      "VAB": "n_servicios_sociales_salud_vab_pb"
+    },
+    "O": {
+      "EBE": "o_otras_act_ser_com_soc_personales_excedente_exp_bruto",
+      "IMB": "o_otras_act_ser_com_soc_personales_ingreso_bruto_mixto",
+      "OINS": "o_otras_act_ser_com_soc_personales_imp_net_sub_actividad",
+      "RTA": "o_otras_act_serv_com_soc_personales_rem_trabajo_asalariado",
+      "VAB": "o_otras_act_serv_comunitarias_sociales_personales_vab_pb"
+    },
+    "P": {
+      "EBE": "p_hogares_privados_con_ser_dom_excedente_explotacion_bruto",
+      "IMB": "p_hogares_priv_con_servicio_domestico_ingreso_bruto_mixto",
+      "OINS": "p_hogares_privados_con_ser_dom_imp_net_sub_act",
+      "RTA": "p_hogares_priv_serv_domest_remuneracion_trabajo_asalariado",
+      "VAB": "p_hogares_privados_con_servicio_domestico_vab_pb"
+    },
+    "sin_distribuir": {
+      "EBE": "sin_distribuir_excedente_explotacion_bruto",
+      "IMB": "sin_distribuir_ingreso_bruto_mixto",
+      "OINS": "sin_distribuir_imp_net_sub_actividad",
+      "RTA": "sin_distribuir_remuneracion_trabajo_asalariado",
+      "VAB": "sin_distribuir_vab_pb"
+    }
+  },
+  "subtotales_no_sumables": {
+    "total_sector_publico": {
+      "EBE": "total_sector_publico_excedente_explotacion_bruto",
+      "IMB": "total_sector_publico_ingreso_bruto_mixto",
+      "OINS": "total_sector_publico_imp_net_sub_actividad",
+      "RTA": "total_sector_publico_remuneracion_trabajo_asalariado",
+      "VAB": "total_sector_publico_vab_pb"
+    },
+    "total_sin_sector_publico": {
+      "EBE": "total_excluido_sector_publico_excedente_explotacion_bruto",
+      "IMB": "total_excluido_sector_publico_ingreso_bruto_mixto",
+      "OINS": "total_excluido_sector_publico_imp_net_sub_actividad",
+      "RTA": "total_excluido_sector_publico_rem_trabajo_asalariado",
+      "VAB": "total_excluido_sector_publico_vab_pb"
+    }
+  },
+  "total": {
+    "EBE": "total_general_excedente_explotacion_bruto",
+    "IMB": "total_general_ingreso_bruto_mixto",
+    "OINS": "total_general_imp_net_sub_actividad",
+    "RTA": "total_general_remuneracion_trabajo_asalariado",
+    "VAB": "total_general_vab_pb"
+  }
+}

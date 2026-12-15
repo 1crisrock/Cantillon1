@@ -7,42 +7,48 @@
 cuenta: referencia_2024T1
 version: "0.2"
 estado_contrato: borrador
-periodo: 2024-T1            # Q10: unificar con "2024-Q1" del código
+periodo: 2024-T1            # Q10 (aprobada): formato 2024-T1 en contrato, API y UI
+alcance:                    # Q9 (aprobada): (b)
+  capa_convencional: todos_los_trimestres_de_la_fuente   # 2016-T1 → 2026-T2 en cgi_323_1.csv
+  capas_con_decision: [2024-T1]                          # D1a–D6 y capa de producción
 serie: original
 
 operaciones_permitidas: [suma, resta, producto, cociente, minimo, salario_equivalente_hora]
 
 fuentes:
-  cgi_imo:
+  cgi_imo:                    # Q3 (aprobada): CSV 323.1 congelado
     organismo: INDEC
-    via: PENDIENTE            # Q3: CSV 323.1 de datos.gob.ar (usado hoy) o publicación CGI en PDF/xls
-    publicacion: PENDIENTE
-    fecha_publicacion: PENDIENTE
-    fecha_descarga: PENDIENTE
-    archivo: PENDIENTE
-    sha256: PENDIENTE
-  crosscheck_api:
+    via: csv_datos_gob_ar_323_1
+    publicacion: "datos.gob.ar, distribución 323.1 (INDEC, CGI por rama); misma edición que sh_VBP_VAB_09_26 (Q2, Q6)"
+    fecha_publicacion: no_informada   # el CSV no la trae (ficha Q3)
+    fecha_descarga: "2026-12-15T23:14:53+00:00"
+    archivo: data/congelado/cgi_323_1.csv
+    sha256: ed0af42f8b4b3628a46abeefaea6b55c9a65895dc2c62bb539dd00bd327eda97
+  crosscheck_api:             # control; con la API completa (14-dic-2026) cruza las cinco variables
     organismo: INDEC
     via: apis.datos.gob.ar/series (323.1, 53.1)
-    fecha_descarga: PENDIENTE
-    archivo: PENDIENTE
-    sha256: PENDIENTE
-  produccion:
+    fecha_descarga: "2026-12-15T23:14:53+00:00"
+    archivos:
+      serie_323_1: {archivo: data/congelado/api_series_323_1.json, sha256: 159b157c4ddf16f6a825a8b0281161fd8850a2023e27d9bb2609c83d0dfe66b6}
+      serie_53_1:  {archivo: data/congelado/api_series_53_1.json, sha256: a186c3944d6364b9a70690424d7a4387a737d786accf10d345c8a2430d223127}
+  produccion:                 # Q6 y ficha VBP (aprobada)
     organismo: INDEC
-    serie: sh_VBP_VAB         # Q6: versión más reciente del anexo
-    publicacion: PENDIENTE
-    fecha_publicacion: PENDIENTE
-    fecha_descarga: PENDIENTE
-    archivo: PENDIENTE
-    sha256: PENDIENTE
+    serie: sh_VBP_VAB
+    publicacion: "INDEC, sh_VBP_VAB edición sep-2026 (09_26)"
+    fecha_publicacion: "2026-09-17"   # Last-Modified HTTP = guardado del xls
+    fecha_descarga: "2026-12-14"
+    archivo: data/congelado/sh_VBP_VAB_09_26.xls
+    sha256: 6c9677e2f8b953648a9b2a2f3377c8e440d9921cb262fbd5d53877dd36a2a396
+    contiene: [VBP, VAB_P]    # Cuadros 2 y 4; NO contiene PIB_PM ni IPN
 
 ramas:
   conjunto: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, sin_distribuir]
   aperturas:                  # se cargan aparte; NO se suman al total
     M: [M_publica, M_privada]
     N: [N_publica, N_privada]
+    estado: no_disponible     # MN (aprobada): el CSV 323.1 no las trae; IMB_trabajo de M y N «pendiente de regla o cobertura»
   subtotales_no_sumables: [total_sector_publico, total_sin_sector_publico]
-  correspondencia: PENDIENTE  # Q7: archivo con código de rama -> columna de la fuente
+  correspondencia: data/congelado/correspondencia_ramas_323_1.json   # Q7: tabla explícita, no inferida por sufijo
 
 variables:
   VAB:    {tipo: observada, fuente: cgi_imo, alias_codigo: VAB_pb,    unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
@@ -50,14 +56,14 @@ variables:
   IMB:    {tipo: observada, fuente: cgi_imo, alias_codigo: IMB,       unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
   OINS:   {tipo: observada, fuente: cgi_imo, alias_codigo: OTROS_IMP, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
   EBE:    {tipo: observada, fuente: cgi_imo, alias_codigo: EBE,       unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
-  PA:     {tipo: observada, fuente: PENDIENTE, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4
-  PNA:    {tipo: observada, fuente: PENDIENTE, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4
-  HA:     {tipo: observada, fuente: PENDIENTE, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4
-  HNA:    {tipo: observada, fuente: PENDIENTE, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4
-  VBP:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
-  VAB_P:  {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total, uso: control}
-  PIB_PM: {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: total}
-  IPN:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: total}
+  PA:     {tipo: observada, fuente: no_disponible, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
+  PNA:    {tipo: observada, fuente: no_disponible, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
+  HA:     {tipo: observada, fuente: no_disponible, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
+  HNA:    {tipo: observada, fuente: no_disponible, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
+  VBP:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total}   # ficha VBP
+  VAB_P:  {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total, uso: control}   # «Total» del Cuadro 4 (promedio)
+  PIB_PM: {tipo: observada, fuente: PENDIENTE, unidad: millones_ars, temporalidad: anualizado, ambito: total}
+  IPN:    {tipo: observada, fuente: PENDIENTE, unidad: millones_ars, temporalidad: anualizado, ambito: total}   # sh_VBP_VAB no trae PIB_PM ni IPN: falta identificar la fuente
   CI:
     tipo: derivada
     operacion: resta
@@ -65,7 +71,8 @@ variables:
     requiere_control: entre_fuentes     # si el control falla, CI queda "bloqueado"
     version_regla: 1
     unidad: millones_ars
-    temporalidad: anualizado
+    temporalidad: anual                 # ficha VBP: base anual 2024, rotulada; nunca con VAB trimestral
+    periodo_fuente: 2024
     ambito: rama_y_total
   IMB_trabajo:
     tipo: escenario
@@ -78,6 +85,7 @@ variables:
     ambito: rama
     agregado: suma_de_ramas               # el mínimo NO se reaplica al total
     casos_limite: pendiente_de_regla_o_cobertura   # IMB<0, horas nulas o faltantes: nunca 0
+    # Q4 sin datos: HA y HNA son no_disponible, así que IMB_trabajo queda no_disponible en todas las ramas
 
 controles:
   carga_cgi:
