@@ -40,6 +40,15 @@ fuentes:
     archivo: data/congelado/sh_VBP_VAB_09_26.xls
     sha256: 6c9677e2f8b953648a9b2a2f3377c8e440d9921cb262fbd5d53877dd36a2a396
     contiene: [VBP, VAB_P]    # Cuadros 2 y 4; NO contiene PIB_PM ni IPN
+  oferta_demanda:             # ficha IPN (aprobada)
+    organismo: INDEC
+    serie: sh_oferta_demanda
+    publicacion: "INDEC, informe de avance del nivel de actividad, sh_oferta_demanda edición sep-2026 (09_26), cuadro 12"
+    fecha_publicacion: no_informada   # Last-Modified HTTP: Thu, 17 Sep 2026 18:53:32 GMT
+    fecha_descarga: "2026-12-15T23:54:53+00:00"
+    archivo: data/congelado/sh_oferta_demanda_09_26.xls
+    sha256: fbd4a5b6964cd49a1b5dd48c47b8af5bf3b238c4359503a55167806b8b74e55e
+    contiene: [PIB_PM, IPN_netos_subsidios, IPN_IVA, IPN_importaciones]   # cuadro 12; su VAB es idéntico al CSV 323.1
 
 ramas:
   conjunto: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, sin_distribuir]
@@ -62,8 +71,18 @@ variables:
   HNA:    {tipo: observada, fuente: no_disponible, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
   VBP:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total}   # ficha VBP
   VAB_P:  {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total, uso: control}   # «Total» del Cuadro 4 (promedio)
-  PIB_PM: {tipo: observada, fuente: PENDIENTE, unidad: millones_ars, temporalidad: anualizado, ambito: total}
-  IPN:    {tipo: observada, fuente: PENDIENTE, unidad: millones_ars, temporalidad: anualizado, ambito: total}   # sh_VBP_VAB no trae PIB_PM ni IPN: falta identificar la fuente
+  PIB_PM: {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", fila: "Producto Interno Bruto"}}   # ficha IPN
+  IPN_netos_subsidios: {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D214 - D31"}}
+  IPN_IVA:             {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D211"}}
+  IPN_importaciones:   {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D212"}}
+  IPN:                 # ficha IPN (aprobada): suma de los tres impuestos sobre productos del cuadro 12
+    tipo: derivada
+    operacion: suma
+    insumos: [IPN_netos_subsidios, IPN_IVA, IPN_importaciones]
+    version_regla: 1
+    unidad: millones_ars
+    temporalidad: anualizado
+    ambito: total
   CI:
     tipo: derivada
     operacion: resta
@@ -97,11 +116,11 @@ controles:
     igual: [VAB_P, VAB]
     misma_version: true
     bloquea: [CI]
-    tolerancia: {tipo: absoluta_millones_ars, valor: PENDIENTE}
+    tolerancia: {tipo: absoluta_millones_ars, valor: 1}   # ficha TOL (aprobada)
   precios_mercado:
     ambito: total
-    igual: [PIB_PM, {suma: [VAB_P, IPN]}]
-    tolerancia: {tipo: absoluta_millones_ars, valor: PENDIENTE}
+    igual: [PIB_PM, {suma: [VAB_P, IPN]}]   # ojo C6: VAB_P es anual (ficha VBP) y PIB_PM/IPN trimestrales anualizados; comparar en la misma base (regla 5)
+    tolerancia: {tipo: absoluta_millones_ars, valor: 1}   # ficha TOL (aprobada)
   agregacion:
     igual: [{suma_ramas: conjunto}, total]
   cobertura:

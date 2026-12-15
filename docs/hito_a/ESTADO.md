@@ -100,6 +100,11 @@
 ## IPN y TOL aprobadas (15-dic-2026, Pablo por WhatsApp)
 - IPN (a): PIB_PM y los tres componentes del IPN desde `sh_oferta_demanda_09_26.xls`, cuadro 12. TOL (a): 1 millón de pesos en `entre_fuentes` y `precios_mercado`.
 - Con eso el contrato queda **sin `PENDIENTE`** y el validador de C5 lo acepta: el motor puede arrancar.
+  `sh_oferta_demanda_09_26.xls` congelado (hash = ficha IPN); IPN es derivada (`suma` de tres observadas con su `ubicacion` en el cuadro 12).
+  Tests: 93 en `tests/cuenta`; `test_contrato_real_es_valido` y `test_c4_contrato_sin_pendientes` invertidos (citan IPN y TOL);
+  nuevo control de datos: el VAB del cuadro 12 es idéntico al CSV y PIB = VAB + IPN dentro de 1 millón en los 42 trimestres.
+- **Para C6:** el control `precios_mercado` compara PIB_PM (trimestral anualizado) con VAB_P (anual, ficha VBP) + IPN. Hay que compararlos en la
+  misma base (regla 5): p. ej. totales anuales 2024 de los dos cuadros. No se cambió la regla del contrato.
 - Siguen pendientes de Pablo: **Q4** (horas y puestos desde `serie_cgi_10_26.xls`) y **MN2** (aperturas M/N). Sin Q4, D1a sigue sin datos.
 
 ## Pendiente, en este orden

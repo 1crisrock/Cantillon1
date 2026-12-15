@@ -48,12 +48,46 @@ def _pendientes(nodo, ruta=""):
         yield ruta
 
 
-def test_c4_solo_quedan_pendientes_conocidos():
-    # PIB_PM e IPN: sh_VBP_VAB no los trae (falta fuente). Tolerancias: no delegables (AGENTS.md).
-    assert sorted(_pendientes(CONTRATO)) == sorted([
-        "variables.PIB_PM.fuente", "variables.IPN.fuente",
-        "controles.entre_fuentes.tolerancia.valor", "controles.precios_mercado.tolerancia.valor",
-    ])
+def test_c4_contrato_sin_pendientes():
+    # Invertido por las fichas IPN y TOL (aprobadas 2026-12-15): antes quedaban la fuente de PIB_PM/IPN y dos tolerancias.
+    assert sorted(_pendientes(CONTRATO)) == []
+
+
+def test_ipn_oferta_demanda_fijado_por_ficha():
+    assert MANIFIESTO["oferta_demanda"]["sha256"] == cf.FUENTES["oferta_demanda"]["sha256_ficha"]          # ficha IPN
+    assert CONTRATO["fuentes"]["oferta_demanda"]["sha256"] == MANIFIESTO["oferta_demanda"]["sha256"]
+
+
+def _cuadro12():
+    import xlrd
+    s = xlrd.open_workbook(str(DIR / "sh_oferta_demanda_09_26.xls")).sheet_by_name("cuadro 12")
+    filas = {}
+    for r in range(s.nrows):
+        codigo, etiqueta = str(s.cell_value(r, 0)).strip(), str(s.cell_value(r, 1)).strip()
+        filas.setdefault(codigo, r)
+        filas.setdefault(etiqueta, r)
+    anios, trims, cols, anio = s.row_values(3), s.row_values(4), {}, None
+    for j in range(2, s.ncols):
+        if str(anios[j]).strip():
+            anio = int(str(anios[j]).strip()[:4])
+        if "trimestre" in str(trims[j]):
+            cols[f"{anio}-{(int(str(trims[j])[0]) - 1) * 3 + 1:02d}-01"] = j
+    return s, filas, cols
+
+
+def test_ipn_cuadro12_misma_edicion_y_pib_cierra():
+    s, filas, cols = _cuadro12()
+    u = {v: CONTRATO["variables"][v]["ubicacion"] for v in ("PIB_PM", "IPN_netos_subsidios", "IPN_IVA", "IPN_importaciones")}
+    r_pib = filas[u["PIB_PM"]["fila"]]
+    r_ipn = [filas[u[v]["codigo"]] for v in ("IPN_netos_subsidios", "IPN_IVA", "IPN_importaciones")]
+    r_vab = filas["Valor agregado bruto a precios básicos"]
+    filas_csv = {r["indice_tiempo"]: r for r in csv.DictReader((DIR / CORR["fuente"]).open(encoding="utf-8"))}
+    for fecha, r in filas_csv.items():
+        j = cols[fecha]
+        vab = s.cell_value(r_vab, j)
+        assert abs(vab - float(r[CORR["total"]["VAB"]])) <= 1e-9 * vab, fecha          # misma edición que el CSV
+        ipn = sum(s.cell_value(x, j) for x in r_ipn)
+        assert abs(s.cell_value(r_pib, j) - vab - ipn) <= 1, fecha                     # tolerancia TOL: 1 millón
 
 
 def test_c4_horas_y_puestos_no_disponibles_por_q4():

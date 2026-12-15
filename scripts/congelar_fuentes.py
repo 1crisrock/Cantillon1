@@ -61,6 +61,14 @@ FUENTES = {
         "sha256_ficha": None,
         "ficha": None,
     },
+    "oferta_demanda": {
+        "archivo": "sh_oferta_demanda_09_26.xls",
+        "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_09_26.xls",
+        "publicacion": "INDEC, informe de avance del nivel de actividad, sh_oferta_demanda edición sep-2026 (09_26), cuadro 12",
+        "fecha_publicacion": "no_informada",
+        "sha256_ficha": "fbd4a5b6964cd49a1b5dd48c47b8af5bf3b238c4359503a55167806b8b74e55e",  # ficha IPN
+        "ficha": "IPN",
+    },
     "produccion": {
         "archivo": "sh_VBP_VAB_09_26.xls",
         "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB_09_26.xls",

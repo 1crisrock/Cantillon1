@@ -8,25 +8,14 @@ from python.cuenta import contrato
 REAL = contrato.cargar()
 
 
-def test_contrato_real_solo_falla_por_pendientes_conocidos():
-    # El motor se niega a arrancar mientras queden PENDIENTE (fuente de PIB_PM/IPN y dos tolerancias).
-    assert sorted(contrato.validar(REAL)) == sorted([
-        "campo PENDIENTE: variables.PIB_PM.fuente",
-        "campo PENDIENTE: variables.IPN.fuente",
-        "campo PENDIENTE: controles.entre_fuentes.tolerancia.valor",
-        "campo PENDIENTE: controles.precios_mercado.tolerancia.valor",
-    ])
-    with pytest.raises(contrato.ContratoInvalido):
-        contrato.exigir_valido(REAL)
+def test_contrato_real_es_valido():
+    # Invertido por las fichas IPN y TOL (aprobadas 2026-12-15): antes fallaba por 4 PENDIENTE conocidos.
+    assert contrato.validar(REAL) == []
+    contrato.exigir_valido(REAL)
 
 
 def _sin_pendientes():
-    c = copy.deepcopy(REAL)
-    c["variables"]["PIB_PM"]["fuente"] = "produccion"
-    c["variables"]["IPN"]["fuente"] = "produccion"
-    c["controles"]["entre_fuentes"]["tolerancia"]["valor"] = 1
-    c["controles"]["precios_mercado"]["tolerancia"]["valor"] = 1
-    return c
+    return copy.deepcopy(REAL)
 
 
 def test_contrato_completo_es_valido():
