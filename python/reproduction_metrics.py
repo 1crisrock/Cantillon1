@@ -370,10 +370,12 @@ def compute_all(period: str = "milei", mode: str = "nominal",
     # COU se carga aparte y NO se mezcla con los flujos fiscales: antes se sumaban
     # links del COU (millones de pesos 2018) a links fiscales (T ARS del período).
     cou = None
+    warnings: list[dict] = []
     try:
         cou = ds.cou_matrix(2018)
-    except Exception:
-        pass
+    except Exception as e:
+        # Fall back to hardcoded assignments, but leave the reason visible (H10)
+        warnings.append(data_loader.error_warning("cou", e))
 
     # Los flujos fiscales (recaudación → gasto) miden redistribución de un ingreso ya
     # generado, no producción: no son c, v, s ni alimentan los esquemas de reproducción
@@ -401,6 +403,7 @@ def compute_all(period: str = "milei", mode: str = "nominal",
         "expanded_reproduction": None,
         "accumulation_rate": accumulation_rate,
         "pipeline": pipeline,
+        "warnings": [*ds.warnings, *warnings],
     }
 
     # Add COU-enhanced metrics if available

@@ -121,6 +121,45 @@ def rate_of_profit(flows: dict, side: str = "destination", **maps) -> dict:
 # --------------------------------------------------------------------------- #
 # CGI-IMO decomposition — INDEC national accounts as primary source
 # --------------------------------------------------------------------------- #
+CGI_IMO_DECOMPOSITION_VARS = ("RTA", "EBE", "IMB", "VAB_pb")
+
+
+class MissingDataError(KeyError):
+    """CGI-IMO input the decomposition needs is missing (H1).
+
+    `missing` lists every (variable, quarter) gap, sorted by quarter; it is empty
+    when there are no quarters at all. `variable`/`quarter` are the first gap.
+    """
+
+    def __init__(self, missing: list[tuple[str, str]]):
+        self.missing = missing
+        self.variable, self.quarter = missing[0] if missing else (None, None)
+        super().__init__(_describe_missing(missing))
+
+    def __str__(self) -> str:
+        return self.args[0]
+
+
+def _describe_missing(missing: list[tuple[str, str]]) -> str:
+    if not missing:
+        return "CGI-IMO: no hay trimestres"
+    by_var: dict[str, list[str]] = {}
+    for variable, quarter in missing:
+        by_var.setdefault(variable, []).append(quarter)
+    parts = [f"falta {var} en {qs[0]}" if len(qs) == 1
+             else f"falta {var} en {len(qs)} trimestres ({qs[0]} → {qs[-1]})"
+             for var, qs in by_var.items()]
+    return "CGI-IMO: " + "; ".join(parts)
+
+
+def _check_complete(cgi_ts: dict[str, dict[str, float]]) -> None:
+    """Raise MissingDataError listing every gap; no quarters at all is a gap too."""
+    missing = [(var, q) for q in sorted(cgi_ts)
+               for var in CGI_IMO_DECOMPOSITION_VARS if cgi_ts[q].get(var) is None]
+    if missing or not cgi_ts:
+        raise MissingDataError(missing)
+
+
 def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
                       imb_alpha: float = 0.5) -> dict:
     """Decompose using INDEC CGI-IMO data as the primary value source.
@@ -132,6 +171,7 @@ def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
 
     imb_alpha: share of IMB allocated to v (0.0–1.0, default 0.5).
     """
+    _check_complete(cgi_ts)
     total_rta = 0.0
     total_ebe = 0.0
     total_imb = 0.0
@@ -139,10 +179,10 @@ def decompose_cgi_imo(cgi_ts: dict[str, dict[str, float]],
     quarters = sorted(cgi_ts.keys())
     for q in quarters:
         row = cgi_ts[q]
-        total_rta += row.get("RTA", 0.0)
-        total_ebe += row.get("EBE", 0.0)
-        total_imb += row.get("IMB", 0.0)
-        total_vab += row.get("VAB_pb", 0.0)
+        total_rta += row["RTA"]
+        total_ebe += row["EBE"]
+        total_imb += row["IMB"]
+        total_vab += row["VAB_pb"]
 
     v = total_rta + imb_alpha * total_imb
     s = total_ebe + (1 - imb_alpha) * total_imb
@@ -173,13 +213,14 @@ def decompose_cgi_imo_quarterly(cgi_ts: dict[str, dict[str, float]],
     Unlike the fiscal mode which models quarterly shares from GDP/wage indexes,
     CGI-IMO provides actual quarterly national-accounts values.
     """
+    _check_complete(cgi_ts)
     out: list[dict] = []
     for q in sorted(cgi_ts.keys()):
         row = cgi_ts[q]
-        rta = row.get("RTA", 0.0)
-        ebe = row.get("EBE", 0.0)
-        imb = row.get("IMB", 0.0)
-        vab = row.get("VAB_pb", 0.0)
+        rta = row["RTA"]
+        ebe = row["EBE"]
+        imb = row["IMB"]
+        vab = row["VAB_pb"]
 
         v = rta + imb_alpha * imb
         s = ebe + (1 - imb_alpha) * imb
@@ -200,6 +241,7 @@ def decompose_cgi_imo_quarterly(cgi_ts: dict[str, dict[str, float]],
     return out
 
 
+BLOQUE_ANUAL_VARS = (*CGI_IMO_DECOMPOSITION_VARS, "OTROS_IMP")
 VAB_REL_TOL = 1e-6  # VAB anual 2024: xls (Cuadro 4 «Total») vs promedio CGI trimestral
 
 
@@ -211,7 +253,8 @@ def bloque_anual_cgi(cgi_ts: dict[str, dict[str, float]], imb_alpha: float = 0.5
     v y s = promedio de los cuatro trimestres CGI (los valores trimestrales están
     anualizados, así que el promedio es el valor anual, igual que el «Total» del xls).
 
-    Devuelve {"disponible": False, "motivo": ...} si falta algún trimestre, si no está
+    Devuelve {"disponible": False, "motivo": ...} si falta algún trimestre o alguna variable
+    (RTA, EBE, IMB, VAB_pb, OTROS_IMP) en alguno, si no está
     el xls congelado o si el VAB anual de ambas fuentes no coincide (misma versión).
     """
     qs = [f"{year}-Q{i}" for i in range(1, 5)]
@@ -222,8 +265,16 @@ def bloque_anual_cgi(cgi_ts: dict[str, dict[str, float]], imb_alpha: float = 0.5
     except produccion.ProduccionNoDisponible as exc:
         return {"disponible": False, "motivo": str(exc)}
 
+    # Regla 3 (Hito A): ninguna variable faltante entra como 0. OTROS_IMP no está en
+    # CGI_IMO_DECOMPOSITION_VARS (la descomposición no lo usa), pero el cierre del VAB sí.
+    faltantes = [(var, q) for q in qs for var in BLOQUE_ANUAL_VARS if cgi_ts[q].get(var) is None]
+    if faltantes:
+        return {"disponible": False,
+                "motivo": f"faltan datos CGI de {year}: " + ", ".join(f"{v} {q}" for v, q in faltantes),
+                "faltantes": [{"variable": v, "trimestre": q} for v, q in faltantes]}
+
     def mean(key):
-        return sum(cgi_ts[q].get(key, 0.0) for q in qs) / 4.0
+        return sum(cgi_ts[q][key] for q in qs) / 4.0
 
     rta, ebe, imb, vab, oins = mean("RTA"), mean("EBE"), mean("IMB"), mean("VAB_pb"), mean("OTROS_IMP")
     if not prod["VAB"] or abs(vab - prod["VAB"]) / abs(prod["VAB"]) > VAB_REL_TOL:
@@ -280,22 +331,25 @@ def compute_all(period: str = "milei", mode: str = "nominal",
     resolved_source = _resolve_source(source, period, ds)
 
     if resolved_source == "cgi_imo":
-        return _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha)
+        report = _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha)
     else:
-        return _compute_fiscal(period, mode, ds, flows, series_rows)
+        report = _compute_fiscal(period, mode, ds, flows, series_rows)
+    report["warnings"] = [*ds.warnings, *report["warnings"]]
+    return report
 
 
 def _compute_fiscal(period, mode, ds, flows, series_rows):
     """Original fiscal-flow based computation."""
     decompositions = {"destination": decompose(flows, "destination"), "source": decompose(flows, "source")}
     dest = decompositions["destination"]
+    warnings: list[dict] = []
 
     # CGI-IMO overlay: fetch INDEC data when available
     cgi_imo = None
     try:
         cgi_imo = ds.cgi_imo_totals()
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append(data_loader.error_warning("cgi_imo", e))
 
     # EPH data: prefer real microdata over proxy index
     eph_data = None
@@ -303,8 +357,8 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
     try:
         eph_data = ds.eph_metrics(period)
         eph_quarterly = ds.eph_quarterly(period)
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append(data_loader.error_warning("eph", e))
 
     if eph_quarterly:
         ra = reserve_army_eph(eph_quarterly)
@@ -337,48 +391,66 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
             "s": "surplus value (capture above reproduction)",
         },
         "cgi_imo": cgi_imo,
+        "warnings": warnings,
     }
 
 
 def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     """CGI-IMO national accounts as primary value source."""
     cgi_ts = ds.cgi_imo_ts(period)
-    quarterly = decompose_cgi_imo_quarterly(cgi_ts, imb_alpha)
-    anual = bloque_anual_cgi(cgi_ts, imb_alpha)
+    warnings: list[dict] = []
+    try:
+        quarterly = decompose_cgi_imo_quarterly(cgi_ts, imb_alpha)
+        base = decompose_cgi_imo(cgi_ts, imb_alpha)  # valida que no falten datos (C2.2)
+        complete = True
+    except MissingDataError as e:
+        # Missing input -> no decomposition (None), never a zero-filled one
+        warnings.append({"fuente": "cgi_imo", "error": str(e),
+                         "faltantes": [{"variable": var, "trimestre": q} for var, q in e.missing]})
+        base = {"side": "cgi_imo", "c": None, "v": None, "s": None, "total": None,
+                "imComponents": None, "unclassified": []}
+        quarterly = []
+        complete = False
+
+    if complete:
+        anual = bloque_anual_cgi(cgi_ts, imb_alpha)
+    else:
+        anual = {"disponible": False, "motivo": "datos CGI incompletos"}
 
     if anual["disponible"]:
         # c, v y s en la misma base anual 2024: es la única forma de tener c (ficha VBP).
         dec = {k: v for k, v in anual.items() if k != "disponible"}
     else:
         # Sin capa de producción, c queda no disponible (antes: residuo del VAB).
-        dec = decompose_cgi_imo(cgi_ts, imb_alpha)
+        dec = base
         dec["c"] = None
         dec["c_no_disponible"] = anual["motivo"]
 
     def _srv(d):
-        return {"value": round(d["s"] / d["v"], 3) if d["v"] else None,
+        return {"value": round(d["s"] / d["v"], 3) if complete and d["v"] else None,
                 "formula": "s' = s / v", **d}
 
     def _occ(d):
-        ok = d["c"] is not None and d["v"]
+        ok = complete and d["c"] is not None and d["v"]
         return {"value": round(d["c"] / d["v"], 3) if ok else None,
                 "formula": "q = c / v (c = CI)", **d}
 
     def _rop(d):
-        ok = d["c"] is not None and (d["c"] + d["v"])
+        ok = complete and d["c"] is not None and (d["c"] + d["v"])
         return {"value": round(d["s"] / (d["c"] + d["v"]), 3) if ok else None,
                 "formula": "p' = s / (c + v), flujos anuales", **d}
 
-    comp = dec.get("imComponents", {})
-    vab_closure = comp.get("vab", 0.0) - (comp.get("rta", 0.0) + comp.get("ebe", 0.0)
-                                          + comp.get("imb", 0.0) + comp.get("otros_imp", 0.0))
+    # Solo con el bloque anual hay componentes completos para las identidades.
+    comp = dec["imComponents"] if anual["disponible"] else None
+    vab_closure = (comp["vab"] - (comp["rta"] + comp["ebe"] + comp["imb"] + comp["otros_imp"])
+                   if comp else None)
 
     # CGI-IMO overlay for KPIs
     cgi_imo_totals = None
     try:
         cgi_imo_totals = ds.cgi_imo_totals()
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append(data_loader.error_warning("cgi_imo", e))
 
     # EPH data: prefer real microdata over proxy index
     eph_data = None
@@ -386,8 +458,8 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     try:
         eph_data = ds.eph_metrics(period)
         eph_quarterly = ds.eph_quarterly(period)
-    except Exception:
-        pass
+    except Exception as e:
+        warnings.append(data_loader.error_warning("eph", e))
 
     if eph_quarterly:
         ra = reserve_army_eph(eph_quarterly)
@@ -410,7 +482,9 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
                 "balanced": abs(comp["vbp"] - comp["ci"] - comp["vab"]) < 1.0 and abs(vab_closure) < 1.0,
             }
             if anual["disponible"] else
-            {"c_plus_v_plus_s": None, "sum_of_flows": round(dec["total"], 2), "balanced": None,
+            {"c_plus_v_plus_s": None,
+             "sum_of_flows": round(dec["total"], 2) if complete else None,
+             "balanced": None,
              "nota": "c no disponible: " + anual["motivo"]}
         ),
         "ratios": {
@@ -425,6 +499,7 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
             "s": f"surplus value (EBE + {1-imb_alpha:.0%} IMB)",
         },
         "cgi_imo": cgi_imo_totals,
+        "warnings": warnings,
     }
 
 

@@ -1,0 +1,141 @@
+# spec/cuenta_referencia_2024T1.yaml — BORRADOR
+# Fuente de verdad conceptual: Especificación v0.2. Si difieren, manda la especificación.
+# Reglas del contrato:
+#  - El motor solo ejecuta operaciones de la lista cerrada. No hay ecuaciones en texto libre.
+#  - Cada fuente tiene su versión y su SHA-256. Cada variable declara fuente, unidad, temporalidad y ámbito.
+#  - Todo campo PENDIENTE se completa en la sesión 1 / C4. El motor se niega a arrancar con PENDIENTE.
+cuenta: referencia_2024T1
+version: "0.2"
+estado_contrato: borrador
+periodo: 2024-T1            # Q10: unificar con "2024-Q1" del código
+serie: original
+
+operaciones_permitidas: [suma, resta, producto, cociente, minimo, salario_equivalente_hora]
+
+fuentes:
+  cgi_imo:
+    organismo: INDEC
+    via: PENDIENTE            # Q3: CSV 323.1 de datos.gob.ar (usado hoy) o publicación CGI en PDF/xls
+    publicacion: PENDIENTE
+    fecha_publicacion: PENDIENTE
+    fecha_descarga: PENDIENTE
+    archivo: PENDIENTE
+    sha256: PENDIENTE
+  crosscheck_api:
+    organismo: INDEC
+    via: apis.datos.gob.ar/series (323.1, 53.1)
+    fecha_descarga: PENDIENTE
+    archivo: PENDIENTE
+    sha256: PENDIENTE
+  produccion:
+    organismo: INDEC
+    serie: sh_VBP_VAB         # Q6: versión más reciente del anexo
+    publicacion: PENDIENTE
+    fecha_publicacion: PENDIENTE
+    fecha_descarga: PENDIENTE
+    archivo: PENDIENTE
+    sha256: PENDIENTE
+
+ramas:
+  conjunto: [A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, sin_distribuir]
+  aperturas:                  # se cargan aparte; NO se suman al total
+    M: [M_publica, M_privada]
+    N: [N_publica, N_privada]
+  subtotales_no_sumables: [total_sector_publico, total_sin_sector_publico]
+  correspondencia: PENDIENTE  # Q7: archivo con código de rama -> columna de la fuente
+
+variables:
+  VAB:    {tipo: observada, fuente: cgi_imo, alias_codigo: VAB_pb,    unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
+  RTA:    {tipo: observada, fuente: cgi_imo, alias_codigo: RTA,       unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
+  IMB:    {tipo: observada, fuente: cgi_imo, alias_codigo: IMB,       unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
+  OINS:   {tipo: observada, fuente: cgi_imo, alias_codigo: OTROS_IMP, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
+  EBE:    {tipo: observada, fuente: cgi_imo, alias_codigo: EBE,       unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
+  PA:     {tipo: observada, fuente: PENDIENTE, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4
+  PNA:    {tipo: observada, fuente: PENDIENTE, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4
+  HA:     {tipo: observada, fuente: PENDIENTE, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4
+  HNA:    {tipo: observada, fuente: PENDIENTE, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4
+  VBP:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
+  VAB_P:  {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total, uso: control}
+  PIB_PM: {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: total}
+  IPN:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anualizado, ambito: total}
+  CI:
+    tipo: derivada
+    operacion: resta
+    insumos: [VBP, VAB_P]
+    requiere_control: entre_fuentes     # si el control falla, CI queda "bloqueado"
+    version_regla: 1
+    unidad: millones_ars
+    temporalidad: anualizado
+    ambito: rama_y_total
+  IMB_trabajo:
+    tipo: escenario
+    decision: D1a
+    operacion: salario_equivalente_hora   # min((RTA / HA) * HNA, IMB), por rama
+    insumos: [RTA, HA, HNA, IMB]
+    version_regla: 1
+    unidad: millones_ars
+    temporalidad: anualizado
+    ambito: rama
+    agregado: suma_de_ramas               # el mínimo NO se reaplica al total
+    casos_limite: pendiente_de_regla_o_cobertura   # IMB<0, horas nulas o faltantes: nunca 0
+
+controles:
+  carga_cgi:
+    ambito: rama_y_total
+    igual: [VAB, {suma: [RTA, IMB, OINS, EBE]}]
+    tolerancia: {tipo: relativa_pct, valor: 0.01}    # = IDENTITY_PCT_TOL de audit_2024q1.py; a confirmar
+  entre_fuentes:
+    ambito: rama_y_total
+    igual: [VAB_P, VAB]
+    misma_version: true
+    bloquea: [CI]
+    tolerancia: {tipo: absoluta_millones_ars, valor: PENDIENTE}
+  precios_mercado:
+    ambito: total
+    igual: [PIB_PM, {suma: [VAB_P, IPN]}]
+    tolerancia: {tipo: absoluta_millones_ars, valor: PENDIENTE}
+  agregacion:
+    igual: [{suma_ramas: conjunto}, total]
+  cobertura:
+    exige: [codigo_de_rama, correspondencia_explicita]
+
+decisiones:
+  D1a: {estado: propuesta, base: salario_equivalente_hora, alternativas: [por_puesto, rendimiento_imputado], escenarios: {alpha: [0, 0.5, 1]}}
+  D1b: {estado: pendiente}
+  D2:  {estado: pendiente, provisoria: shaikh_tonak}
+  D3:  {estado: pendiente}
+  D4:  {estado: diferida, base: bruto}
+  D5:  {estado: pendiente}
+  D6:  {estado: pendiente}
+
+indicadores:
+  participacion_salarial:
+    operacion: cociente
+    insumos: [RTA, VAB]
+    estado: calculable
+  benchmark_excedente:
+    operacion: cociente
+    insumos: [EBE, RTA]
+    estado: referencia_convencional    # no equivale a s/v
+  participacion_laboral_ajustada:
+    operacion: cociente
+    insumos: [{suma: [RTA, IMB_trabajo]}, VAB]
+    estado: escenario
+  consumo_intermedio:
+    referencia: CI
+    estado: derivada
+  # Todo lo siguiente: SIN fórmula implementada. Devuelve None con estado no_disponible.
+  capital_constante_consumido: {requiere: [CI, CCF, D4, D5],                        estado: no_disponible}
+  capital_variable:            {requiere: [RTA, D1b, D2, D6],                        estado: no_disponible}
+  plusvalia:                   {requiere: [EBE, IMB, OINS, IPN, D2, D3, D4, D5],     estado: no_disponible}   # IPN solo existe para el total
+  tasa_explotacion:            {requiere: [plusvalia, capital_variable],             estado: no_disponible}
+  composicion_capital:         {requiere: [capital_constante_consumido, capital_variable], estado: no_disponible}
+  tasa_ganancia:               {requiere: [plusvalia, capital_adelantado],           estado: no_disponible}
+  balances_reproduccion:       {requiere: [departamentos_COU, capital_constante_consumido, capital_variable, plusvalia], estado: no_disponible}
+
+pruebas_negativas:   # cada una debe FALLAR contra un contrato roto a propósito
+  - {id: N1, falla_cuando: "c se calcula como VAB - v - s, aunque la igualdad cierre"}
+  - {id: N2, falla_cuando: "un indicador no_disponible devuelve un numero"}
+  - {id: N3, falla_cuando: "se mezclan anualizado/trimestral, unidades, versiones o ramas superpuestas"}
+  - {id: N4, falla_cuando: "c incluye CCF mientras s conserva el excedente bruto que tambien lo contiene"}
+  - {id: N5, falla_cuando: "cambiar alpha modifica algo distinto de los indicadores que dependen de D1a"}

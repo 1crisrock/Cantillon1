@@ -10,10 +10,15 @@ Stdlib-only (no pip dependencies) — consistent with project conventions.
 Usage:
     python3 -m python.indec_ingester           # fetch all series, emit JSON
     python3 -m python.indec_ingester --dry-run  # fetch + validate, no output
+
+--dry-run prints to stderr the observation count and first/last period per
+variable. Null values sent by the API are dropped, and each affected series
+is reported as a logging warning (count and period range) on stderr.
 """
 from __future__ import annotations
 
 import json
+import logging
 import sys
 import urllib.request
 import urllib.error
@@ -38,6 +43,8 @@ SERIES_CATALOG = [
 ]
 
 QUARTER_MAP = {"01": "Q1", "04": "Q2", "07": "Q3", "10": "Q4"}
+
+log = logging.getLogger(__name__)
 
 
 # --------------------------------------------------------------------------- #
@@ -65,6 +72,7 @@ def fetch_all_series() -> dict[str, list[tuple[str, float]]]:
     # Split into batches of 5 to avoid overly long URLs
     batch_size = 5
     results: dict[str, list[tuple[str, float]]] = {aid: [] for aid in api_ids}
+    nulls: dict[str, list[str]] = {aid: [] for aid in api_ids}
 
     for i in range(0, len(api_ids), batch_size):
         batch = api_ids[i : i + batch_size]
@@ -87,17 +95,29 @@ def fetch_all_series() -> dict[str, list[tuple[str, float]]]:
         for row in data_rows:
             date_str = row[0]  # "YYYY-MM-DD"
             values = row[1:]
+            # Convert date to reference_period
+            parts = date_str.split("-")
+            if len(parts) < 2:
+                continue
+            month = parts[1]
+            quarter = QUARTER_MAP.get(month, f"Q{int(month)//3 + 1}")
+            period = f"{parts[0]}-{quarter}"
             for j, val in enumerate(values):
                 if j < len(ordered_ids):
                     aid = ordered_ids[j]
-                    if aid in results and val is not None:
-                        # Convert date to reference_period
-                        parts = date_str.split("-")
-                        if len(parts) >= 2:
-                            month = parts[1]
-                            quarter = QUARTER_MAP.get(month, f"Q{int(month)//3 + 1}")
-                            period = f"{parts[0]}-{quarter}"
-                            results[aid].append((period, float(val)))
+                    if aid not in results:
+                        continue
+                    if val is None:
+                        nulls[aid].append(period)
+                    else:
+                        results[aid].append((period, float(val)))
+
+    # Nulls are still dropped, but never silently (H14)
+    variables = {s[0]: s[2] for s in SERIES_CATALOG}
+    for aid, periods in nulls.items():
+        if periods:
+            log.warning("%s (%s): %d valores nulos descartados (%s → %s)",
+                        variables.get(aid, "?"), aid, len(periods), min(periods), max(periods))
 
     return results
 
@@ -105,6 +125,18 @@ def fetch_all_series() -> dict[str, list[tuple[str, float]]]:
 # --------------------------------------------------------------------------- #
 # Normalization — metadata contract
 # --------------------------------------------------------------------------- #
+def _unit_for(variable: str) -> tuple[str, str, str]:
+    """(unit, current_or_constant_prices, price_basis) for a catalog variable (H11)."""
+    if variable.endswith("_PCT"):
+        return "percent", "n/a", "n/a"
+    if variable == "IMO_JOBS":
+        # API metadata contradicts itself: dataset.description says "Puestos de trabajo
+        # en miles", field.units says "En millones de pesos". Values (~22,400 in 2024-Q1,
+        # flat across inflation) are thousands of jobs (decision: Cristian, 2026-10-23).
+        return "thousands_of_jobs", "n/a", "n/a"
+    return "ARS_millions", "current", "basic_prices"
+
+
 def _is_pct_variable(variable: str) -> bool:
     """True for share series (RTA_PCT, EBE_PCT, OTROS_IMP_PCT).
 
@@ -136,16 +168,8 @@ def normalize_observations(raw_series: dict[str, list[tuple[str, float]]]) -> li
             continue
         series_id, variable, description = catalog_map[api_id]
 
-        # Determine unit based on variable type
+        unit, current_or_constant, price_basis = _unit_for(variable)
         is_pct = _is_pct_variable(variable)
-        if is_pct:
-            unit = "percent"
-            current_or_constant = "current"
-            price_basis = "n/a"
-        else:
-            unit = "ARS_millions"
-            current_or_constant = "current"
-            price_basis = "basic_prices"
 
         for period, value in observations:
             doc = {
@@ -153,7 +177,9 @@ def normalize_observations(raw_series: dict[str, list[tuple[str, float]]]) -> li
                 "dataset": "CGI-IMO",
                 "series_id": series_id,
                 "reference_period": period,
-                "publication_date": "2024-07-16",  # Latest INDEC publication
+                # The series API exposes no publication date for this data version
+                # (only 2017 catalog/dataset issue dates); pinned by frozen sources (C4)
+                "publication_date": None,
                 "vintage": now,
                 "frequency": "quarterly",
                 "unit": unit,

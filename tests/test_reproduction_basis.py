@@ -6,6 +6,8 @@ from python.payloads import build_app_c
 
 
 class _FakeDS:
+    warnings: list = []  # interfaz de DataSource desde C2.3
+
     def fiscal_flows(self, period, mode):
         return {
             "unit": "T ARS",

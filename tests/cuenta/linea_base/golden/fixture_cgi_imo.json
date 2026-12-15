@@ -1,0 +1,14 @@
+{
+  "_nota": "SINTÉTICO, no son valores del INDEC. Reemplaza indec_ingester.fetch_all_series en el golden T14. Forma: {api_id: [[periodo, valor], ...]}.",
+  "series": {
+    "323.1_TOTAL_GENE_PB__20": [["2024-Q1", 100.0], ["2024-Q2", 110.0]],
+    "323.1_TOTAL_GENEADO__45": [["2024-Q1", 40.0], ["2024-Q2", 44.0]],
+    "323.1_TOTAL_GENEXTO__33": [["2024-Q1", 20.0], ["2024-Q2", 22.0]],
+    "323.1_TOTAL_GENEUTO__41": [["2024-Q1", 43.17], ["2024-Q2", 47.0]],
+    "323.1_TOTAL_GENEDAD__35": [["2024-Q1", -3.17], ["2024-Q2", -3.0]],
+    "324.1_TOTAL_GENEAJO__29": [],
+    "53.1_TRTA_0_0_37": [],
+    "53.1_EBE_0_0_27": [],
+    "53.1_TINSA_0_0_41": []
+  }
+}

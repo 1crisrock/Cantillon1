@@ -161,14 +161,14 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     else:
         scale, unit = 1.0, "T ARS (2024 real)"
 
-    c = dec["c"] * scale if dec.get("c") is not None else None
-    v, s = dec["v"] * scale, dec["s"] * scale
+    # Unavailable decomposition stays None, never 0 (MissingDataError o c sin capa de producción)
+    c, v, s = (None if dec.get(k) is None else round(dec[k] * scale, 2) for k in ("c", "v", "s"))
     if c is None:
         labels = ["v (variable)", "s (surplus)"]
-        values = [round(v, 2), round(s, 2)]
+        values = [v, s]
     else:
         labels = ["c (constant)", "v (variable)", "s (surplus)"]
-        values = [round(c, 2), round(v, 2), round(s, 2)]
+        values = [c, v, s]
 
     q_vals = [round(r["c"] * scale, 2) if r.get("c") is not None else None for r in quarterly]
     v_vals = [round(r["v"] * scale, 2) for r in quarterly]
@@ -203,9 +203,9 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
         kpi("reserve_army", "Reserve Army Index", ra_latest, "idx",
             TONE_AMBER if (ra_latest or 0) > 110 else TONE_GREEN,
             "custom index (peak wage / peak gdp / CPI)"),
-        kpi("c", flow_labels.get("c", "Constant Capital"), round(c, 2) if c is not None else None, unit, TONE_NEUTRAL),
-        kpi("v", flow_labels.get("v", "Variable Capital"), round(v, 2), unit, TONE_GREEN),
-        kpi("s", flow_labels.get("s", "Surplus Value"), round(s, 2), unit, TONE_RED),
+        kpi("c", flow_labels.get("c", "Constant Capital"), c, unit, TONE_NEUTRAL),
+        kpi("v", flow_labels.get("v", "Variable Capital"), v, unit, TONE_GREEN),
+        kpi("s", flow_labels.get("s", "Surplus Value"), s, unit, TONE_RED),
         kpi("source_mode", "Data Source", source_mode, "",
             TONE_GREEN if source_mode == "cgi_imo" else TONE_NEUTRAL,
             "fiscal (budget) vs cgi_imo (INDEC national accounts)"),

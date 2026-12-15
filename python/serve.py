@@ -24,46 +24,46 @@ from . import reproduction_metrics
 from . import payloads
 
 
-def app_a(period: str, mode: str) -> dict:
+def app_a(period: str, mode: str) -> tuple[dict, list[dict]]:
     ds = data_loader.DataSource()
     report = cantillon_metrics.compute_all(period, mode, ds)
     series = ds.timeseries(period, mode)
     flows = ds.fiscal_flows(period, mode)
-    return payloads.build_app_a(period, mode, report, series, flows)
+    return payloads.build_app_a(period, mode, report, series, flows), ds.warnings
 
 
 def app_b(period: str, mode: str, real_term: float = 100,
-          source: str = "auto", imb_alpha: float = 0.5) -> dict:
+          source: str = "auto", imb_alpha: float = 0.5) -> tuple[dict, list[dict]]:
     ds = data_loader.DataSource()
     report = marxian_metrics.compute_all(period, "nominal", ds,
                                         source=source, imb_alpha=imb_alpha)
     flows = ds.fiscal_flows(period, "nominal")
-    return payloads.build_app_b(period, mode, report, flows, real_term, imb_alpha)
+    return payloads.build_app_b(period, mode, report, flows, real_term, imb_alpha), report["warnings"]
 
 
-def app_c(period: str, mode: str, accumulation_rate: float) -> dict:
+def app_c(period: str, mode: str, accumulation_rate: float) -> tuple[dict, list[dict]]:
     ds = data_loader.DataSource()
     report = reproduction_metrics.compute_all(period, mode, accumulation_rate, ds)
-    return payloads.build_app_c(period, mode, report)
+    return payloads.build_app_c(period, mode, report), report["warnings"]
 
 
 def emit(app: str, period: str, mode: str, accumulation_rate: float,
          real_term: float, source: str = "auto", imb_alpha: float = 0.5) -> dict:
+    runs = {
+        "a": lambda: app_a(period, mode),
+        "b": lambda: app_b(period, mode, real_term, source, imb_alpha),
+        "c": lambda: app_c(period, mode, accumulation_rate),
+    }
     if app == "all":
-        payload = {
-            "a": app_a(period, mode),
-            "b": app_b(period, mode, real_term, source, imb_alpha),
-            "c": app_c(period, mode, accumulation_rate),
-        }
-    elif app == "b":
-        payload = app_b(period, mode, real_term, source, imb_alpha)
-    elif app == "c":
-        payload = app_c(period, mode, accumulation_rate)
+        payload, warnings = {}, []
+        for key, run in runs.items():
+            payload[key], app_warnings = run()
+            warnings += [{"app": key, **w} for w in app_warnings]
     else:
-        payload = app_a(period, mode)
+        payload, warnings = runs[app]()
     return {"engine": f"app-{app}", "period": period, "mode": mode,
             "real_term": real_term, "source": source, "imb_alpha": imb_alpha,
-            "payload": payload}
+            "payload": payload, "warnings": warnings}
 
 
 def parse_args(argv=None):
@@ -96,7 +96,8 @@ def main(argv=None):
         os.environ["EPH_DATA_DIR"] = args.eph_dir
     result = emit(args.app, args.period, args.mode, args.accumulation_rate,
                   args.real_term, args.source, args.imb_alpha)
-    json.dump(result, sys.stdout)
+    # dumps before writing: NaN/inf must fail before any partial output (H23)
+    sys.stdout.write(json.dumps(result, allow_nan=False))
 
 
 if __name__ == "__main__":

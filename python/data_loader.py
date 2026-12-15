@@ -29,6 +29,14 @@ SEED_PATH = REPO_ROOT / "lib" / "seedData.js"
 USD_REFERENCE = 1200.0  # real-2024 ARS/USD blue reference used by the API
 USD_FACTOR = 1000.0 / USD_REFERENCE  # T ARS -> B USD (route.js factor)
 
+# CGI-IMO variables a quarter must carry to count as available (H5)
+CGI_IMO_REQUIRED = ("RTA", "EBE", "IMB", "VAB_pb", "OTROS_IMP")
+
+
+def error_warning(fuente: str, exc: Exception) -> dict:
+    """Warning entry for a caught exception; keeps the type (str(KeyError('x')) is just "'x'")."""
+    return {"fuente": fuente, "error": f"{type(exc).__name__}: {exc}"}
+
 
 class DataSourceError(RuntimeError):
     """Raised when neither the API nor the seed dataset can satisfy a request."""
@@ -293,6 +301,11 @@ class DataSource:
             prefer_api = os.environ.get("CANTILLON_PREFER_API", "1") != "0"
         self.client = CantillonClient(api_url) if (api_url or prefer_api) else None
         self.prefer_api = prefer_api and self.client is not None
+        # Errors behind an availability check, surfaced in the engine payloads (H10)
+        self.warnings: list[dict] = []
+
+    def _warn(self, fuente: str, exc: Exception) -> None:
+        self.warnings.append(error_warning(fuente, exc))
 
     def _resolve(self, api_call, seed_call):
         if self.prefer_api:
@@ -482,8 +495,13 @@ class DataSource:
             n_actual = len(actual_qs)
             if n_actual == 0:
                 return False
+            # Every quarter considered must carry all the variables the decomposition needs
+            for row in ts.values():
+                if any(row.get(var) is None for var in CGI_IMO_REQUIRED):
+                    return False
             return len(ts) >= n_actual * 0.7  # tolerate up to 30% missing quarters
-        except Exception:
+        except Exception as e:
+            self._warn("cgi_imo", e)
             return False
 
     def cou_matrix(self, year: int = 2018) -> dict:
@@ -512,7 +530,8 @@ class DataSource:
         try:
             self.cou_matrix(2018)
             return True
-        except Exception:
+        except Exception as e:
+            self._warn("cou", e)
             return False
 
     def eph_metrics(self, period: str) -> dict | None:
@@ -554,7 +573,8 @@ class DataSource:
         try:
             result = self.eph_metrics("milei")
             return result is not None and result.get("quarter_count", 0) > 0
-        except Exception:
+        except Exception as e:
+            self._warn("eph", e)
             return False
 
 

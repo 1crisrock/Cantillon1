@@ -1,0 +1,51 @@
+Q1 — salida de `python3 -m python.indec_ingester --dry-run`
+Fecha de ejecución: 2026-10-23T14:59:49Z (rama hito-a-cuenta-referencia, HEAD 1d40708). Fuente: API de series de datos.gob.ar (en vivo, sin versión).
+
+--- stderr del dry-run (exit 0) ---
+Fetching CGI-IMO data from datos.gob.ar...
+Fetched 259 observations across 9 series
+Normalized to 259 documents
+Dry run — skipping output
+  EBE_PCT: 41 obs (2016-Q1 → 2026-Q1)
+  IMB: 13 obs (2016-Q1 → 2019-Q1)
+  IMO_JOBS: 41 obs (2016-Q1 → 2026-Q1)
+  OTROS_IMP_PCT: 41 obs (2016-Q1 → 2026-Q1)
+  RTA: 41 obs (2016-Q1 → 2026-Q1)
+  RTA_PCT: 41 obs (2016-Q1 → 2026-Q1)
+  VAB_pb: 41 obs (2016-Q1 → 2026-Q1)
+
+--- respuesta cruda de la API (antes del filtro `val is not None`) ---
+variable       api_id                     filas  no nulos  rango no nulo          nulos
+VAB_pb         323.1_TOTAL_GENE_PB__20    41     41        2016-Q1 → 2026-Q1      0
+RTA            323.1_TOTAL_GENEADO__45    41     41        2016-Q1 → 2026-Q1      0
+IMB            323.1_TOTAL_GENEXTO__33    41     13        2016-Q1 → 2019-Q1      28 (2019-Q2 → 2026-Q1)
+EBE            323.1_TOTAL_GENEUTO__41    41     0         —                      41 (todo el rango)
+OTROS_IMP      323.1_TOTAL_GENEDAD__35    41     0         —                      41 (todo el rango)
+IMO_JOBS       324.1_TOTAL_GENEAJO__29    41     41        2016-Q1 → 2026-Q1      0
+RTA_PCT        53.1_TRTA_0_0_37           41     41        2016-Q1 → 2026-Q1      0
+EBE_PCT        53.1_EBE_0_0_27            41     41        2016-Q1 → 2026-Q1      0
+OTROS_IMP_PCT  53.1_TINSA_0_0_41          41     41        2016-Q1 → 2026-Q1      0
+Los 9 api_id aparecen en `meta` (el id es válido); los faltantes son nulos que manda la API.
+
+--- lectura ---
+- Confirma H14: la API devuelve nulos y `fetch_all_series` los descarta sin aviso. Por eso el dry-run no lista EBE ni OTROS_IMP.
+- IMB se corta en 2019-Q1 (nulos desde 2019-Q2). EBE y OTROS_IMP son nulos en todo el rango 2016-Q1 → 2026-Q1.
+- Para milei (2024-Q1 → 2026-Q1) solo hay RTA y VAB_pb: es el patrón de H1 (s = 0, c = VAB − RTA) que produce la fila 155,3 / 0 / 203,2.
+  Desde C2.1, `has_cgi_imo` da False con estos datos y App B usa la vía fiscal.
+- No determinado (no inventar): si los nulos son de la API de series o de la publicación del INDEC.
+  scripts/audit_2024q1.py lee EBE desde la distribución CSV 323.1; comparar ambas fuentes corresponde a C4 (Q2–Q4).
+
+--- después de C3 (2026-10-23T15:08:06Z): el dry-run ya avisa de los nulos (H14) ---
+IMB (323.1_TOTAL_GENEXTO__33): 28 valores nulos descartados (2019-Q2 → 2026-Q1)
+EBE (323.1_TOTAL_GENEUTO__41): 41 valores nulos descartados (2016-Q1 → 2026-Q1)
+OTROS_IMP (323.1_TOTAL_GENEDAD__35): 41 valores nulos descartados (2016-Q1 → 2026-Q1)
+Salida completa (sin --dry-run): 259 documentos; unidades RTA/IMB/VAB_pb = ARS_millions,
+*_PCT = percent, IMO_JOBS = thousands_of_jobs; publication_date = null en todos.
+
+--- metadatos de la API (metadata=full), consultados el 2026-10-23 ---
+- IMO_JOBS 324.1_TOTAL_GENEAJO__29: dataset.description «Puestos de trabajo en miles», pero
+  field.units «En millones de pesos» (contradicción). Valores: 19.735 (2016-T1), 22.422 (2024-T1),
+  22.885 (2026-T1) -> miles de puestos. Decisión (Cristian): thousands_of_jobs.
+- No hay fecha de publicación de la versión de los datos: catalog.issued/modified 2017-09-28,
+  dataset/distribution.issued 2017-11-13; field.is_updated = "False" (IMO_JOBS y EBE).
+  Decisión (Cristian): publication_date = null hasta C4.

@@ -54,6 +54,19 @@ class TestBloqueAnual(unittest.TestCase):
         ts = _ts([1000, 1000, 1000, 1000]); ts.pop("2024-Q4")
         self.assertFalse(bloque_anual_cgi(ts, 0.5, prod=self.PROD)["disponible"])
 
+    def test_variable_faltante_no_entra_como_cero(self):
+        # Regla 3 del Hito A: OTROS_IMP ausente en un trimestre -> no disponible, nunca 0
+        ts = _ts([1000, 1000, 1000, 1000])
+        del ts["2024-Q3"]["OTROS_IMP"]
+        b = bloque_anual_cgi(ts, 0.5, prod=self.PROD)
+        self.assertFalse(b["disponible"])
+        self.assertEqual(b["faltantes"], [{"variable": "OTROS_IMP", "trimestre": "2024-Q3"}])
+
+    def test_variable_none_no_entra_como_cero(self):
+        ts = _ts([1000, 1000, 1000, 1000])
+        ts["2024-Q1"]["EBE"] = None
+        self.assertFalse(bloque_anual_cgi(ts, 0.5, prod=self.PROD)["disponible"])
+
     def test_trimestral_no_calcula_c(self):
         rows = decompose_cgi_imo_quarterly(_ts([1000, 1000, 1000, 1000]), 0.5)
         self.assertTrue(all(r["c"] is None and r["c_v"] is None and r["p_prime"] is None for r in rows))

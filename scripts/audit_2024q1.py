@@ -143,6 +143,24 @@ def fetch_crosscheck(quarter: str) -> dict[str, float]:
     return out
 
 
+def _ratio(num: float, den: float) -> float | None:
+    """num / den, or None when the denominator is 0 (never NaN in the JSON, H18)."""
+    return num / den if den else None
+
+
+def _round(x: float | None, digits: int) -> float | None:
+    return None if x is None else round(x, digits)
+
+
+def _fmt4(x: float | None) -> str:
+    return "—" if x is None else f"{x:.4f}"
+
+
+def _emit(doc: dict) -> None:
+    # dumps before writing: allow_nan=False must fail before any partial output
+    sys.stdout.write(json.dumps(doc, ensure_ascii=False, allow_nan=False))
+
+
 def _rel_close(a: float, b: float, tol: float) -> bool:
     scale = max(abs(a), abs(b), 1.0)
     return abs(a - b) / scale <= tol
@@ -253,17 +271,17 @@ def run_audit(quarter: str, alpha: float) -> dict:
     check("identity_value", "c + v + s = VAB", "residuo ≤ 0.01 %",
           f"{id_pct:.6f} %", id_ok)
 
-    s_v = s / v if v else float("nan")
-    c_v = c / v if v else float("nan")
-    p_prime = s / (c + v) if (c + v) else float("nan")
-    ebe_rta = ebe / rta if rta else float("nan")
+    s_v = _ratio(s, v)
+    c_v = _ratio(c, v)
+    p_prime = _ratio(s, c + v)
+    ebe_rta = _ratio(ebe, rta)
     ratio_ok = id_ok and v != 0 and closure_ok
     check("ratio_sv", "Ratio benchmark s/v consistente (identidades OK)",
-          "ok", f"{s_v:.4f}", ratio_ok)
+          "ok", _fmt4(s_v), ratio_ok)
 
     log.append(
         f"[7/7] IDENTIDADES      :: c + v + s = VAB (residuo {fmt(id_residual)} M ARS "
-        f"→ {'OK' if id_ok else 'FAIL'}) · s/v = {s_v:.4f} vs EBE/RTA = {ebe_rta:.4f} "
+        f"→ {'OK' if id_ok else 'FAIL'}) · s/v = {_fmt4(s_v)} vs EBE/RTA = {_fmt4(ebe_rta)} "
         f"{'→ consistente' if ratio_ok else '→ REVISAR'}"
     )
 
@@ -292,10 +310,10 @@ def run_audit(quarter: str, alpha: float) -> dict:
             "v": round(v, 2),
             "s": round(s, 2),
             "c": round(c, 2),
-            "s_v": round(s_v, 4),
-            "c_v": round(c_v, 4),
-            "p_prime": round(p_prime, 4),
-            "ebe_rta": round(ebe_rta, 4),
+            "s_v": _round(s_v, 4),
+            "c_v": _round(c_v, 4),
+            "p_prime": _round(p_prime, 4),
+            "ebe_rta": _round(ebe_rta, 4),
             "identity_residual": round(id_residual, 6),
             "identity_pct": round(id_pct, 8),
         },
@@ -318,7 +336,7 @@ def main() -> None:
         and parts[1] in ("Q1", "Q2", "Q3", "Q4")
     )
     if not ok_quarter or not (0.0 <= args.alpha <= 1.0):
-        json.dump({
+        _emit({
             "engine": "audit",
             "quarter": args.quarter,
             "status": "error",
@@ -326,13 +344,13 @@ def main() -> None:
             "checks": [],
             "metrics": {},
             "error": "invalid quarter (expected YYYY-Qn) or alpha outside [0, 1]",
-        }, sys.stdout, ensure_ascii=False)
+        })
         return
 
     try:
         result = run_audit(quarter, args.alpha)
     except Exception as exc:  # noqa: BLE001 — always emit structured JSON on stdout
-        json.dump({
+        _emit({
             "engine": "audit",
             "script": "scripts/audit_2024q1.py",
             "quarter": quarter,
@@ -342,10 +360,10 @@ def main() -> None:
             "checks": [],
             "metrics": {},
             "error": str(exc),
-        }, sys.stdout, ensure_ascii=False)
+        })
         return
 
-    json.dump(result, sys.stdout, ensure_ascii=False)
+    _emit(result)
 
 
 if __name__ == "__main__":
