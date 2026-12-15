@@ -1,9 +1,9 @@
 # Q12 — Ingesta a Mongo (`cgi_imo`)
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)
 
 ## Pregunta
 ¿Se mantiene la ingesta de la CGI a la colección Mongo `cgi_imo` o se retira en favor de los archivos congelados?
@@ -15,7 +15,9 @@ Origen: `04_preguntas_abiertas.md` (Q12, Q14); insumos en `sesion1_borrador.md` 
 - (c) Mantener solo lectura (sin ingesta automática a los 7 días).
 
 ## Decisión
-<sin decidir>
+Opción (a): se mantiene la ingesta a la colección `cgi_imo` para los paneles actuales y los endpoints `/api/cgi-imo*`;
+la cuenta de referencia no la lee. Se revisa en C10.
+**No cubre:** el comportamiento en producción, donde hoy no corre Python (ver `ESTADO.md`).
 
 ## Fundamento / evidencia
 - La regla 14 de `AGENTS.md` ya excluye a la cuenta de referencia de Mongo (el motor lee `data/congelado/` y no descarga nada).

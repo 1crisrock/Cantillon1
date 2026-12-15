@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 14-dic-2026, tras aprobar Q3 y VBP y publicar en `main` las correcciones de la app (PR #1–#5).
+**Última actualización:** 15-dic-2026, tras aprobar Q9, Q10, Q12, MN y Q15, registrar Q4 sin datos y hacer C4.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -86,11 +86,15 @@
 - PR #3 adopta el criterio de «Del excedente al atesoramiento» §5.3 (los flujos fiscales no son c, v, s) para App C. Si D3 decide otra cosa, revisarlo.
 - Producción en Emergent no tiene Python: los motores solo corren en preview. Escalado a la plataforma; plan B: servir resultados precalculados.
 
+## Decisiones del 15-dic-2026 (Pablo por WhatsApp)
+- **Aprobadas:** Q9 (b), Q10 (a), Q12 (a), MN (c), Q15 (b, con tooltip). Fichas en `decisiones/`.
+- **Q4 sin datos:** no hay horas ni puestos por rama. Consecuencia: `IMB_trabajo` (D1a, `salario_equivalente_hora`) no se puede calcular,
+  y la alternativa `por_puesto` tampoco. **C6 queda bloqueado para D1a** hasta que haya otra fuente o se cambie D1a.
+
 ## Pendiente, en este orden
-0. Mergear `hito-a-sobre-main` en `main` (PR).
-1. **Sesión 1** (Pablo y Cristian): insumos en `docs/hito_a/sesion1_borrador.md` (`ed22a6c`). Q2, Q6, Q7, Q14 respondidas (anexo `sh_VBP_VAB_09_26.xls` = misma versión que el CSV 323.1); Q13 parcial. Decidir Q9, Q10, Q12 y las aperturas M/N del contrato. **Q3 y VBP aprobadas el 14-dic-2026.**
-2. **C4** (fuentes congeladas): Q3 ya no bloquea; falta Q4. El xls del VBP ya está congelado en `main` (PR #2); falta el CSV 323.1.
-3. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a.
+1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
+2. **C4** (fuentes congeladas): en curso, sin Q4 (aprobado por Pablo): horas y puestos quedan `no_disponible`.
+3. C5 depende de C4 (`02_plan_commits.md`); C6 además de D1a, que ahora está bloqueada por Q4.
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
@@ -102,6 +106,7 @@ Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
   Q6 (`sh_VBP_VAB_09_26.xls`, misma versión que el CSV), Q7 (17 ramas, nombres no uniformes, sin aperturas M/N), Q14 (lectura de `app/api/[[...path]]/route.js`).
 - **Parcial:** Q13 (coherente con revisión de vintage; confirmarlo requiere el archivo de jul-2024).
 - **Resueltas por decisión (14-dic-2026):** Q3 y VBP (fichas aprobadas).
-- **A decidir en la sesión 1:** Q9, Q10, Q12, aperturas M/N. Nueva: Q15 (EIR).
-- **Datos que aporta Pablo:** Q4, Q5, Q8.
+- **Resueltas por decisión (15-dic-2026):** Q9, Q10, Q12, MN, Q15.
+- **Sin datos:** Q4 (horas y puestos por rama).
+- **Datos que aporta Pablo:** Q5, Q8.
 - **Sin tratar todavía:** Q11 (para C10).
