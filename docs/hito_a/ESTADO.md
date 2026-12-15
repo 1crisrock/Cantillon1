@@ -19,7 +19,7 @@
 - Commits locales de C0 (infraestructura + paquete + tests de línea base): `f948bdb`, `d6ebc96`, `b6d5a84`, `2464e08`.
 - Estructura vigente: `docs/hito_a/` (paquete), `spec/cuenta_referencia_2024T1.yaml` (contrato, **borrador con PENDIENTE**),
   `tests/cuenta/linea_base/` (tests que se ejecutan). La copia `docs/hito_a/tests_linea_base/` es solo el origen: no se edita.
-- Tests: **31 passed** con `yarn test:cuenta` (`tests/cuenta`) y **20 OK** en `tests/test_*.py` (unittest, PR #1–#5).
+- Tests: **31 passed** con `yarn test:cuenta` (`tests/cuenta`) y **22 OK** en `tests/test_*.py` (`python3 -m unittest`, PR #1–#6).
 
 ## Hecho
 | Tarea | Estado |
@@ -79,6 +79,10 @@
 - **Q1 cambió:** la API de series 323.1 trae hoy las cinco variables completas (42 trimestres, 0 nulos) e idénticas al CSV 323.1
   (diferencia relativa máxima 2e-16). `dry_run_ingester.txt` refleja la API de octubre.
 - El CSV 323.1 descargado el 14-dic-2026 tiene el mismo SHA-256 que el del 23-oct (`ed0af42f…7eda97`).
+- **Regla 3 en `bloque_anual_cgi` (PR #6):** los promedios anuales usaban `.get(var, 0.0)`; OTROS_IMP no estaba validado y podía entrar
+  como 0 al cierre del VAB. Ahora cualquier variable faltante (RTA, EBE, IMB, VAB_pb, OTROS_IMP) en un trimestre de 2024 deja el bloque
+  «no disponible» con `faltantes`. Tests nuevos en `tests/test_produccion.py`, verificados por mutación. Números sin cambios.
+- `tests/test_*.py` (unittest de los PR #1–#5) **no** están en `testpaths` de `pytest.ini`: `yarn test:cuenta` no los corre.
 - PR #3 adopta el criterio de «Del excedente al atesoramiento» §5.3 (los flujos fiscales no son c, v, s) para App C. Si D3 decide otra cosa, revisarlo.
 - Producción en Emergent no tiene Python: los motores solo corren en preview. Escalado a la plataforma; plan B: servir resultados precalculados.
 

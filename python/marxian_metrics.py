@@ -241,6 +241,7 @@ def decompose_cgi_imo_quarterly(cgi_ts: dict[str, dict[str, float]],
     return out
 
 
+BLOQUE_ANUAL_VARS = (*CGI_IMO_DECOMPOSITION_VARS, "OTROS_IMP")
 VAB_REL_TOL = 1e-6  # VAB anual 2024: xls (Cuadro 4 «Total») vs promedio CGI trimestral
 
 
@@ -252,7 +253,8 @@ def bloque_anual_cgi(cgi_ts: dict[str, dict[str, float]], imb_alpha: float = 0.5
     v y s = promedio de los cuatro trimestres CGI (los valores trimestrales están
     anualizados, así que el promedio es el valor anual, igual que el «Total» del xls).
 
-    Devuelve {"disponible": False, "motivo": ...} si falta algún trimestre, si no está
+    Devuelve {"disponible": False, "motivo": ...} si falta algún trimestre o alguna variable
+    (RTA, EBE, IMB, VAB_pb, OTROS_IMP) en alguno, si no está
     el xls congelado o si el VAB anual de ambas fuentes no coincide (misma versión).
     """
     qs = [f"{year}-Q{i}" for i in range(1, 5)]
@@ -263,8 +265,16 @@ def bloque_anual_cgi(cgi_ts: dict[str, dict[str, float]], imb_alpha: float = 0.5
     except produccion.ProduccionNoDisponible as exc:
         return {"disponible": False, "motivo": str(exc)}
 
+    # Regla 3 (Hito A): ninguna variable faltante entra como 0. OTROS_IMP no está en
+    # CGI_IMO_DECOMPOSITION_VARS (la descomposición no lo usa), pero el cierre del VAB sí.
+    faltantes = [(var, q) for q in qs for var in BLOQUE_ANUAL_VARS if cgi_ts[q].get(var) is None]
+    if faltantes:
+        return {"disponible": False,
+                "motivo": f"faltan datos CGI de {year}: " + ", ".join(f"{v} {q}" for v, q in faltantes),
+                "faltantes": [{"variable": v, "trimestre": q} for v, q in faltantes]}
+
     def mean(key):
-        return sum(cgi_ts[q].get(key, 0.0) for q in qs) / 4.0
+        return sum(cgi_ts[q][key] for q in qs) / 4.0
 
     rta, ebe, imb, vab, oins = mean("RTA"), mean("EBE"), mean("IMB"), mean("VAB_pb"), mean("OTROS_IMP")
     if not prod["VAB"] or abs(vab - prod["VAB"]) / abs(prod["VAB"]) > VAB_REL_TOL:
@@ -430,9 +440,10 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
         return {"value": round(d["s"] / (d["c"] + d["v"]), 3) if ok else None,
                 "formula": "p' = s / (c + v), flujos anuales", **d}
 
-    comp = dec.get("imComponents") or {}
-    vab_closure = comp.get("vab", 0.0) - (comp.get("rta", 0.0) + comp.get("ebe", 0.0)
-                                          + comp.get("imb", 0.0) + comp.get("otros_imp", 0.0))
+    # Solo con el bloque anual hay componentes completos para las identidades.
+    comp = dec["imComponents"] if anual["disponible"] else None
+    vab_closure = (comp["vab"] - (comp["rta"] + comp["ebe"] + comp["imb"] + comp["otros_imp"])
+                   if comp else None)
 
     # CGI-IMO overlay for KPIs
     cgi_imo_totals = None
