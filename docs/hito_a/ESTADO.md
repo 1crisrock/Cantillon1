@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 15-dic-2026, tras C5 (núcleo del motor).
+**Última actualización:** 15-dic-2026, tras aprobar IPN y TOL y completar el contrato.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -96,6 +96,11 @@
   los que no tienen dato de duración quedan fuera y se informa su peso (`Desocupados_sin_duracion_poblacion`; 0 en 2024–2026).
 - EIR/PEA 2T2024: 34,14 % → 39,72 % (+5,58 p.p.); período Milei: 38,91 %. Caché `data/congelado/eph_aggregated.json` regenerado.
 - Tooltips del EIR (total y las tres formas) en `lib/constants/engineTips.js`.
+
+## IPN y TOL aprobadas (15-dic-2026, Pablo por WhatsApp)
+- IPN (a): PIB_PM y los tres componentes del IPN desde `sh_oferta_demanda_09_26.xls`, cuadro 12. TOL (a): 1 millón de pesos en `entre_fuentes` y `precios_mercado`.
+- Con eso el contrato queda **sin `PENDIENTE`** y el validador de C5 lo acepta: el motor puede arrancar.
+- Siguen pendientes de Pablo: **Q4** (horas y puestos desde `serie_cgi_10_26.xls`) y **MN2** (aperturas M/N). Sin Q4, D1a sigue sin datos.
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).

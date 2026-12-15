@@ -1,9 +1,9 @@
 # TOL — Tolerancias de los controles `entre_fuentes` y `precios_mercado`
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)
 
 ## Pregunta
 El contrato deja en `PENDIENTE` la tolerancia de dos controles. Las tolerancias no son delegables (AGENTS.md). ¿Qué valor llevan?
@@ -15,7 +15,8 @@ Origen: C4; `spec/cuenta_referencia_2024T1.yaml` (`controles`).
 - (c) Exactitud: diferencia 0.
 
 ## Decisión
-<sin decidir>
+Opción (a): tolerancia absoluta de 1 millón de pesos en `entre_fuentes` y en `precios_mercado`.
+**No cubre:** la tolerancia de `carga_cgi` (sigue 0,01 % relativa, «a confirmar») ni las tolerancias contra los valores de referencia.
 
 ## Fundamento / evidencia
 - `entre_fuentes` (VAB_P del xls de producción = VAB de la CGI): hoy la diferencia es **0** en los 42 trimestres y en el total anual 2024.
