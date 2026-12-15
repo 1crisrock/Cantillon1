@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 15-dic-2026, tras aprobar Q9, Q10, Q12, MN y Q15, registrar Q4 sin datos y hacer C4.
+**Última actualización:** 15-dic-2026, tras C5 (núcleo del motor).
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -104,7 +104,21 @@
    - `PIB_PM` e `IPN`: `sh_VBP_VAB` **no los trae** (el contrato los atribuía a `produccion`). **Falta identificar la fuente**; bloquea el control `precios_mercado`.
    - Tolerancias de `entre_fuentes` y `precios_mercado`: no delegables (AGENTS.md); las fijan Pablo y Cristian.
    Tests: `tests/cuenta/test_c4_fuentes.py` (11), verificados por mutación (CSV alterado, columnas cruzadas, `PENDIENTE` nuevo).
-3. **C5** (tipos, contrato, operaciones): desbloqueado. Incluye adaptar el código a `2024-T1` (Q10). C6 sigue bloqueado por D1a (Q4 sin datos), la planilla de referencia y Q5.
+3. **C5 hecho** (rama `hito-a-c5`): `python/cuenta/{tipos,operaciones,contrato,fuentes}.py`.
+   - `Valor` (Decimal, nunca monto si no está `ok`), `Estado` con propagación del más grave, `Periodo` en formato `2024-T1` (Q10).
+   - Operaciones de lista cerrada; error si difieren unidad, temporalidad, versión o rama. `salario_equivalente_hora` por rama, con tope
+     en el IMB y casos límite → `pendiente` (nunca 0).
+   - Validador: con el contrato real solo fallan los 4 `PENDIENTE` conocidos, así que **el motor se niega a arrancar** hasta completarlos.
+   - Lector de fuentes: verifica los 4 SHA-256 del contrato.
+   - Tests: `tests/cuenta/nivel1_datos/` y `nivel3_definicion/` (49 nuevos; 91 en total), con 11 contratos rotos y 8 mutaciones verificadas.
+   - **Revisión manual obligatoria:** `python/cuenta/operaciones.py`.
+   - Advertencia para C6: las operaciones exigen la **misma versión de fuente**. Si horas o puestos salen de otro archivo que RTA
+     (p. ej. `serie_cgi_10_26.xls`), `salario_equivalente_hora` fallará a propósito: hay que tomar RTA, IMB, HA y HNA del mismo archivo.
+4. **Hallazgos del 15-dic (requieren fichas nuevas, no se implementó nada):**
+   - `serie_cgi_10_26.xls` (INDEC; SHA-256 `9fa0765c…cf30a`; VAB, RTA, IMB, OINS y EBE idénticos al CSV en 42 trimestres) trae **horas y puestos por rama**
+     (asalariados registrados, no registrados y no asalariados) → contradice Q4 «sin datos»; y **M y N abiertas en pública/privada para todas las variables** → opción (a) de MN.
+   - `sh_oferta_demanda_09_26.xls`, cuadro 12 (VAB idéntico al CSV en 42 trimestres): PIB pm y tres filas de impuestos sobre productos cuya suma = PIB − VAB
+     (2024-T1: IPN 73,4 billones) → fuente de PIB_PM e IPN (IMD-2). Qué filas forman el IPN lo deciden Pablo y Cristian.
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
