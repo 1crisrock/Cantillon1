@@ -1,6 +1,6 @@
 # MN — Aperturas M/N pública-privada
 
-- **Estado:** aprobada
+- **Estado:** reemplazada por MN2
 - **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
 - **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)

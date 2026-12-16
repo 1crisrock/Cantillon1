@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 15-dic-2026, tras aprobar IPN y TOL y completar el contrato.
+**Última actualización:** 15-dic-2026, tras aprobar Q4 y MN2.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -105,7 +105,7 @@
   nuevo control de datos: el VAB del cuadro 12 es idéntico al CSV y PIB = VAB + IPN dentro de 1 millón en los 42 trimestres.
 - **Para C6:** el control `precios_mercado` compara PIB_PM (trimestral anualizado) con VAB_P (anual, ficha VBP) + IPN. Hay que compararlos en la
   misma base (regla 5): p. ej. totales anuales 2024 de los dos cuadros. No se cambió la regla del contrato.
-- Siguen pendientes de Pablo: **Q4** (horas y puestos desde `serie_cgi_10_26.xls`) y **MN2** (aperturas M/N). Sin Q4, D1a sigue sin datos.
+- **Q4 y MN2 aprobadas** (15-dic, Pablo por WhatsApp): horas, puestos y aperturas M/N desde `serie_cgi_10_26.xls`. MN pasa a «reemplazada por MN2». D1a ya tiene datos.
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).

@@ -1,9 +1,9 @@
 # Q4 — Horas y puestos de trabajo por rama
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)
 
 ## Pregunta
 ¿De dónde salen las horas (HA/HNA) y los puestos (PA/PNA) por rama que necesita D1a? El 15-dic-2026 se registró Q4 como «sin datos»,
@@ -18,7 +18,11 @@ Origen: `04_preguntas_abiertas.md` (Q4); IMD-6 en Linear.
 - (c) Mantener «sin datos»: D1a sigue bloqueada.
 
 ## Decisión
-<sin decidir>
+Opción (a): se congela `serie_cgi_10_26.xls` y de ahí salen HA (= horas de asalariados registrados + no registrados),
+HNA (= horas de no asalariados), PA (= puestos de asalariados registrados + no registrados) y PNA (= puestos de no asalariados), y también RTA e IMB
+para D1a, todo del mismo archivo. La capa convencional sigue en el CSV 323.1 (ficha Q3), con un control de igualdad entre ambos.
+Las horas se declaran en `miles_horas` (unidad de la fuente), sin conversión.
+**No cubre:** qué hacer con IMB negativo u horas nulas (Q8).
 
 ## Fundamento / evidencia
 - `serie_cgi_10_26.xls` (INDEC, Dirección Nacional de Cuentas Nacionales; descargado 15-dic-2026; SHA-256 `9fa0765c3f3b7e8ff3c87c06eff28ed5900a6e1286b84990cefe2eb9172cf30a`,
