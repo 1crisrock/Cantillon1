@@ -39,6 +39,13 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | IPN | Fuente de PIB_PM e IPN (`sh_oferta_demanda_09_26.xls`) y filas del IPN | aprobada | [IPN](IPN_impuestos_netos_productos.md) | IMD-2 |
 | TOL | Tolerancias de `entre_fuentes` y `precios_mercado` | aprobada | [TOL](TOL_tolerancias_controles.md) | C4 |
 
+### Antes de C6 (16-dic-2026)
+| ID | Tema | Estado | Ficha | Origen |
+|---|---|---|---|---|
+| PLA | Participación laboral ajustada: todos los insumos de `serie_cgi_10_26.xls` | aprobada | [PLA](PLA_participacion_laboral_misma_fuente.md) | PR #11 |
+| NC | Celdas «///»: cero estructural con marca `no_corresponde` | aprobada | [NC](NC_celdas_no_corresponde.md) | PR #11 |
+| PM | Control `precios_mercado` en base anual 2024 | aprobada | [PM](PM_control_precios_mercado_anual.md) | PR #10, #11 |
+
 ### Surgidas en la sesión del 14-dic-2026
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
@@ -65,4 +72,5 @@ Los estados de D1a–D6 se copiaron de `00_contexto.md` (23-oct-2026); esta tabl
 | Q9, Q10, Q12, MN | aprobadas 2026-12-15 | Q10 se aplica en C5/C7/C9; MN y Q9 en el contrato (C4); Q12 sin cambios |
 | Q15 | aprobada 2026-12-15 | `eph_processor` método v3 + tooltip (PR #7) |
 | IPN, TOL | aprobadas 2026-12-15 | `sh_oferta_demanda_09_26.xls` congelado; contrato sin `PENDIENTE` (PR #10) |
-| Q4, MN2 | aprobadas 2026-12-15 | `serie_cgi_10_26.xls` congelado; horas, puestos y aperturas M/N en el contrato |
+| Q4, MN2 | aprobadas 2026-12-15 | `serie_cgi_10_26.xls` congelado; horas, puestos y aperturas M/N en el contrato (PR #11) |
+| PLA, NC, PM | aprobadas 2026-12-16 | contrato y `python/cuenta/tipos.py` |

@@ -53,3 +53,39 @@ ROTOS = {
 def test_contratos_rotos_fallan(caso):
     assert contrato.validar(_sin_pendientes()) == []   # control: el contrato base es válido
     assert _rompe(ROTOS[caso]) != [], caso
+
+
+def _fuentes_de(nombre, c=REAL, vistos=None):
+    """Fuentes de las variables observadas de las que depende un nombre (transitivo)."""
+    vistos = vistos if vistos is not None else set()
+    if nombre in vistos:
+        return set()
+    vistos.add(nombre)
+    v = c["variables"].get(nombre) or c["indicadores"].get(nombre)
+    if v.get("tipo") == "observada":
+        return {v["fuente"]}
+    out = set()
+    for x in v.get("insumos", []):
+        for n in ([x] if isinstance(x, str) else next(iter(x.values()))):
+            out |= _fuentes_de(n, c, vistos)
+    return out
+
+
+def test_pla_participacion_laboral_de_una_sola_fuente():
+    # Ficha PLA (aprobada 2026-12-16)
+    assert _fuentes_de("participacion_laboral_ajustada") == {"cgi_insumo_mano_obra"}
+
+
+def test_pm_control_precios_mercado_en_base_anual():
+    # Ficha PM (aprobada 2026-12-16): todos los términos del control son anuales 2024 (regla 5)
+    ctrl = REAL["controles"]["precios_mercado"]
+    assert ctrl["base"] == "anual_2024"
+    pib, suma = ctrl["igual"]
+    for n in [pib, *suma["suma"]]:
+        assert REAL["variables"][n]["temporalidad"] == "anual", n
+
+
+def test_nc_regla_no_corresponde_en_el_contrato():
+    c = copy.deepcopy(REAL)
+    c["no_corresponde"]["tratamiento"] = "no_disponible"
+    assert any("no_corresponde" in e for e in contrato.validar(c))

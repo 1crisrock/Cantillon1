@@ -81,6 +81,10 @@ def validar(c: dict) -> list[str]:
         errores.append(f"operaciones_permitidas fuera de la lista cerrada: {sorted(fuera)}")
     permitidas &= set(LISTA_CERRADA)
 
+    nc = c.get("no_corresponde")
+    if not isinstance(nc, dict) or nc.get("tratamiento") != "cero_estructural" or not nc.get("marca"):
+        errores.append("no_corresponde: falta la marca o el tratamiento no es cero_estructural (ficha NC)")
+
     fuentes = set((c.get("fuentes") or {}).keys())
     variables: dict = c.get("variables") or {}
     indicadores: dict = c.get("indicadores") or {}

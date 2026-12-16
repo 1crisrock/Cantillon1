@@ -113,3 +113,24 @@ def test_c4_suma_de_ramas_igual_al_total_en_todos_los_trimestres(var):
         suma = sum(float(r[cols[var]]) for cols in CORR["ramas"].values())
         total = float(r[CORR["total"][var]])
         assert abs(suma - total) <= 1e-6 * abs(total), (var, r["indice_tiempo"])
+
+
+def test_pm_precios_mercado_cierra_en_base_anual_2024():
+    # Ficha PM: PIB_PM_2024 = VAB_P_2024 + IPN_2024 (columna «Total» 2024 del cuadro 12), tolerancia TOL = 1 millón
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from python.produccion import produccion_anual
+    s, filas, _ = _cuadro12()
+    anios, trims = s.row_values(3), s.row_values(4)
+    anio, j_total = None, None
+    for j in range(2, s.ncols):
+        if str(anios[j]).strip():
+            anio = int(str(anios[j]).strip()[:4])
+        if anio == 2024 and str(trims[j]).strip() == "Total":
+            j_total = j
+    v = CONTRATO["variables"]
+    pib = s.cell_value(filas[v["PIB_PM_2024"]["ubicacion"]["fila"]], j_total)
+    ipn = sum(s.cell_value(filas[v[x]["ubicacion"]["codigo"]], j_total)
+              for x in ("IPN_netos_subsidios_2024", "IPN_IVA_2024", "IPN_importaciones_2024"))
+    vab_p = produccion_anual(2024)["VAB"]
+    assert abs(pib - (vab_p + ipn)) <= CONTRATO["controles"]["precios_mercado"]["tolerancia"]["valor"]

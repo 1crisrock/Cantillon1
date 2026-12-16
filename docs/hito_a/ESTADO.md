@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 15-dic-2026, tras aprobar Q4 y MN2.
+**Última actualización:** 16-dic-2026, tras aprobar PLA, NC y PM.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -112,7 +112,15 @@
   - Datos verificados: las cinco variables del xls son **idénticas** al CSV por rama en los 42 trimestres; ramas suman el total y
     pública + privada = M y N en todas las hojas; AR + ANR + NA = total de puestos y de horas por rama.
   - Tests: 113 en `tests/cuenta` (20 nuevos); invertido `test_horas_y_puestos_desde_serie_cgi_por_q4` (cita Q4).
-- **Para C6 (no se cambió nada, decisión de Pablo y Cristian):**
+- **Resueltas el 16-dic (fichas PLA, NC y PM, Pablo por WhatsApp):** las tres preguntas de abajo. PLA (a): participación laboral ajustada
+  toda desde el xls; NC (a): «///» = cero estructural marcado `no_corresponde`; PM (a): `precios_mercado` en base anual 2024.
+- **Aplicado (16-dic):** contrato con `VAB_mo` y la participación laboral ajustada desde el xls (PLA); regla `no_corresponde`
+  y `tipos.desde_celda`/`cero_estructural` (NC); `PIB_PM_2024` e `IPN_2024` y `precios_mercado` en base anual 2024, que cierra en 0,0 (PM).
+  Tests: 124 en `tests/cuenta`; 4 mutaciones verificadas.
+- **Nueva para decidir antes de C6:** `entre_fuentes` (VAB_P = VAB) tiene el mismo problema que tenía `precios_mercado`:
+  VAB_P es anual 2024 y VAB es trimestral anualizado. La app (PR #2) ya lo compara como VAB_P 2024 = promedio de los cuatro trimestres 2024
+  de la CGI (cierra exacto). Falta que Pablo y Cristian lo confirmen para el contrato.
+- **Para C6 (preguntas originales, ya resueltas):**
   - `participacion_laboral_ajustada` suma `RTA` (CSV) con `IMB_trabajo` (xls): son versiones de fuente distintas y C5 lo rechaza.
     Opciones: usar `RTA_mo`, o tratar el control `misma_edicion_cgi` como habilitante para combinar ambas.
   - «///» (no corresponde) del xls aparece como 0 en el CSV: IMB de L y P, EBE de L y P, etc. Hay que decidir si el motor los trata

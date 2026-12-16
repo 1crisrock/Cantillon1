@@ -13,6 +13,11 @@ alcance:                    # Q9 (aprobada): (b)
   capas_con_decision: [2024-T1]                          # D1a–D6 y capa de producción
 serie: original
 
+no_corresponde:              # ficha NC (aprobada): celda «///» de una fuente congelada = cero estructural (ok, 0) marcado en la traza
+  marca: "///"
+  tratamiento: cero_estructural
+  marca_traza: no_corresponde
+
 operaciones_permitidas: [suma, resta, producto, cociente, minimo, salario_equivalente_hora]
 
 fuentes:
@@ -86,12 +91,19 @@ variables:
   HNA:      {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: "Horas NA",    unidad: miles_horas,   temporalidad: anualizado, ambito: rama_y_total}
   RTA_mo:   {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: RTA, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total, uso: D1a}
   IMB_mo:   {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: IBM, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total, uso: D1a}
+  VAB_mo:   {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: VAB_pb, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total, uso: participacion_laboral_ajustada}   # ficha PLA
   VBP:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total}   # ficha VBP
   VAB_P:  {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total, uso: control}   # «Total» del Cuadro 4 (promedio)
   PIB_PM: {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", fila: "Producto Interno Bruto"}}   # ficha IPN
   IPN_netos_subsidios: {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D214 - D31"}}
   IPN_IVA:             {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D211"}}
   IPN_importaciones:   {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D212"}}
+  # Base anual 2024 para el control precios_mercado (ficha PM): columna «Total» 2024 del cuadro 12 (= promedio de los trimestres anualizados)
+  PIB_PM_2024:              {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: total, ubicacion: {cuadro: "cuadro 12", fila: "Producto Interno Bruto", columna: "Total 2024"}}
+  IPN_netos_subsidios_2024: {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D214 - D31", columna: "Total 2024"}}
+  IPN_IVA_2024:             {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D211", columna: "Total 2024"}}
+  IPN_importaciones_2024:   {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: total, ubicacion: {cuadro: "cuadro 12", codigo: "D212", columna: "Total 2024"}}
+  IPN_2024:                 {tipo: derivada, operacion: suma, insumos: [IPN_netos_subsidios_2024, IPN_IVA_2024, IPN_importaciones_2024], version_regla: 1, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: total}
   IPN:                 # ficha IPN (aprobada): suma de los tres impuestos sobre productos del cuadro 12
     tipo: derivada
     operacion: suma
@@ -129,7 +141,7 @@ controles:
     tolerancia: {tipo: relativa_pct, valor: 0.01}    # = IDENTITY_PCT_TOL de audit_2024q1.py; a confirmar
   misma_edicion_cgi:          # ficha Q4: el archivo de D1a y el CSV de la capa convencional son la misma edición
     ambito: rama_y_total
-    igual: [[RTA_mo, RTA], [IMB_mo, IMB]]
+    igual: [[RTA_mo, RTA], [IMB_mo, IMB], [VAB_mo, VAB]]   # VAB_mo: ficha PLA
     tolerancia: {tipo: absoluta_millones_ars, valor: 0}   # Q4 (a): «control de igualdad exacta»
   entre_fuentes:
     ambito: rama_y_total
@@ -139,7 +151,8 @@ controles:
     tolerancia: {tipo: absoluta_millones_ars, valor: 1}   # ficha TOL (aprobada)
   precios_mercado:
     ambito: total
-    igual: [PIB_PM, {suma: [VAB_P, IPN]}]   # ojo C6: VAB_P es anual (ficha VBP) y PIB_PM/IPN trimestrales anualizados; comparar en la misma base (regla 5)
+    base: anual_2024                        # ficha PM (aprobada)
+    igual: [PIB_PM_2024, {suma: [VAB_P, IPN_2024]}]
     tolerancia: {tipo: absoluta_millones_ars, valor: 1}   # ficha TOL (aprobada)
   agregacion:
     igual: [{suma_ramas: conjunto}, total]
@@ -166,7 +179,7 @@ indicadores:
     estado: referencia_convencional    # no equivale a s/v
   participacion_laboral_ajustada:
     operacion: cociente
-    insumos: [{suma: [RTA, IMB_trabajo]}, VAB]
+    insumos: [{suma: [RTA_mo, IMB_trabajo]}, VAB_mo]   # ficha PLA: los tres de serie_cgi_10_26.xls
     estado: escenario
   consumo_intermedio:
     referencia: CI
