@@ -28,9 +28,16 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 ### Datos que aporta Pablo
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
-| Q4 | Horas (HA/HNA) y puestos (PA/PNA) por rama | **sin datos** (2026-12-15) | — | `04_preguntas_abiertas.md` |
+| Q4 | Horas (HA/HNA) y puestos (PA/PNA) por rama | pendiente (reabierta 15-dic: hay fuente) | [Q4](Q4_horas_puestos_por_rama.md) | `04_preguntas_abiertas.md`; IMD-6 |
 | Q5 | Contribuciones patronales por rama (D6) | pendiente | — | `04_preguntas_abiertas.md` |
 | Q8 | Cobertura parcial de `IMB_trabajo` (umbral) | pendiente | — | `04_preguntas_abiertas.md` |
+
+### Abiertas el 15-dic-2026 (hallazgos de fuentes)
+| ID | Tema | Estado | Ficha | Origen |
+|---|---|---|---|---|
+| MN2 | Aperturas M/N desde `serie_cgi_10_26.xls` (reemplazaría a MN) | pendiente | [MN2](MN2_aperturas_desde_serie_cgi.md) | ficha MN |
+| IPN | Fuente de PIB_PM e IPN (`sh_oferta_demanda_09_26.xls`) y filas del IPN | pendiente | [IPN](IPN_impuestos_netos_productos.md) | IMD-2 |
+| TOL | Tolerancias de `entre_fuentes` y `precios_mercado` | pendiente | [TOL](TOL_tolerancias_controles.md) | C4 |
 
 ### Surgidas en la sesión del 14-dic-2026
 | ID | Tema | Estado | Ficha | Origen |
