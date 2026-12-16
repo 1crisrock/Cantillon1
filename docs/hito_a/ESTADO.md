@@ -134,7 +134,7 @@
 ## «No disponible» aplicado (16-dic-2026, feedback de Pablo punto 3; aprobado por Cristian)
 Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente por el punto 3 de la devolución de Pablo
 («Devolución sobre velo keynesiano»). No dependen de D1a–D6: retiran números, no agregan fórmulas.
-- **C10.0 App B** (`marxian_metrics.py`, `payloads.py`, `MarxianView.jsx`, `MarxianCharts.jsx`, `engineTips.js`, `PythonEngineView.jsx`):
+- **C10.0 App B** (`bc7b9c1`; `marxian_metrics.py`, `payloads.py`, `MarxianView.jsx`, `MarxianCharts.jsx`, `engineTips.js`, `PythonEngineView.jsx`):
   - Con CGI completa, c, v, s, s/v, c/v y p′ → `None` con `estado: no_disponible` y `requiere` (H3). Antes: c/v 1,92, p′ 0,34, s/v 1,00 en milei.
   - Serie trimestral modelada oculta en ambos modos (H6). Tabla trimestral = cuenta convencional CGI observada (RTA, IMB, EBE, OINS, VAB, RTA/VAB).
   - KPIs convencionales rotulados: «EBE — reference, not s», «Intermediate consumption 2024 — reference, does not exhaust c»,

@@ -4,9 +4,9 @@
 // GET /api/backtest?quarter=YYYY-Qn and renders the structured audit log,
 // the c/v/s verification table and the individual accounting checks.
 //
-// The audit derives every figure straight from the INDEC CGI-IMO primary
-// source (distribution 323.1): v = RTA + α·IMB, s = EBE + (1−α)·IMB with the
-// EBE as published (no taxes/inflation added), c = VAB − v − s.
+// The audit reads the frozen INDEC CGI-IMO source (distribution 323.1, SHA-256
+// verified) and reports the conventional account as published. c, v, s, s/v,
+// c/v and p′ come back null ("no disponible") until decisions D1b–D6 exist.
 
 import { useEffect, useRef, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -121,12 +121,27 @@ export default function BacktestingView() {
   const allOk = result?.status === 'ok'
   const sourceLabel = `CGI ${quarter}`
 
+  const fmtPct = (n) => (n == null || Number.isNaN(n) ? '—' : `${(Number(n) * 100).toFixed(2)} %`)
+  const closureOk = checks.some((ck) => ck.id === 'identity_closure' && ck.status === 'ok')
+  const observed = metrics?.vab != null
+  // Estado: «Publicado» = valor tal como lo publica la CGI; «Calculado» = cociente convencional;
+  // «No disponible» = categoría marxista sin las decisiones que la definen (nunca un número).
   const rows = [
-    { key: 'v', label: 'Remuneración Asalariada ($v$)', value: fmtM(metrics?.v), source: sourceLabel, ok: metrics != null },
-    { key: 's', label: 'Excedente Bruto ($s$)', value: fmtM(metrics?.s), source: sourceLabel, ok: metrics != null },
-    { key: 'c', label: 'Capital Constante ($c$)', value: fmtM(metrics?.c), source: sourceLabel, ok: metrics != null },
-    { key: 'sv', label: 'Ratio Benchmark ($s/v$)', value: fmtRatio(metrics?.s_v), source: 'Calculado', ok: metrics != null },
+    { key: 'rta', label: 'Remuneración del trabajo asalariado (RTA)', value: fmtM(metrics?.rta), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
+    { key: 'imb', label: 'Ingreso bruto mixto (IMB)', value: fmtM(metrics?.imb), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
+    { key: 'ebe', label: 'EBE (referencia, no equivale a s)', value: fmtM(metrics?.ebe), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
+    { key: 'otros', label: 'Otros impuestos netos de subsidios', value: fmtM(metrics?.otros_imp), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
+    { key: 'part', label: 'Participación salarial (RTA / VAB)', value: fmtPct(metrics?.participacion_salarial), source: 'Calculado', estado: closureOk ? 'calculado' : 'sin_datos' },
+    { key: 'ajust', label: `Participación laboral ajustada (α = ${result?.alpha ?? 0.5})`, value: fmtPct(metrics?.participacion_ajustada_alpha), source: 'Escenario, no es capital variable', estado: closureOk ? 'calculado' : 'sin_datos' },
+    { key: 'ebe_rta', label: 'EBE / RTA (referencia bruta, no es s/v)', value: fmtRatio(metrics?.ebe_rta), source: 'Calculado', estado: closureOk ? 'calculado' : 'sin_datos' },
+    { key: 'cvs', label: 'c · v · s · s/v · c/v · p′', value: '—', source: 'Requiere D1b–D6 y capital adelantado', estado: 'no_disponible' },
   ]
+  const ESTADO_FILA = {
+    publicado: ['value-up', '🟢 Publicado'],
+    calculado: ['value-up', '🟢 Calculado'],
+    no_disponible: ['text-slate-400', '⚪ No disponible'],
+    sin_datos: ['value-down', '🔴 Sin datos'],
+  }
 
   return (
     <div className="container mx-auto px-4 py-6">
@@ -136,7 +151,7 @@ export default function BacktestingView() {
       </div>
       <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
         <h1 className="text-xl font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
-          Backtesting · Value Categories Audit
+          Backtesting · Conventional Account Audit
         </h1>
         <div className="flex items-center gap-2">
           <span
@@ -158,9 +173,10 @@ export default function BacktestingView() {
         </div>
       </div>
       <p className="mb-6 text-[11px] font-mono text-muted-foreground max-w-3xl">
-        Aísla un trimestre de la CGI-IMO del INDEC (distribución 323.1) y valida la derivación de
-        c / v / s: v = RTA + α·IMB, s = EBE + (1−α)·IMB con el EBE publicado — sin sumar
-        impuestos/inflación — y c = VAB − v − s. Identidad contable VAB = RTA + IMB + OTROS_IMP + EBE.
+        Toma un trimestre de la CGI-IMO del INDEC (distribución 323.1, archivo congelado con SHA-256),
+        verifica la identidad contable VAB = RTA + IMB + OTROS_IMP + EBE y la coincidencia con las series
+        323.1 y 53.1, y publica la cuenta convencional. c, v, s y sus cocientes figuran como «no disponible»:
+        no son residuos del VAB ni salen de repartir el ingreso mixto con α.
       </p>
 
       {/* Controls */}
@@ -204,7 +220,7 @@ export default function BacktestingView() {
               Ejecutar Auditoría / Backtest
             </button>
             <div className="text-[9px] font-mono text-slate-500 pb-1.5">
-              scripts/audit_2024q1.py · α = 0.50 · M ARS
+              scripts/audit_2024q1.py · α = 0.50 (escenario de participación ajustada) · M ARS
             </div>
           </div>
         </CardContent>
@@ -281,7 +297,7 @@ export default function BacktestingView() {
                   <thead>
                     <tr className="text-[9px] uppercase tracking-wider text-muted-foreground border-b border-border/60">
                       <th className="text-left py-1.5 pr-2 font-normal">Variable / Métrica</th>
-                      <th className="text-right py-1.5 px-2 font-normal">Valor Calculado</th>
+                      <th className="text-right py-1.5 px-2 font-normal">Valor</th>
                       <th className="text-left py-1.5 px-2 font-normal">Fuente Primaria</th>
                       <th className="text-right py-1.5 pl-2 font-normal">Estado</th>
                     </tr>
@@ -290,11 +306,11 @@ export default function BacktestingView() {
                     {rows.map((r) => (
                       <tr key={r.key} className="border-b border-border/40">
                         <td className="py-2 pr-2 text-slate-300">{r.label}</td>
-                        <td className={`py-2 px-2 text-right ${FONT_NUM} text-emerald-300`}>{r.value}</td>
+                        <td className={`py-2 px-2 text-right ${FONT_NUM} ${r.estado === 'no_disponible' ? 'text-slate-500' : 'text-emerald-300'}`}>{r.value}</td>
                         <td className="py-2 px-2 text-[9px] text-slate-500">{r.source}</td>
                         <td className="py-2 pl-2 text-right text-[10px]">
-                          <span className={r.ok ? 'value-up' : 'value-down'}>
-                            {r.ok ? '🟢 Verificado' : '🔴 Sin datos'}
+                          <span className={ESTADO_FILA[r.estado][0]}>
+                            {ESTADO_FILA[r.estado][1]}
                           </span>
                         </td>
                       </tr>
@@ -302,8 +318,8 @@ export default function BacktestingView() {
                   </tbody>
                 </table>
                 <div className="mt-3 text-[9px] font-mono text-slate-500 leading-relaxed">
-                  FUENTE :: INDEC CGI-IMO distribución 323.1 (datos.gob.ar) — {result.source?.csv_url ? 'microdatos trimestrales' : ''} ·
-                  cross-check serie 323.1 + 53.1 · residuo identidad {fmtM(result.metrics?.identity_residual)} M ARS
+                  FUENTE :: INDEC CGI-IMO distribución 323.1 — {result.source?.archivo || 'archivo congelado'} ·
+                  cross-check serie 323.1 + 53.1 · residuo VAB = RTA + IMB + OTROS_IMP + EBE {fmtM(result.metrics?.identity_residual)} M ARS
                   ({result.metrics?.identity_pct}%)
                 </div>
               </CardContent>
@@ -357,11 +373,11 @@ export default function BacktestingView() {
 
           {/* Methodology note */}
           <div className="rounded-sm border border-border/60 bg-black/20 px-3 py-2 text-[9px] font-mono text-slate-500 leading-relaxed">
-            BACKTEST :: cada cifra proviene exclusivamente de las fuentes INDEC indicadas en el log
-            (distribución CGI-IMO 323.1 + series 323.1/53.1 como verificación cruzada). No hay
-            interpolación previa: el trimestre se aísla de los microdatos publicados, se cierra
-            contablemente VAB = RTA + IMB + OTROS_IMP + EBE y se descomponen c / v / s con el EBE
-            publicado — sin suma de impuestos ni inflación al excedente.
+            BACKTEST :: cada cifra proviene de las fuentes INDEC congeladas indicadas en el log
+            (distribución CGI-IMO 323.1 + series 323.1/53.1 como verificación cruzada, SHA-256 verificado).
+            Sin interpolación: el trimestre se toma tal como se publica y se cierra contablemente
+            VAB = RTA + IMB + OTROS_IMP + EBE. Las categorías marxistas no se derivan de esta identidad:
+            quedan «no disponible» hasta aprobar las decisiones D1b–D6 (Hito B).
           </div>
         </>
       )}

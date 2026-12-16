@@ -27,37 +27,59 @@ def csv_row(vab, rta, imb, otros, ebe, fecha="2024-01-01"):
 
 
 def sin_red(monkeypatch, csv_bytes):
-    """Devuelve el CSV; cualquier otra URL (API de series) falla -> el cross-check queda en WARN."""
-    def fake_get(url, timeout=30):
-        if url.endswith(".csv"):
-            return csv_bytes
-        raise audit.AuditError("sin red en tests")
-    monkeypatch.setattr(audit, "_http_get", fake_get)
+    """Sustituye el CSV congelado; el cross-check falla -> queda en WARN.
+
+    Desde «no disponible» el audit lee data/congelado (no descarga, H15); además se bloquea la red.
+    """
+    def sin_cross():
+        raise audit.AuditError("sin cross-check en tests")
+    def sin_http(url, timeout=30):
+        raise AssertionError(f"el audit no debe descargar: {url}")
+    monkeypatch.setattr(audit, "_leer_csv", lambda: csv_bytes)
+    monkeypatch.setattr(audit, "_leer_crosscheck", sin_cross)
+    monkeypatch.setattr(audit, "_http_get", sin_http)
 
 
 # Cierra exacto: 155,3 + 57,6 − 3,2 + 148,8 = 358,5 (billones, expresado en millones de pesos)
 BASE = csv_row(358_500_000, 155_300_000, 57_600_000, -3_200_000, 148_800_000)
 
 
-def test_t08_c_negativo_con_status_ok(monkeypatch):
-    """H17: c es el residuo (= OTROS_IMP), queda negativo y el audit dice 'ok'."""
+def test_t08_c_no_disponible_no_residuo(monkeypatch):
+    """H17 (invertido, feedback de Pablo punto 3): c ya no es el residuo OTROS_IMP; c, v, s y los
+    cocientes salen None (no disponible). La cuenta convencional se publica tal cual."""
     sin_red(monkeypatch, BASE)
     r = audit.run_audit("2024-Q1", 0.5)
     m = r["metrics"]
-    assert (m["v"], m["s"], m["c"]) == (184_100_000.0, 177_600_000.0, -3_200_000.0)
-    assert m["c"] == m["otros_imp"]          # c no es capital constante: es OTROS_IMP
-    assert r["status"] == "ok"               # línea base: todo en verde pese a c < 0
+    assert (m["v"], m["s"], m["c"]) == (None, None, None)
+    assert (m["s_v"], m["c_v"], m["p_prime"]) == (None, None, None)
+    assert m["otros_imp"] == -3_200_000.0
+    assert m["participacion_salarial"] == round(155_300_000 / 358_500_000, 6)
+    assert m["participacion_ajustada_alpha"] == round((155_300_000 + 0.5 * 57_600_000) / 358_500_000, 6)
+    assert r["status"] == "ok"               # los controles que quedan son de la cuenta convencional
 
 
 @pytest.mark.parametrize("alpha", [0.0, 0.25, 0.5, 1.0])
-def test_t09_identity_value_siempre_ok(monkeypatch, alpha):
-    """H16: c + v + s = VAB cierra por construcción para cualquier alpha (tautología)."""
+def test_t09_sin_identidad_tautologica(monkeypatch, alpha):
+    """H16 (invertido): se quitan identity_value y ratio_sv (cerraban por construcción). El residuo
+    publicado es el de la identidad de la CGI, y α solo mueve la participación ajustada."""
     sin_red(monkeypatch, BASE)
     r = audit.run_audit("2024-Q1", alpha)
-    ids = {c["id"]: c for c in r["checks"]}
-    assert ids["identity_value"]["status"] == "ok"
-    assert ids["ratio_sv"]["status"] == "ok"
-    assert r["metrics"]["c"] == r["metrics"]["otros_imp"]
+    ids = {c["id"] for c in r["checks"]}
+    assert "identity_value" not in ids and "ratio_sv" not in ids
+    assert "identity_closure" in ids
+    assert r["metrics"]["identity_residual"] == 0.0
+    assert r["metrics"]["c"] is None
+
+
+def test_t09b_no_descarga(monkeypatch):
+    """H15 (invertido): sin parche, el audit lee data/congelado con SHA verificado y no usa la red."""
+    def sin_http(url, timeout=30):
+        raise AssertionError(f"el audit no debe descargar: {url}")
+    monkeypatch.setattr(audit, "_http_get", sin_http)
+    r = audit.run_audit("2024-Q1", 0.5)
+    assert r["status"] == "ok"
+    assert r["metrics"]["c"] is None
+    assert {c["status"] for c in r["checks"]} == {"ok"}
 
 
 def test_t10_sin_nan_en_el_json(monkeypatch):
@@ -67,6 +89,7 @@ def test_t10_sin_nan_en_el_json(monkeypatch):
     r = audit.run_audit("2024-Q1", 0.0)
     m = r["metrics"]
     assert (m["s_v"], m["c_v"], m["p_prime"], m["ebe_rta"]) == (None, None, None, None)
+    assert m["participacion_salarial"] == 0.0
     json.dumps(r, allow_nan=False)
 
 
