@@ -38,8 +38,9 @@ ROTOS = {
            "temporalidad": "anualizado", "ambito": "total"},
         Y={"tipo": "derivada", "operacion": "suma", "insumos": ["X", "VAB"], "unidad": "millones_ars",
            "temporalidad": "anualizado", "ambito": "total"}),
-    "calculable que depende de no disponible": lambda c: c["indicadores"].update(
-        horas={"operacion": "cociente", "insumos": ["HA", "HNA"], "estado": "calculable"}),
+    "calculable que depende de no disponible": lambda c: (
+        c["variables"]["HNA"].update(fuente="no_disponible"),
+        c["indicadores"].update(horas={"operacion": "cociente", "insumos": ["HA", "HNA"], "estado": "calculable"})),
     "no_disponible con formula": lambda c: c["indicadores"]["plusvalia"].update(operacion="resta", insumos=["VAB", "RTA"]),
     "fuente no declarada": lambda c: c["variables"]["VAB"].update(fuente="otra"),
     "falta temporalidad": lambda c: c["variables"]["VAB"].pop("temporalidad"),

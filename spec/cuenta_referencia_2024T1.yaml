@@ -40,6 +40,15 @@ fuentes:
     archivo: data/congelado/sh_VBP_VAB_09_26.xls
     sha256: 6c9677e2f8b953648a9b2a2f3377c8e440d9921cb262fbd5d53877dd36a2a396
     contiene: [VBP, VAB_P]    # Cuadros 2 y 4; NO contiene PIB_PM ni IPN
+  cgi_insumo_mano_obra:       # fichas Q4 y MN2 (aprobadas): horas, puestos y aperturas M/N; RTA e IMB para D1a
+    organismo: INDEC
+    serie: serie_cgi
+    publicacion: "INDEC, CGI e insumo de mano de obra por rama, serie_cgi edición oct-2026 (10_26); misma edición que el CSV 323.1"
+    fecha_publicacion: no_informada   # Last-Modified HTTP: Thu, 15 Oct 2026 18:52:11 GMT
+    fecha_descarga: "2026-12-16T00:59:16+00:00"
+    archivo: data/congelado/serie_cgi_10_26.xls
+    sha256: 9fa0765c3f3b7e8ff3c87c06eff28ed5900a6e1286b84990cefe2eb9172cf30a
+    correspondencia: data/congelado/correspondencia_serie_cgi.json
   oferta_demanda:             # ficha IPN (aprobada)
     organismo: INDEC
     serie: sh_oferta_demanda
@@ -55,7 +64,8 @@ ramas:
   aperturas:                  # se cargan aparte; NO se suman al total
     M: [M_publica, M_privada]
     N: [N_publica, N_privada]
-    estado: no_disponible     # MN (aprobada): el CSV 323.1 no las trae; IMB_trabajo de M y N «pendiente de regla o cobertura»
+    estado: disponible        # MN2 (aprobada, reemplaza a MN): desde serie_cgi_10_26.xls, para todas las variables
+    fuente: cgi_insumo_mano_obra
   subtotales_no_sumables: [total_sector_publico, total_sin_sector_publico]
   correspondencia: data/congelado/correspondencia_ramas_323_1.json   # Q7: tabla explícita, no inferida por sufijo
 
@@ -65,10 +75,17 @@ variables:
   IMB:    {tipo: observada, fuente: cgi_imo, alias_codigo: IMB,       unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
   OINS:   {tipo: observada, fuente: cgi_imo, alias_codigo: OTROS_IMP, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
   EBE:    {tipo: observada, fuente: cgi_imo, alias_codigo: EBE,       unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total}
-  PA:     {tipo: observada, fuente: no_disponible, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
-  PNA:    {tipo: observada, fuente: no_disponible, unidad: miles_puestos,   temporalidad: trimestre,  ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
-  HA:     {tipo: observada, fuente: no_disponible, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
-  HNA:    {tipo: observada, fuente: no_disponible, unidad: millones_horas,  temporalidad: anualizado, ambito: rama_y_total}   # Q4: sin datos (2026-12-15)
+  # Insumo de mano de obra (ficha Q4, aprobada): todo de serie_cgi_10_26.xls, misma versión que RTA_mo e IMB_mo
+  PA_reg:   {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: "Puestos AR",  unidad: miles_puestos, temporalidad: trimestre,  ambito: rama_y_total}
+  PA_noreg: {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: "Puestos ANR", unidad: miles_puestos, temporalidad: trimestre,  ambito: rama_y_total}
+  PA:       {tipo: derivada, operacion: suma, insumos: [PA_reg, PA_noreg], version_regla: 1, unidad: miles_puestos, temporalidad: trimestre, ambito: rama_y_total}
+  PNA:      {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: "Puestos NA",  unidad: miles_puestos, temporalidad: trimestre,  ambito: rama_y_total}
+  HA_reg:   {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: "Horas AR",    unidad: miles_horas,   temporalidad: anualizado, ambito: rama_y_total}
+  HA_noreg: {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: "Horas ANR",   unidad: miles_horas,   temporalidad: anualizado, ambito: rama_y_total}
+  HA:       {tipo: derivada, operacion: suma, insumos: [HA_reg, HA_noreg], version_regla: 1, unidad: miles_horas, temporalidad: anualizado, ambito: rama_y_total}
+  HNA:      {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: "Horas NA",    unidad: miles_horas,   temporalidad: anualizado, ambito: rama_y_total}
+  RTA_mo:   {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: RTA, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total, uso: D1a}
+  IMB_mo:   {tipo: observada, fuente: cgi_insumo_mano_obra, alias_codigo: IBM, unidad: millones_ars, temporalidad: anualizado, ambito: rama_y_total, uso: D1a}
   VBP:    {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total}   # ficha VBP
   VAB_P:  {tipo: observada, fuente: produccion, unidad: millones_ars, temporalidad: anual, periodo_fuente: 2024, ambito: rama_y_total, uso: control}   # «Total» del Cuadro 4 (promedio)
   PIB_PM: {tipo: observada, fuente: oferta_demanda, unidad: millones_ars, temporalidad: anualizado, ambito: total, ubicacion: {cuadro: "cuadro 12", fila: "Producto Interno Bruto"}}   # ficha IPN
@@ -97,20 +114,23 @@ variables:
     tipo: escenario
     decision: D1a
     operacion: salario_equivalente_hora   # min((RTA / HA) * HNA, IMB), por rama
-    insumos: [RTA, HA, HNA, IMB]
+    insumos: [RTA_mo, HA, HNA, IMB_mo]    # ficha Q4: mismo archivo (misma versión de fuente)
     version_regla: 1
     unidad: millones_ars
     temporalidad: anualizado
     ambito: rama
     agregado: suma_de_ramas               # el mínimo NO se reaplica al total
     casos_limite: pendiente_de_regla_o_cobertura   # IMB<0, horas nulas o faltantes: nunca 0
-    # Q4 sin datos: HA y HNA son no_disponible, así que IMB_trabajo queda no_disponible en todas las ramas
 
 controles:
   carga_cgi:
     ambito: rama_y_total
     igual: [VAB, {suma: [RTA, IMB, OINS, EBE]}]
     tolerancia: {tipo: relativa_pct, valor: 0.01}    # = IDENTITY_PCT_TOL de audit_2024q1.py; a confirmar
+  misma_edicion_cgi:          # ficha Q4: el archivo de D1a y el CSV de la capa convencional son la misma edición
+    ambito: rama_y_total
+    igual: [[RTA_mo, RTA], [IMB_mo, IMB]]
+    tolerancia: {tipo: absoluta_millones_ars, valor: 0}   # Q4 (a): «control de igualdad exacta»
   entre_fuentes:
     ambito: rama_y_total
     igual: [VAB_P, VAB]

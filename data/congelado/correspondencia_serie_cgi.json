@@ -1,0 +1,126 @@
+{
+  "fuente": "serie_cgi_10_26.xls",
+  "nota": "Tabla explícita (fichas Q4 y MN2). Cada variable es una hoja; cada rama es una fila: ramas A–P por su código (columna A), aperturas y totales por su etiqueta (columna B). «Sin distribuir» se busca por prefijo porque la nota al pie cambia de número entre hojas. «///» = no corresponde (el CSV 323.1 lo publica como 0).",
+  "fila_encabezado_anio": 2,
+  "fila_encabezado_trimestre": 3,
+  "hojas": {
+    "VAB": "VAB_pb",
+    "RTA": "RTA",
+    "IMB": "IBM",
+    "OINS": "T-S",
+    "EBE": "EEB",
+    "PA_reg": "Puestos AR",
+    "PA_noreg": "Puestos ANR",
+    "PNA": "Puestos NA",
+    "HA_reg": "Horas AR",
+    "HA_noreg": "Horas ANR",
+    "HNA": "Horas NA",
+    "puestos_total": "Puestos",
+    "horas_total": "Horas"
+  },
+  "unidades": {
+    "VAB": "millones_ars",
+    "RTA": "millones_ars",
+    "IMB": "millones_ars",
+    "OINS": "millones_ars",
+    "EBE": "millones_ars",
+    "PA_reg": "miles_puestos",
+    "PA_noreg": "miles_puestos",
+    "PNA": "miles_puestos",
+    "puestos_total": "miles_puestos",
+    "HA_reg": "miles_horas",
+    "HA_noreg": "miles_horas",
+    "HNA": "miles_horas",
+    "horas_total": "miles_horas"
+  },
+  "ramas": {
+    "A": {
+      "codigo": "A"
+    },
+    "B": {
+      "codigo": "B"
+    },
+    "C": {
+      "codigo": "C"
+    },
+    "D": {
+      "codigo": "D"
+    },
+    "E": {
+      "codigo": "E"
+    },
+    "F": {
+      "codigo": "F"
+    },
+    "G": {
+      "codigo": "G"
+    },
+    "H": {
+      "codigo": "H"
+    },
+    "I": {
+      "codigo": "I"
+    },
+    "J": {
+      "codigo": "J"
+    },
+    "K": {
+      "codigo": "K"
+    },
+    "L": {
+      "codigo": "L"
+    },
+    "M": {
+      "codigo": "M"
+    },
+    "N": {
+      "codigo": "N"
+    },
+    "O": {
+      "codigo": "O"
+    },
+    "P": {
+      "codigo": "P"
+    }
+  },
+  "sin_distribuir": {
+    "etiqueta_prefijo": "Sin distribuir",
+    "solo_en": [
+      "VAB",
+      "RTA",
+      "IMB",
+      "OINS",
+      "EBE"
+    ]
+  },
+  "aperturas": {
+    "M_publica": {
+      "etiqueta": "Enseñanza pública",
+      "de": "M"
+    },
+    "M_privada": {
+      "etiqueta": "Enseñanza privada",
+      "de": "M"
+    },
+    "N_publica": {
+      "etiqueta": "Servicios sociales y de salud públicos",
+      "de": "N"
+    },
+    "N_privada": {
+      "etiqueta": "Servicios sociales y de salud privados",
+      "de": "N"
+    }
+  },
+  "total": {
+    "etiqueta": "Total general"
+  },
+  "subtotales_no_sumables": {
+    "total_sector_publico": {
+      "etiqueta_prefijo": "Total sector público"
+    },
+    "total_sin_sector_publico": {
+      "etiqueta": "Total excluido sector público"
+    }
+  },
+  "no_corresponde": "///"
+}

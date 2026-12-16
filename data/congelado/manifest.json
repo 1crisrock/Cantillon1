@@ -11,6 +11,17 @@
       "sha256": "ed0af42f8b4b3628a46abeefaea6b55c9a65895dc2c62bb539dd00bd327eda97",
       "url": "https://infra.datos.gob.ar/catalog/sspm/dataset/323/distribution/323.1/download/distribucion-funcional-del-ingreso-respecto-al-pib-a-precios-basicos-por-rama-de-actividad.csv"
     },
+    "cgi_insumo_mano_obra": {
+      "archivo": "serie_cgi_10_26.xls",
+      "bytes": 647680,
+      "fecha_descarga": "2026-12-16T00:59:16+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "Q4",
+      "last_modified_http": "Thu, 15 Oct 2026 18:52:11 GMT",
+      "publicacion": "INDEC, CGI e insumo de mano de obra por rama, serie_cgi edición oct-2026 (10_26); misma edición que el CSV 323.1",
+      "sha256": "9fa0765c3f3b7e8ff3c87c06eff28ed5900a6e1286b84990cefe2eb9172cf30a",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_cgi_10_26.xls"
+    },
     "crosscheck_api_323_1": {
       "archivo": "api_series_323_1.json",
       "bytes": 24731,
@@ -56,6 +67,6 @@
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB_09_26.xls"
     }
   },
-  "generado": "2026-12-15T23:54:53+00:00",
+  "generado": "2026-12-16T00:59:16+00:00",
   "nota": "Generado por scripts/congelar_fuentes.py (C4). No editar a mano: el motor verifica cada SHA-256."
 }
