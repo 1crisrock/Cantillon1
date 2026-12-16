@@ -29,8 +29,8 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
 | Q4 | Horas (HA/HNA) y puestos (PA/PNA) por rama | aprobada | [Q4](Q4_horas_puestos_por_rama.md) | `04_preguntas_abiertas.md`; IMD-6 |
-| Q5 | Contribuciones patronales por rama (D6) | pendiente | — | `04_preguntas_abiertas.md` |
-| Q8 | Cobertura parcial de `IMB_trabajo` (umbral) | pendiente | — | `04_preguntas_abiertas.md` |
+| Q5 | Contribuciones patronales por rama (D6) | pendiente | [Q5](Q5_contribuciones_patronales.md) | `04_preguntas_abiertas.md` |
+| Q8 | Cobertura parcial de `IMB_trabajo` (umbral) | pendiente | [Q8](Q8_cobertura_imb_trabajo.md) | `04_preguntas_abiertas.md` |
 
 ### Abiertas el 15-dic-2026 (hallazgos de fuentes)
 | ID | Tema | Estado | Ficha | Origen |
@@ -55,7 +55,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 ### Teóricas (criterio de aceptación: «D1a–D6 tienen ficha»)
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
-| D1a | Reparto convencional del ingreso mixto | propuesta | — | `00_contexto.md` |
+| D1a | Reparto convencional del ingreso mixto | propuesta | [D1a](D1a_reparto_ingreso_mixto.md) | `00_contexto.md` |
 | D1b | Ingreso de productores independientes en la cuenta marxista | pendiente | — | `00_contexto.md` |
 | D2 | Trabajo productivo / improductivo | pendiente | — | `00_contexto.md` |
 | D3 | Impuestos (OINS, IPN) | pendiente | — | `00_contexto.md` |
