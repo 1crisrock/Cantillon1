@@ -63,6 +63,38 @@ def a_decimal(texto: str) -> Decimal:
     return d
 
 
+NO_CORRESPONDE = "no_corresponde"   # marca de traza de un cero estructural (ficha NC)
+
+
+def cero_estructural(unidad: str, temporalidad: str, version_fuente: str | None, rama: str | None) -> Valor:
+    """Celda que la fuente marca «no corresponde» (///): `ok` con monto 0 y la marca en `motivo` (ficha NC).
+
+    No es un 0 inventado: la fuente oficial declara que la categoría no existe en esa rama.
+    """
+    return Valor(Decimal(0), unidad, temporalidad, Estado.OK, version_fuente, rama, motivo=NO_CORRESPONDE)
+
+
+def desde_celda(celda, marca_no_corresponde: str, *, unidad: str, temporalidad: str,
+                version_fuente: str | None, rama: str | None) -> Valor:
+    """Valor de una celda de fuente congelada.
+
+    - la marca «no corresponde» (`///`) → cero estructural (ficha NC);
+    - vacía → `no_disponible` (nunca 0, regla 2);
+    - NaN, infinito o texto no numérico → `ValorInvalido` (la fuente está corrupta: el motor no arranca).
+    """
+    campos = dict(unidad=unidad, temporalidad=temporalidad, version_fuente=version_fuente, rama=rama)
+    texto = "" if celda is None else str(celda).strip()
+    if texto == marca_no_corresponde:
+        return cero_estructural(**campos)
+    if texto == "":
+        return Valor(None, estado=Estado.NO_DISPONIBLE, motivo="celda vacía", **campos)
+    try:
+        monto = a_decimal(texto)
+    except ArithmeticError as exc:
+        raise ValorInvalido(f"celda no numérica: {texto!r}") from exc
+    return Valor(monto, estado=Estado.OK, **campos)
+
+
 _PERIODO = re.compile(r"^(\d{4})-T([1-4])$")
 
 

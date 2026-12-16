@@ -82,3 +82,29 @@ def test_fuente_sin_hash_falla():
     c["fuentes"]["cgi_imo"]["sha256"] = "PENDIENTE"
     with pytest.raises(fuentes.FuenteError):
         fuentes.verificar(c, "cgi_imo")
+
+
+# Ficha NC: celdas «no corresponde» (///)
+from python.cuenta.tipos import NO_CORRESPONDE, desde_celda  # noqa: E402
+
+_C = dict(unidad="millones_ars", temporalidad="anualizado", version_fuente="cgi_insumo_mano_obra@x", rama="L")
+
+
+def test_no_corresponde_es_cero_estructural_marcado():
+    v = desde_celda("///", "///", **_C)
+    assert v.ok and v.monto == 0 and v.motivo == NO_CORRESPONDE
+
+
+def test_celda_vacia_sigue_no_disponible():
+    v = desde_celda("", "///", **_C)
+    assert v.estado is Estado.NO_DISPONIBLE and v.monto is None
+
+
+@pytest.mark.parametrize("celda", ["abc", "nan", "inf", "-"])
+def test_celda_corrupta_falla(celda):
+    with pytest.raises(ValorInvalido):
+        desde_celda(celda, "///", **_C)
+
+
+def test_celda_numerica():
+    assert desde_celda(1234.5, "///", **_C).monto == Decimal("1234.5")
