@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 16-dic-2026, tras aprobar PLA, NC y PM.
+**Última actualización:** 16-dic-2026, tras aprobar EF.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -117,7 +117,8 @@
 - **Aplicado (16-dic):** contrato con `VAB_mo` y la participación laboral ajustada desde el xls (PLA); regla `no_corresponde`
   y `tipos.desde_celda`/`cero_estructural` (NC); `PIB_PM_2024` e `IPN_2024` y `precios_mercado` en base anual 2024, que cierra en 0,0 (PM).
   Tests: 124 en `tests/cuenta`; 4 mutaciones verificadas.
-- **Nueva para decidir antes de C6:** `entre_fuentes` (VAB_P = VAB) tiene el mismo problema que tenía `precios_mercado`:
+- **Resuelta el 16-dic (ficha EF, Pablo por WhatsApp):** `entre_fuentes` en base anual 2024 (VAB_P = promedio de los trimestres 2024 de la CGI).
+  Pregunta original:
   VAB_P es anual 2024 y VAB es trimestral anualizado. La app (PR #2) ya lo compara como VAB_P 2024 = promedio de los cuatro trimestres 2024
   de la CGI (cierra exacto). Falta que Pablo y Cristian lo confirmen para el contrato.
 - **Para C6 (preguntas originales, ya resueltas):**
