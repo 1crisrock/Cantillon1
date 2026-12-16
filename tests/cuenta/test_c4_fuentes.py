@@ -134,3 +134,20 @@ def test_pm_precios_mercado_cierra_en_base_anual_2024():
               for x in ("IPN_netos_subsidios_2024", "IPN_IVA_2024", "IPN_importaciones_2024"))
     vab_p = produccion_anual(2024)["VAB"]
     assert abs(pib - (vab_p + ipn)) <= CONTRATO["controles"]["precios_mercado"]["tolerancia"]["valor"]
+
+
+def test_ef_entre_fuentes_cierra_en_base_anual_2024():
+    # Ficha EF: VAB_P 2024 = promedio de los cuatro trimestres 2024 del VAB de la CGI (tolerancia TOL), total y por rama.
+    import sys
+    sys.path.insert(0, str(ROOT))
+    import xlrd
+    ctrl = CONTRATO["controles"]["entre_fuentes"]
+    assert ctrl["base"] == "anual_2024" and ctrl["agregacion_temporal"] == {"VAB": "promedio_trimestres_2024"}
+    tol = ctrl["tolerancia"]["valor"]
+    filas = [r for r in csv.DictReader((DIR / CORR["fuente"]).open(encoding="utf-8")) if r["indice_tiempo"].startswith("2024-")]
+    assert len(filas) == 4
+    promedio_total = sum(float(r[CORR["total"]["VAB"]]) for r in filas) / 4
+    c4 = xlrd.open_workbook(str(DIR / "sh_VBP_VAB_09_26.xls")).sheet_by_name("Cuadro 4")
+    j = next(j for j, v in enumerate(c4.row_values(3)) if str(v).strip()[:4] == "2024") + 4      # columna «Total» 2024
+    assert str(c4.cell_value(4, j)).strip() == "Total"
+    assert abs(c4.cell_value(6, j) - promedio_total) <= tol

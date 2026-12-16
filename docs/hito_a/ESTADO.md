@@ -118,6 +118,9 @@
   y `tipos.desde_celda`/`cero_estructural` (NC); `PIB_PM_2024` e `IPN_2024` y `precios_mercado` en base anual 2024, que cierra en 0,0 (PM).
   Tests: 124 en `tests/cuenta`; 4 mutaciones verificadas.
 - **Resuelta el 16-dic (ficha EF, Pablo por WhatsApp):** `entre_fuentes` en base anual 2024 (VAB_P = promedio de los trimestres 2024 de la CGI).
+  Aplicado: `controles.entre_fuentes` con `base: anual_2024` y `agregacion_temporal`; test de cierre (125 en `tests/cuenta`).
+- **Qué sigue bloqueando C6** (`02_plan_commits.md`): **D1a acordada** (sigue «propuesta», sin ficha aprobada), **la planilla de referencia
+  de Pablo** (IMD-7; el agente no la genera) y **Q5** (contribuciones patronales por rama, D6). Q4 ya no bloquea.
   Pregunta original:
   VAB_P es anual 2024 y VAB es trimestral anualizado. La app (PR #2) ya lo compara como VAB_P 2024 = promedio de los cuatro trimestres 2024
   de la CGI (cierra exacto). Falta que Pablo y Cristian lo confirmen para el contrato.
