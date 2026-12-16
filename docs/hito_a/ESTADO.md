@@ -143,13 +143,15 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   - Índice del ejército de reserva sin EPH rotulado «PROXY (not EPH)».
   - Golden T14 `app_b_milei_nominal_fiscal` regenerado: cambian título, trazas, KPIs de cocientes y `matrix` (se quita la serie modelada). `app_c` no cambia.
   - T02h nuevo (CGI completa). Mutaciones: cocientes 0.0 → T02e; `quarterly` no vacío → T02h y T14; rótulo EBE = s → T02h.
-- **C8.0 Backtesting** (`scripts/audit_2024q1.py`, `BacktestingView.jsx`):
+- **C8.0 Backtesting** (`2bc19d9`; `scripts/audit_2024q1.py`, `BacktestingView.jsx`):
   - Lee `data/congelado/` con SHA-256 verificado; no descarga (H15). c, v, s, s/v, c/v, p′ → `null` (H17). Se quitan `identity_value`
     y `ratio_sv` (H16); `identity_residual/pct` = identidad de la CGI. Métricas nuevas: `participacion_salarial`, `participacion_ajustada_alpha`.
   - UI: filas RTA, IMB, EBE (referencia), OTROS_IMP, participaciones, EBE/RTA y «c · v · s · cocientes — No disponible». «Verificado» → Publicado/Calculado.
   - T08 y T09 invertidos (H17, H16); T09b nuevo (H15). Mutaciones: c = OTROS_IMP → T08/T09; lectura por HTTP → T09b.
   - Queda para C8 completo: consumir `python.cuenta`, `trace`, checks de hash y `entre_fuentes`, α ∈ {0; 0,5; 1}.
 - Tests: 127 en `tests/cuenta`. `tests/test_*.py`: 2 fallos de `test_cou` preexistentes (iguales en `main`).
+
+**Plan de cobertura del feedback de Pablo:** `07_plan_feedback_pablo.md` (16-dic). Propone una tarea nueva, C9.1: auditar App A (índices observados vs modelados).
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
