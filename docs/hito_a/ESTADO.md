@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 16-dic-2026, tras aprobar EF.
+**Última actualización:** 16-dic-2026, «no disponible» (feedback de Pablo, punto 3).
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -130,6 +130,26 @@
   - «///» (no corresponde) del xls aparece como 0 en el CSV: IMB de L y P, EBE de L y P, etc. Hay que decidir si el motor los trata
     como `no_disponible` o como cero estructural (regla 2).
   - `precios_mercado` sigue mezclando VAB_P anual con PIB_PM anualizado (nota anterior).
+
+## «No disponible» aplicado (16-dic-2026, feedback de Pablo punto 3; aprobado por Cristian)
+Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente por el punto 3 de la devolución de Pablo
+(«Devolución sobre velo keynesiano»). No dependen de D1a–D6: retiran números, no agregan fórmulas.
+- **C10.0 App B** (`marxian_metrics.py`, `payloads.py`, `MarxianView.jsx`, `MarxianCharts.jsx`, `engineTips.js`, `PythonEngineView.jsx`):
+  - Con CGI completa, c, v, s, s/v, c/v y p′ → `None` con `estado: no_disponible` y `requiere` (H3). Antes: c/v 1,92, p′ 0,34, s/v 1,00 en milei.
+  - Serie trimestral modelada oculta en ambos modos (H6). Tabla trimestral = cuenta convencional CGI observada (RTA, IMB, EBE, OINS, VAB, RTA/VAB).
+  - KPIs convencionales rotulados: «EBE — reference, not s», «Intermediate consumption 2024 — reference, does not exhaust c»,
+    «Adjusted labor share, α (scenario)» (no capital variable), «EBE / RTA — conventional benchmark (not s/v)». Niveles = promedio de trimestres (H2).
+  - Modo fiscal (Kirchner, Macri sin CGI, «all»): «flujos fiscales reclasificados»; sin cocientes; c/v/s rotulados como agrupamiento fiscal.
+  - Índice del ejército de reserva sin EPH rotulado «PROXY (not EPH)».
+  - Golden T14 `app_b_milei_nominal_fiscal` regenerado: cambian título, trazas, KPIs de cocientes y `matrix` (se quita la serie modelada). `app_c` no cambia.
+  - T02h nuevo (CGI completa). Mutaciones: cocientes 0.0 → T02e; `quarterly` no vacío → T02h y T14; rótulo EBE = s → T02h.
+- **C8.0 Backtesting** (`scripts/audit_2024q1.py`, `BacktestingView.jsx`):
+  - Lee `data/congelado/` con SHA-256 verificado; no descarga (H15). c, v, s, s/v, c/v, p′ → `null` (H17). Se quitan `identity_value`
+    y `ratio_sv` (H16); `identity_residual/pct` = identidad de la CGI. Métricas nuevas: `participacion_salarial`, `participacion_ajustada_alpha`.
+  - UI: filas RTA, IMB, EBE (referencia), OTROS_IMP, participaciones, EBE/RTA y «c · v · s · cocientes — No disponible». «Verificado» → Publicado/Calculado.
+  - T08 y T09 invertidos (H17, H16); T09b nuevo (H15). Mutaciones: c = OTROS_IMP → T08/T09; lectura por HTTP → T09b.
+  - Queda para C8 completo: consumir `python.cuenta`, `trace`, checks de hash y `entre_fuentes`, α ∈ {0; 0,5; 1}.
+- Tests: 127 en `tests/cuenta`. `tests/test_*.py`: 2 fallos de `test_cou` preexistentes (iguales en `main`).
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).

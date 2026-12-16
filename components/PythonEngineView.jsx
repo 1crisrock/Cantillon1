@@ -73,9 +73,9 @@ export function KpiCard({ k, tip }) {
         {tip ? <InfoTip tip={tip}>{label}</InfoTip> : label}
         <div className="mt-1 flex items-baseline gap-1.5">
           <span className={`text-2xl font-mono font-bold tabular ${TONE_CLASS[k.tone] || 'text-slate-200'}`}>
-            {typeof k.value === 'number' ? k.value.toLocaleString('en-US', { maximumFractionDigits: 2 }) : k.value}
+            {typeof k.value === 'number' ? k.value.toLocaleString('en-US', { maximumFractionDigits: 2 }) : (k.value ?? 'Not available')}
           </span>
-          {k.unit && <span className="text-[10px] font-mono text-muted-foreground">{k.unit}</span>}
+          {k.unit && k.value != null && <span className="text-[10px] font-mono text-muted-foreground">{k.unit}</span>}
         </div>
         {k.formula && (
           <div className="mt-1 text-[9px] font-mono text-slate-500 truncate" title={k.formula}>
