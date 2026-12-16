@@ -1,9 +1,9 @@
 # IPN — Fuente del PIB a precios de mercado y de los impuestos netos sobre los productos
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)
 
 ## Pregunta
 El contrato atribuía `PIB_PM` e `IPN` a la fuente `produccion`, pero `sh_VBP_VAB_09_26.xls` no los trae (C4). ¿De dónde salen y qué filas forman el IPN?
@@ -16,7 +16,9 @@ Origen: IMD-2 en Linear; C4 (`PENDIENTE` en `variables.PIB_PM.fuente` y `variabl
 - (c) Dejar PIB_PM e IPN como `no_disponible` y desactivar el control `precios_mercado`.
 
 ## Decisión
-<sin decidir>
+Opción (a): PIB_PM y los componentes del IPN salen de `sh_oferta_demanda_09_26.xls`, cuadro 12 (misma edición que el CSV 323.1).
+PIB_PM = fila «Producto Interno Bruto»; IPN = suma de «Impuesto a los productos netos de subsidios», «IVA» e «Impuesto a los productos importados».
+**No cubre:** D3 (el lugar del IPN en la cuenta marxista).
 
 ## Fundamento / evidencia
 - `sh_oferta_demanda_09_26.xls` (INDEC, informe de avance; descargado 15-dic-2026; SHA-256 `fbd4a5b6964cd49a1b5dd48c47b8af5bf3b238c4359503a55167806b8b74e55e`).

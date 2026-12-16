@@ -33,6 +33,17 @@
       "sha256": "a186c3944d6364b9a70690424d7a4387a737d786accf10d345c8a2430d223127",
       "url": "https://apis.datos.gob.ar/series/api/series/?ids=53.1_TRTA_0_0_37,53.1_EBE_0_0_27,53.1_TINSA_0_0_41&limit=5000&format=json&metadata=full"
     },
+    "oferta_demanda": {
+      "archivo": "sh_oferta_demanda_09_26.xls",
+      "bytes": 764928,
+      "fecha_descarga": "2026-12-15T23:54:53+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "IPN",
+      "last_modified_http": "Thu, 17 Sep 2026 18:53:32 GMT",
+      "publicacion": "INDEC, informe de avance del nivel de actividad, sh_oferta_demanda edición sep-2026 (09_26), cuadro 12",
+      "sha256": "fbd4a5b6964cd49a1b5dd48c47b8af5bf3b238c4359503a55167806b8b74e55e",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_09_26.xls"
+    },
     "produccion": {
       "archivo": "sh_VBP_VAB_09_26.xls",
       "bytes": 792576,
@@ -45,6 +56,6 @@
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB_09_26.xls"
     }
   },
-  "generado": "2026-12-15T23:14:53+00:00",
+  "generado": "2026-12-15T23:54:53+00:00",
   "nota": "Generado por scripts/congelar_fuentes.py (C4). No editar a mano: el motor verifica cada SHA-256."
 }

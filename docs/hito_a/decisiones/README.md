@@ -36,8 +36,8 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
 | MN2 | Aperturas M/N desde `serie_cgi_10_26.xls` (reemplazaría a MN) | pendiente | [MN2](MN2_aperturas_desde_serie_cgi.md) | ficha MN |
-| IPN | Fuente de PIB_PM e IPN (`sh_oferta_demanda_09_26.xls`) y filas del IPN | pendiente | [IPN](IPN_impuestos_netos_productos.md) | IMD-2 |
-| TOL | Tolerancias de `entre_fuentes` y `precios_mercado` | pendiente | [TOL](TOL_tolerancias_controles.md) | C4 |
+| IPN | Fuente de PIB_PM e IPN (`sh_oferta_demanda_09_26.xls`) y filas del IPN | aprobada | [IPN](IPN_impuestos_netos_productos.md) | IMD-2 |
+| TOL | Tolerancias de `entre_fuentes` y `precios_mercado` | aprobada | [TOL](TOL_tolerancias_controles.md) | C4 |
 
 ### Surgidas en la sesión del 14-dic-2026
 | ID | Tema | Estado | Ficha | Origen |
@@ -63,4 +63,5 @@ Los estados de D1a–D6 se copiaron de `00_contexto.md` (23-oct-2026); esta tabl
 | VBP | aprobada 2026-12-14 | Cantillon1 `main`, PR #2 (`589df67`): c = CI = VBP − VAB, base anual 2024 |
 | Q3 | aprobada 2026-12-14 | C4 (este PR): CSV 323.1 congelado en `data/congelado/` |
 | Q9, Q10, Q12, MN | aprobadas 2026-12-15 | Q10 se aplica en C5/C7/C9; MN y Q9 en el contrato (C4); Q12 sin cambios |
-| Q15 | aprobada 2026-12-15 | `eph_processor` método v3 + tooltip (este PR) |
+| Q15 | aprobada 2026-12-15 | `eph_processor` método v3 + tooltip (PR #7) |
+| IPN, TOL | aprobadas 2026-12-15 | `sh_oferta_demanda_09_26.xls` congelado; contrato sin `PENDIENTE` |
