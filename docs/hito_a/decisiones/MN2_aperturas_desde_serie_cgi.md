@@ -1,9 +1,9 @@
 # MN2 — Aperturas M/N pública-privada desde la serie CGI del INDEC
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 2026-12-15
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Cristian (2026-12-15, propuesta enviada a Pablo) · Pablo (2026-12-15, WhatsApp)
 - **Reemplaza a:** MN (si se aprueba)
 
 ## Pregunta
@@ -16,7 +16,9 @@ Origen: ficha MN; hallazgo del 15-dic-2026.
 - (b) Mantener MN: aperturas `no_disponible`.
 
 ## Decisión
-<sin decidir>
+Opción (a): las aperturas M/N pública-privada se toman de `serie_cgi_10_26.xls` para VAB, RTA, IMB, OINS, EBE, horas y puestos;
+se cargan aparte y no se suman al total.
+**No cubre:** D2/D5.
 
 ## Fundamento / evidencia
 - `serie_cgi_10_26.xls` trae, en todas sus hojas (VAB, RTA, IBM, T-S, EEB, Puestos y Horas), las filas «Enseñanza pública», «Enseñanza privada»,

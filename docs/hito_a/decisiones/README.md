@@ -23,19 +23,19 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | Q10 | Formato de trimestre (`2024-T1` / `2024-Q1`) | aprobada | [Q10](Q10_formato_trimestre.md) | `04_preguntas_abiertas.md` |
 | Q12 | Ingesta a Mongo (`cgi_imo`): mantener o retirar | aprobada | [Q12](Q12_ingesta_mongo.md) | `sesion1_borrador.md` (Q14/Q12) |
 | VBP | VBP solo anual vs VAB trimestral anualizado (regla 5) | aprobada | [VBP](VBP_vbp_solo_anual.md) | `sesion1_borrador.md` (Q6, hallazgo 2) |
-| MN | Aperturas M/N pública-privada (no están en el CSV 323.1; las usa D1a) | aprobada | [MN](MN_aperturas_publica_privada.md) | `sesion1_borrador.md` (Q7); `00_contexto.md` (regla de D1a); insumo nuevo: `sh_VBP_VAB_09_26.xls` abre VBP y VAB de enseñanza y salud en pública/privada (no RTA ni IMB) |
+| MN | Aperturas M/N pública-privada (no están en el CSV 323.1; las usa D1a) | reemplazada por MN2 | [MN](MN_aperturas_publica_privada.md) | `sesion1_borrador.md` (Q7); `00_contexto.md` (regla de D1a); insumo nuevo: `sh_VBP_VAB_09_26.xls` abre VBP y VAB de enseñanza y salud en pública/privada (no RTA ni IMB) |
 
 ### Datos que aporta Pablo
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
-| Q4 | Horas (HA/HNA) y puestos (PA/PNA) por rama | pendiente (reabierta 15-dic: hay fuente) | [Q4](Q4_horas_puestos_por_rama.md) | `04_preguntas_abiertas.md`; IMD-6 |
+| Q4 | Horas (HA/HNA) y puestos (PA/PNA) por rama | aprobada | [Q4](Q4_horas_puestos_por_rama.md) | `04_preguntas_abiertas.md`; IMD-6 |
 | Q5 | Contribuciones patronales por rama (D6) | pendiente | — | `04_preguntas_abiertas.md` |
 | Q8 | Cobertura parcial de `IMB_trabajo` (umbral) | pendiente | — | `04_preguntas_abiertas.md` |
 
 ### Abiertas el 15-dic-2026 (hallazgos de fuentes)
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
-| MN2 | Aperturas M/N desde `serie_cgi_10_26.xls` (reemplazaría a MN) | pendiente | [MN2](MN2_aperturas_desde_serie_cgi.md) | ficha MN |
+| MN2 | Aperturas M/N desde `serie_cgi_10_26.xls` (reemplazaría a MN) | aprobada | [MN2](MN2_aperturas_desde_serie_cgi.md) | ficha MN |
 | IPN | Fuente de PIB_PM e IPN (`sh_oferta_demanda_09_26.xls`) y filas del IPN | aprobada | [IPN](IPN_impuestos_netos_productos.md) | IMD-2 |
 | TOL | Tolerancias de `entre_fuentes` y `precios_mercado` | aprobada | [TOL](TOL_tolerancias_controles.md) | C4 |
 
@@ -64,4 +64,5 @@ Los estados de D1a–D6 se copiaron de `00_contexto.md` (23-oct-2026); esta tabl
 | Q3 | aprobada 2026-12-14 | C4 (este PR): CSV 323.1 congelado en `data/congelado/` |
 | Q9, Q10, Q12, MN | aprobadas 2026-12-15 | Q10 se aplica en C5/C7/C9; MN y Q9 en el contrato (C4); Q12 sin cambios |
 | Q15 | aprobada 2026-12-15 | `eph_processor` método v3 + tooltip (PR #7) |
-| IPN, TOL | aprobadas 2026-12-15 | `sh_oferta_demanda_09_26.xls` congelado; contrato sin `PENDIENTE` |
+| IPN, TOL | aprobadas 2026-12-15 | `sh_oferta_demanda_09_26.xls` congelado; contrato sin `PENDIENTE` (PR #10) |
+| Q4, MN2 | aprobadas 2026-12-15 | `serie_cgi_10_26.xls` congelado; horas, puestos y aperturas M/N en el contrato |

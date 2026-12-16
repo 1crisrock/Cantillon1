@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 15-dic-2026, tras aprobar IPN y TOL y completar el contrato.
+**Última actualización:** 15-dic-2026, tras aprobar Q4 y MN2.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -105,7 +105,19 @@
   nuevo control de datos: el VAB del cuadro 12 es idéntico al CSV y PIB = VAB + IPN dentro de 1 millón en los 42 trimestres.
 - **Para C6:** el control `precios_mercado` compara PIB_PM (trimestral anualizado) con VAB_P (anual, ficha VBP) + IPN. Hay que compararlos en la
   misma base (regla 5): p. ej. totales anuales 2024 de los dos cuadros. No se cambió la regla del contrato.
-- Siguen pendientes de Pablo: **Q4** (horas y puestos desde `serie_cgi_10_26.xls`) y **MN2** (aperturas M/N). Sin Q4, D1a sigue sin datos.
+- **Q4 y MN2 aprobadas** (15-dic, Pablo por WhatsApp): horas, puestos y aperturas M/N desde `serie_cgi_10_26.xls`. MN pasa a «reemplazada por MN2». D1a ya tiene datos.
+  - `serie_cgi_10_26.xls` congelado (hash = ficha Q4) con `correspondencia_serie_cgi.json` (hoja y fila por variable, rama y apertura).
+  - Contrato: PA = PA_reg + PA_noreg, HA = HA_reg + HA_noreg (derivadas); PNA, HNA observadas; horas en `miles_horas`, puestos `trimestre`;
+    `IMB_trabajo` usa `RTA_mo` e `IMB_mo` del mismo archivo; control nuevo `misma_edicion_cgi` (tolerancia 0); aperturas M/N `disponible`.
+  - Datos verificados: las cinco variables del xls son **idénticas** al CSV por rama en los 42 trimestres; ramas suman el total y
+    pública + privada = M y N en todas las hojas; AR + ANR + NA = total de puestos y de horas por rama.
+  - Tests: 113 en `tests/cuenta` (20 nuevos); invertido `test_horas_y_puestos_desde_serie_cgi_por_q4` (cita Q4).
+- **Para C6 (no se cambió nada, decisión de Pablo y Cristian):**
+  - `participacion_laboral_ajustada` suma `RTA` (CSV) con `IMB_trabajo` (xls): son versiones de fuente distintas y C5 lo rechaza.
+    Opciones: usar `RTA_mo`, o tratar el control `misma_edicion_cgi` como habilitante para combinar ambas.
+  - «///» (no corresponde) del xls aparece como 0 en el CSV: IMB de L y P, EBE de L y P, etc. Hay que decidir si el motor los trata
+    como `no_disponible` o como cero estructural (regla 2).
+  - `precios_mercado` sigue mezclando VAB_P anual con PIB_PM anualizado (nota anterior).
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).

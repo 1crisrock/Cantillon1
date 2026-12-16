@@ -61,6 +61,14 @@ FUENTES = {
         "sha256_ficha": None,
         "ficha": None,
     },
+    "cgi_insumo_mano_obra": {
+        "archivo": "serie_cgi_10_26.xls",
+        "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_cgi_10_26.xls",
+        "publicacion": "INDEC, CGI e insumo de mano de obra por rama, serie_cgi edición oct-2026 (10_26); misma edición que el CSV 323.1",
+        "fecha_publicacion": "no_informada",
+        "sha256_ficha": "9fa0765c3f3b7e8ff3c87c06eff28ed5900a6e1286b84990cefe2eb9172cf30a",  # ficha Q4
+        "ficha": "Q4",
+    },
     "oferta_demanda": {
         "archivo": "sh_oferta_demanda_09_26.xls",
         "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_oferta_demanda_09_26.xls",

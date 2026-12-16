@@ -90,9 +90,14 @@ def test_ipn_cuadro12_misma_edicion_y_pib_cierra():
         assert abs(s.cell_value(r_pib, j) - vab - ipn) <= 1, fecha                     # tolerancia TOL: 1 millón
 
 
-def test_c4_horas_y_puestos_no_disponibles_por_q4():
-    for v in ("PA", "PNA", "HA", "HNA"):
-        assert CONTRATO["variables"][v]["fuente"] == "no_disponible"
+def test_horas_y_puestos_desde_serie_cgi_por_q4():
+    # Invertido por la ficha Q4 (aprobada 2026-12-15): antes PA/PNA/HA/HNA eran no_disponible.
+    v = CONTRATO["variables"]
+    for x in ("PA_reg", "PA_noreg", "PNA", "HA_reg", "HA_noreg", "HNA", "RTA_mo", "IMB_mo"):
+        assert v[x]["fuente"] == "cgi_insumo_mano_obra", x
+    assert v["IMB_trabajo"]["insumos"] == ["RTA_mo", "HA", "HNA", "IMB_mo"]        # mismo archivo (C5 exige misma versión)
+    assert MANIFIESTO["cgi_insumo_mano_obra"]["sha256"] == cf.FUENTES["cgi_insumo_mano_obra"]["sha256_ficha"]
+    assert CONTRATO["ramas"]["aperturas"]["estado"] == "disponible"                 # ficha MN2
 
 
 def test_c4_correspondencia_cubre_las_17_ramas():
