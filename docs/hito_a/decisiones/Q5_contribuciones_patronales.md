@@ -1,9 +1,9 @@
 # Q5 — Contribuciones patronales por rama (D6)
 
-- **Estado:** pendiente
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 17-dic-2026
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Pablo por WhatsApp (17-dic-2026), transcripto por Cristian
 
 ## Pregunta
 ¿Hay una apertura por rama de las contribuciones patronales, vigente para 2024? D6 la necesita para separar la parte de la RTA que integra v.
@@ -18,7 +18,15 @@ Origen: `04_preguntas_abiertas.md` (Q5): «si no, D6 queda con "RTA completa" y 
   correspondencia CLAE (rev. 4) → ramas de la CGI (ClaNAE-97, rev. 3) y cobertura (SIPA ≠ RTA de la CGI).
 
 ## Decisión
-<sin decidir>
+**(d).** Para D6 se usan las contribuciones del Boletín anual de Seguridad Social 2024 de ARCA (cuadros 2.6 / 5.4), con:
+- una **correspondencia explícita entre clasificadores** CLAE (CIIU rev. 4) → ramas de la CGI (ClaNAE-97, rev. 3), en ficha propia;
+- **rótulo de cobertura**: contribuciones de asalariados registrados en el SIPA; la parte de la RTA fuera del SIPA (informales,
+  cajas provinciales y municipales) no se desagrega ni se imputa.
+
+Q5 **no bloquea el Hito A** (C6): D6 es del Hito B.
+
+Quedan por decidir, en fichas nuevas, antes de implementar D6: la correspondencia CLAE → CGI y los meses que forman 2024-T1
+(devengado: columnas febrero–abril, a confirmar).
 
 ## Fundamento / evidencia
 Búsqueda del 16-dic en datos.gob.ar (series del INDEC y del Ministerio de Economía):

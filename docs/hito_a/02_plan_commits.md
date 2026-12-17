@@ -77,7 +77,7 @@ Modo de trabajo con el agente: primero modo **planificación** (solo lee y propo
 - Indicadores calculables; los seis marxistas existen en el contrato como `no_disponible` **sin fórmula implementada**.
 - Comparación contra `tests/cuenta/referencia/` (planilla de Pablo exportada a CSV; **el agente no la genera ni la edita**).
 **Aceptación:** niveles 1–3 de prueba; las 5 pruebas negativas fallan contra contratos rotos y pasan contra el real.
-**Bloqueado por:** D1a acordada, planilla de referencia, Q5 y Q4 (horas y puestos).
+**Bloqueado por:** D1a acordada y planilla de referencia. (Q4 resuelta el 15-dic; Q5 no bloquea desde el 17-dic, ficha Q5.)
 
 ## C7 — Puente
 `serve.py`: `--app cuenta` (nueva `app_cuenta`); `route.js`: `cuenta` en `APPS`, quitar `auto` de `SOURCES` y su default; una sola fuente de verdad para los valores permitidos; errores estructurados; `payloads.kpi()` con `status`, `requires`, `coverage` opcionales.

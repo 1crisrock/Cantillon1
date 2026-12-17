@@ -29,7 +29,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
 | Q4 | Horas (HA/HNA) y puestos (PA/PNA) por rama | aprobada | [Q4](Q4_horas_puestos_por_rama.md) | `04_preguntas_abiertas.md`; IMD-6 |
-| Q5 | Contribuciones patronales por rama (D6) | pendiente | [Q5](Q5_contribuciones_patronales.md) | `04_preguntas_abiertas.md` |
+| Q5 | Contribuciones patronales por rama (D6) | aprobada (d), 17-dic | [Q5](Q5_contribuciones_patronales.md) | `04_preguntas_abiertas.md` |
 | Q8 | Cobertura parcial de `IMB_trabajo` (umbral) | pendiente | [Q8](Q8_cobertura_imb_trabajo.md) | `04_preguntas_abiertas.md` |
 
 ### Abiertas el 15-dic-2026 (hallazgos de fuentes)

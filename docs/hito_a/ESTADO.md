@@ -131,6 +131,11 @@
     como `no_disponible` o como cero estructural (regla 2).
   - `precios_mercado` sigue mezclando VAB_P anual con PIB_PM anualizado (nota anterior).
 
+## Q5 aprobada (17-dic-2026, Pablo por WhatsApp)
+- Opción (d): contribuciones del Boletín anual de Seguridad Social 2024 de ARCA (SHA-256 `34719f82…db67`) para D6, con correspondencia
+  CLAE rev. 4 → ClaNAE-97 y rótulo de cobertura SIPA. **No bloquea el Hito A.** Fichas pendientes para el Hito B: correspondencia y meses.
+- C6 queda bloqueado solo por **D1a** y la **planilla de referencia** (IMD-7).
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),
