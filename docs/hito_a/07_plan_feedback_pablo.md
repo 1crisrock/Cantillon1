@@ -23,7 +23,7 @@ Estados: **Hecho** (en `main`) · **PR #15** (resuelto, falta merge) · **Parcia
 | O4a | Faltan bases procesadas, resultados intermedios, conciliaciones y apéndices A, B, C | **Parcial** | Fuentes congeladas con SHA-256 (C4) y contrato (C5) hechos. Faltan traza (C6), informe y documento de diferencias (C11) | C6, C11 |
 | O4b | JSON CGI 2024-T1 con fecha de publicación falsa y unidades incorrectas | **Hecho** (C3, PR #1) | `publication_date = None`, unidades por serie | — |
 | O4c | EIR 68,9 con fórmula nueva y mismo resultado | **Hecho** (PR #4, #5) + **PR #15** | EIR desde EPH (38,91 % de la PEA, milei); el proxy queda rotulado «PROXY (not EPH)» | — |
-| O4d | Índices fiscales y monetarios: distinguir observados de modelados | **Pendiente** | Auditar App A (CMPI, FPI y el «trimestre Milei» sintetizado en vivo, que se mezcla con las series). No estaba en la auditoría del Hito A | **Nueva** (propuesta: C9.1) |
+| O4d | Índices fiscales y monetarios: distinguir observados de modelados | **Diferido** (Pablo, 17-dic: fuera del Hito A) | Auditar App A (CMPI, FPI y el «trimestre Milei» sintetizado en vivo, que se mezcla con las series) | CT 5 · issue nueva |
 | O4e | Interpolación de las series de explotación presentada como regularidad | **PR #15** | Serie modelada fuera de la UI (H6). Se elimina del código en C10 | C10 |
 
 ### Revisión del backtesting
@@ -82,8 +82,7 @@ Estados: **Hecho** (en `main`) · **PR #15** (resuelto, falta merge) · **Parcia
 
 1. **Ahora (sin esperar a nadie)**
    - Merge de PR #15 y pull en Emergent (preview). Producción sigue en IMD-39 (plazo 22-dic; si no, plan B con payloads precalculados).
-   - **C9.1 nueva:** auditar App A (O4d): qué índices son observados, cuáles modelados, y rotular o retirar el «trimestre Milei» sintetizado.
-   - **C7 parcial:** quitar `source=auto` (H4): que una pantalla no cambie de definición en silencio según haya datos.
+   - **C7 parcial (PR #16):** quitar `source=auto` (H4): que una pantalla no cambie de definición en silencio según haya datos.
 2. **Con las respuestas de Pablo** (mensaje en curso)
    - D1a y la discrepancia D1 (α decidida vs salario equivalente propuesto) · Q8 (cobertura parcial) · Q5 (contribuciones patronales) · planilla de referencia.
    - Con eso se desbloquea **C6** (motor, controles, traza) → **C7** (puente `--app cuenta`) → **C8** completo (backtest consume el motor, α ∈ {0; 0,5; 1}, `trace`).
@@ -97,4 +96,4 @@ Estados: **Hecho** (en `main`) · **PR #15** (resuelto, falta merge) · **Parcia
 ## 3. Para preguntarle a Pablo
 - **D1:** en su tabla del paso 4, D1 figura «decidida» con base α (0; 0,5; 1). La spec v0.2 tiene D1a = salario equivalente por hora (ficha propuesta en PR #14). ¿Cuál queda como base del Hito A, y la otra como alternativa con su sensibilidad?
 - Q8, Q5 y la planilla de referencia (ya en el mensaje).
-- ¿Incluimos la auditoría de App A (O4d) en el Hito A o la dejamos para CT 5?
+- Resuelto el 17-dic: D1a (salario equivalente; α como sensibilidad), Q8 (siempre parcial), Q5 (ARCA, no bloquea) y App A fuera del Hito A (O4d → CT 5).

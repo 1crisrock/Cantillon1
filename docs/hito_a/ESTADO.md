@@ -151,7 +151,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   - Queda para C8 completo: consumir `python.cuenta`, `trace`, checks de hash y `entre_fuentes`, α ∈ {0; 0,5; 1}.
 - Tests: 127 en `tests/cuenta`. `tests/test_*.py`: 2 fallos de `test_cou` preexistentes (iguales en `main`).
 
-**Plan de cobertura del feedback de Pablo:** `07_plan_feedback_pablo.md` (16-dic). Propone una tarea nueva, C9.1: auditar App A (índices observados vs modelados).
+**Plan de cobertura del feedback de Pablo:** `07_plan_feedback_pablo.md` (16-dic). La auditoría de App A (índices observados vs modelados, O4d) **queda fuera del Hito A** (Pablo, 17-dic): pasa a CT 5.
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
