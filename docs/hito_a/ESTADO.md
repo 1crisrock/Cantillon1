@@ -174,6 +174,12 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 
 **Plan de cobertura del feedback de Pablo:** `07_plan_feedback_pablo.md` (16-dic). Propone una tarea nueva, C9.1: auditar App A (índices observados vs modelados).
 
+## Cloud Run (17-dic-2026; IMD-39)
+- Emergent confirmó que su plantilla Next.js no tiene Python en producción; propuso portar los motores a JS (rechazado: reglas 1, 12 y 14).
+- `Dockerfile` (Node 22 + Python 3, Next.js standalone) y `.dockerignore`; guía en `docs/despliegue_cloud_run.md`.
+- Verificado fuera del contenedor (Docker Hub no es accesible desde la sesión): misma disposición de archivos, rutas de los motores,
+  backtest y portada en 200. El build de la imagen se prueba en Cloud Build con el primer deploy.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),

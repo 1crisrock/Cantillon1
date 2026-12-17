@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.github
+.emergent
+.screenshots
+.pytest_cache
+**/__pycache__
+eph_data
+memory
+test_reports
+tests
+docs
+*.md
+!README.md
+.env*
