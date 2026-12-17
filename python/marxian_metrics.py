@@ -309,28 +309,21 @@ def bloque_anual_cgi(cgi_ts: dict[str, dict[str, float]], imb_alpha: float = 0.5
     }
 
 
-def _resolve_source(source: str, period: str,
-                    ds: data_loader.DataSource) -> str:
-    """Resolve source='auto' to 'fiscal' or 'cgi_imo' based on data availability."""
-    if source == "fiscal":
-        return "fiscal"
-    if source == "cgi_imo":
-        return "cgi_imo" if ds.has_cgi_imo(period) else "fiscal"
-    # auto: prefer cgi_imo if 80%+ quarters available
-    return "cgi_imo" if ds.has_cgi_imo(period) else "fiscal"
+# Fuentes de App B. Sin «auto» (H4, C7): la definición de la pantalla la elige quien la pide,
+# nunca la disponibilidad de datos. Si la CGI no cubre el período, la cuenta sale no disponible.
+SOURCES = ("cgi_imo", "fiscal")
 
 
 def compute_all(period: str = "milei", mode: str = "nominal",
                 ds: data_loader.DataSource | None = None,
-                source: str = "auto", imb_alpha: float = 0.5) -> dict:
+                source: str = "cgi_imo", imb_alpha: float = 0.5) -> dict:
+    if source not in SOURCES:
+        raise ValueError(f"source debe ser una de {SOURCES} (no hay 'auto', H4): {source!r}")
     ds = ds or data_loader.DataSource()
     flows = ds.fiscal_flows(period, mode)
     series_rows = ds.timeseries(period, "nominal")
 
-    # Resolve source mode
-    resolved_source = _resolve_source(source, period, ds)
-
-    if resolved_source == "cgi_imo":
+    if source == "cgi_imo":
         report = _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha)
     else:
         report = _compute_fiscal(period, mode, ds, flows, series_rows)
@@ -462,6 +455,12 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
         quarterly = []
         complete = False
 
+    # Cobertura explícita (H4): cuántos trimestres del período trae la CGI. Nunca se cambia de fuente.
+    trimestres_periodo = len(series_rows)
+    if complete and len(cgi_ts) < trimestres_periodo:
+        warnings.append({"fuente": "cgi_imo", "aviso": "cobertura_parcial",
+                         "trimestres_cgi": len(cgi_ts), "trimestres_periodo": trimestres_periodo})
+
     if complete:
         anual = bloque_anual_cgi(cgi_ts, imb_alpha)
     else:
@@ -519,6 +518,7 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
                                           "requiere": {k: REQUISITOS_MARXISTAS[k] for k in ("c", "v", "s")},
                                           "unclassified": []}},
         "convencional": convencional,
+        "convencional_nota": None if complete else "CGI-IMO no disponible para el período (la serie empieza en 2016-T1, o faltan variables): la cuenta queda no disponible, sin pasar a flujos fiscales",
         "quarterly": [],
         "reserve_army": ra,
         "eph": eph_data,
@@ -668,13 +668,8 @@ def reserve_army_eph(eph_quarterly: list[dict]) -> list[dict]:
 
 if __name__ == "__main__":
     for period in ("kirchner", "macri", "fernandez", "milei"):
-        for source in ("auto",):
+        for source in SOURCES:
             report = compute_all(period, "nominal", source=source)
-            r = report["ratios"]
-            sm = report["source_mode"]
-            print(f"[{period.upper():9s}] src={sm:7s} s'={r['rate_of_surplus_value']['value']:>6.2f} | "
-                  f"c/v={r['organic_composition']['value']:>6.2f} | "
-                  f"p'={r['rate_of_profit']['value']:>6.3f} | "
-                  f"c={report['decomposition']['destination']['c']:.1f} "
-                  f"v={report['decomposition']['destination']['v']:.1f} "
-                  f"s={report['decomposition']['destination']['s']:.1f}")
+            conv = report.get("convencional") or {}
+            print(f"[{period.upper():9s}] src={report['source_mode']:7s} "
+                  f"RTA/VAB={conv.get('participacion_salarial')} warnings={len(report['warnings'])}")

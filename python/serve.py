@@ -33,7 +33,7 @@ def app_a(period: str, mode: str) -> tuple[dict, list[dict]]:
 
 
 def app_b(period: str, mode: str, real_term: float = 100,
-          source: str = "auto", imb_alpha: float = 0.5) -> tuple[dict, list[dict]]:
+          source: str = "cgi_imo", imb_alpha: float = 0.5) -> tuple[dict, list[dict]]:
     ds = data_loader.DataSource()
     report = marxian_metrics.compute_all(period, "nominal", ds,
                                         source=source, imb_alpha=imb_alpha)
@@ -48,7 +48,7 @@ def app_c(period: str, mode: str, accumulation_rate: float) -> tuple[dict, list[
 
 
 def emit(app: str, period: str, mode: str, accumulation_rate: float,
-         real_term: float, source: str = "auto", imb_alpha: float = 0.5) -> dict:
+         real_term: float, source: str = "cgi_imo", imb_alpha: float = 0.5) -> dict:
     runs = {
         "a": lambda: app_a(period, mode),
         "b": lambda: app_b(period, mode, real_term, source, imb_alpha),
@@ -74,8 +74,9 @@ def parse_args(argv=None):
     parser.add_argument("--mode", choices=("nominal", "usd"), default="nominal")
     parser.add_argument("--accumulation-rate", type=float, default=0.5)
     parser.add_argument("--real-term", type=float, default=100)
-    parser.add_argument("--source", choices=("fiscal", "cgi_imo", "auto"), default="auto",
-                        help="Value source for App B: fiscal (budget), cgi_imo (INDEC), auto (detect)")
+    parser.add_argument("--source", choices=marxian_metrics.SOURCES, default="cgi_imo",
+                        help="Value source for App B: cgi_imo (INDEC CGI, default) or fiscal "
+                             "(budget flows reclassified). No 'auto' (H4): never switches silently")
     parser.add_argument("--imb-alpha", type=float, default=0.5,
                         help="IMB split: share of mixed income to v (0.0-1.0)")
     parser.add_argument("--eph-dir", type=str, default=None,

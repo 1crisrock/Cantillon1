@@ -18,9 +18,10 @@ export const TONE_CLASS = {
   neutral: 'text-slate-200',
 }
 
-export async function fetchPayload(app, period, mode, realTerm = 100, accumulationRate = 0.5) {
+export async function fetchPayload(app, period, mode, realTerm = 100, accumulationRate = 0.5, source = null) {
+  const sourceParam = source ? `&source=${source}` : ''
   const r = await fetch(
-    `/api/python?app=${app}&period=${period}&mode=${mode}&real_term=${realTerm}&accumulation_rate=${accumulationRate}`,
+    `/api/python?app=${app}&period=${period}&mode=${mode}&real_term=${realTerm}&accumulation_rate=${accumulationRate}${sourceParam}`,
     { cache: 'no-store' },
   )
   if (!r.ok) {
@@ -36,7 +37,7 @@ export async function fetchPayload(app, period, mode, realTerm = 100, accumulati
 // avoid react-query here because its client observers were left unsubscribed
 // after App-Router hydration (isPending stuck true even though the fetch
 // resolved 200). Refetches whenever any dependency in `deps` changes.
-export function useEnginePayload(app, { period, mode, realTerm = 100, accumulationRate = 0.5 }) {
+export function useEnginePayload(app, { period, mode, realTerm = 100, accumulationRate = 0.5, source = null }) {
   const [data, setData] = useState(null)
   const [isPending, setIsPending] = useState(true)
   const [error, setError] = useState(null)
@@ -48,11 +49,11 @@ export function useEnginePayload(app, { period, mode, realTerm = 100, accumulati
     let cancelled = false
     setIsPending(true)
     setError(null)
-    fetchPayload(app, period, mode, realTerm, accumulationRate)
+    fetchPayload(app, period, mode, realTerm, accumulationRate, source)
       .then((json) => { if (!cancelled) { setData(json); setIsPending(false) } })
       .catch((e) => { if (!cancelled) { setError(e); setIsPending(false) } })
     return () => { cancelled = true }
-  }, [app, period, mode, realTerm, accumulationRate, nonce])
+  }, [app, period, mode, realTerm, accumulationRate, source, nonce])
 
   return { data, isPending, isError: !!error, error, refetch }
 }

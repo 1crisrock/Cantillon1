@@ -4,6 +4,7 @@
 // Live data from /api/python?app=b — re-fetches automatically when the global
 // controls change (policy period, USD/ARS parity, real-term slider).
 
+import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, AlertTriangle, Factory, Scale, Users } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
@@ -11,6 +12,7 @@ import { KpiCard, useEnginePayload } from '@/components/PythonEngineView'
 import InfoTip from '@/components/InfoTip'
 import { MARXIAN_KPI_TIPS, MARXIAN_PANEL_TIPS } from '@/lib/constants/engineTips'
 import { ConventionalTable, ReserveArmyChart } from '@/components/MarxianCharts'
+import { MARXIAN } from '@/lib/constants/testIds'
 
 const CARD_TITLE = 'text-xs font-mono uppercase tracking-widest text-amber-300'
 
@@ -28,13 +30,15 @@ function TipTitle({ tip, children }) {
 export default function MarxianView() {
   const { period, mode, realTerm } = useDashboard()
 
-  const { data, isPending, isError, error, refetch } = useEnginePayload('b', { period, mode, realTerm })
+  // Source is chosen by the reader, never by data availability (H4): no 'auto'.
+  const [source, setSource] = useState('cgi_imo')
+  const { data, isPending, isError, error, refetch } = useEnginePayload('b', { period, mode, realTerm, source })
 
   const payload = data?.payload
   const kpis = payload?.kpis || []
   const matrix = payload?.matrix
   const reserveArmy = payload?.reserveArmy || []
-  const sourceMode = payload?.raw?.source_mode || 'fiscal'
+  const sourceMode = payload?.raw?.source_mode || source
 
   return (
     <div className="container mx-auto px-4 py-6">
@@ -47,12 +51,28 @@ export default function MarxianView() {
           Marxian Value Accounts
         </h1>
         <div className="flex items-center gap-2">
-          <span className={`text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-sm border ${
+          <div data-testid={MARXIAN.sourceToggle} className="flex items-center rounded-sm border border-border overflow-hidden text-[9px] font-mono uppercase tracking-wider">
+            {[
+              { id: 'cgi_imo', label: 'INDEC CGI', testId: MARXIAN.sourceCgi },
+              { id: 'fiscal', label: 'Fiscal flows (reclassified)', testId: MARXIAN.sourceFiscal },
+            ].map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                data-testid={o.testId}
+                onClick={() => setSource(o.id)}
+                className={`px-2 py-0.5 ${source === o.id ? 'bg-amber-500/15 text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <span data-testid={MARXIAN.sourceBadge} className={`text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-sm border ${
             sourceMode === 'cgi_imo'
               ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
               : 'border-slate-500/40 text-slate-400 bg-slate-500/5'
           }`}>
-            DATA: {sourceMode === 'cgi_imo' ? 'CGI-IMO (INDEC)' : 'FISCAL'}
+            DATA: {sourceMode === 'cgi_imo' ? 'CGI-IMO (INDEC)' : 'FISCAL FLOWS RECLASSIFIED'}
           </span>
           <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-500">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 blink" />

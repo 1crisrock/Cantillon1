@@ -8,7 +8,8 @@ const execFileAsync = promisify(execFile)
 const APPS = ['a', 'b', 'c', 'all']
 const PERIODS = ['kirchner', 'macri', 'fernandez', 'milei', 'all']
 const MODES = ['nominal', 'usd']
-const SOURCES = ['fiscal', 'cgi_imo', 'auto']
+// App B value source. No 'auto' (H4): the screen's definition never switches with data availability.
+const SOURCES = ['cgi_imo', 'fiscal']
 
 function json(data, status = 200) {
   return NextResponse.json(data, {
@@ -34,7 +35,7 @@ function infoDoc() {
       mode: 'nominal | usd (default nominal)',
       accumulation_rate: '0..1, App C surplus reinvestment share (default 0.5)',
       real_term: '0..100, real-term rescale percent (default 100)',
-      source: 'fiscal | cgi_imo | auto (App B value source, default auto)',
+      source: 'cgi_imo | fiscal (App B value source, default cgi_imo; fiscal = budget flows reclassified)',
       imb_alpha: '0..1, IMB split share to v (App B, default 0.5)',
     },
   })
@@ -58,7 +59,7 @@ export async function GET(request, { params }) {
   const rate = Number(rateRaw)
   const realTermRaw = search.get('real_term') ?? '100'
   const realTerm = Number(realTermRaw)
-  const source = search.get('source') || 'auto'
+  const source = search.get('source') || 'cgi_imo'
   const imbAlphaRaw = search.get('imb_alpha') || '0.5'
   const imbAlpha = Number(imbAlphaRaw)
 
