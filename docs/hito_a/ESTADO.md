@@ -160,7 +160,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Queda para C7 completo: `--app cuenta`, errores estructurados, `kpi()` con `status/requires/coverage`, validación en un solo lugar (H22).
 - Visto al pasar, sin tocar: `marxian_metrics` (bloque EIR por trimestre) usa `row.get("eir_total", 0)` (regla 3). Para C10.
 
-**Plan de cobertura del feedback de Pablo:** `07_plan_feedback_pablo.md` (16-dic). Propone una tarea nueva, C9.1: auditar App A (índices observados vs modelados).
+**Plan de cobertura del feedback de Pablo:** `07_plan_feedback_pablo.md` (16-dic). La auditoría de App A (índices observados vs modelados, O4d) **queda fuera del Hito A** (Pablo, 17-dic): pasa a CT 5.
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
