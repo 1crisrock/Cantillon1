@@ -1,9 +1,9 @@
 # D1a — Reparto convencional del ingreso mixto
 
-- **Estado:** propuesta
-- **Fecha:** —
+- **Estado:** aprobada
+- **Fecha:** 17-dic-2026
 - **Decidieron:** Pablo, Cristian
-- **Aprobación registrada:** —
+- **Aprobación registrada:** Pablo por WhatsApp (17-dic-2026), transcripto por Cristian
 
 ## Pregunta
 ¿Qué parte del ingreso mixto bruto (IMB) se trata como remuneración del trabajo en la capa **convencional** (participación laboral ajustada)?
@@ -19,7 +19,11 @@ Origen: `00_contexto.md` (tabla de decisiones y «Regla de D1a»); IMD-6 en Line
 - Escenarios α ∈ {0; 0,5; 1} (fracción fija del IMB a trabajo) como **sensibilidad**, no como método.
 
 ## Decisión
-<sin decidir>
+**(a) Salario equivalente por hora y por rama, con tope en el IMB de la rama**, como método de la participación laboral ajustada.
+Los escenarios **α ∈ {0; 0,5; 1}** se muestran como **sensibilidad**, no como método.
+
+Nota de la aprobación: la tabla del paso 4 de la devolución de Pablo marcaba D1 «decidida» con base α. Consultado el 17-dic, Pablo
+confirmó salario equivalente como método y α como sensibilidad; esta ficha resuelve esa discrepancia. Casos límite y cobertura: ficha Q8.
 
 ## Fundamento / evidencia
 Cálculo exploratorio con los datos congelados (`serie_cgi_10_26.xls`, 2024-T1, millones de pesos anualizados; **no es la cuenta**, la cuenta la calcula el motor en C6):

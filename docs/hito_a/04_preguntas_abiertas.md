@@ -10,7 +10,7 @@
 | Q6 | ¿Hay un anexo `sh_VBP_VAB` más reciente que el de diciembre de 2024? Sin la misma versión que el CSV, `entre_fuentes` falla y CI queda bloqueado | Buscar en el sitio del INDEC la última edición; congelarla | Cristian | `entre_fuentes`, CI |
 | — | Cómo tratar el VBP, que solo es anual (regla 5) | **Resuelta** (2026-12-14): capa de producción en base anual 2024. Ver [ficha VBP](decisiones/VBP_vbp_solo_anual.md) | Ambos | CI |
 | Q7 | ¿El CSV 323.1 trae todas las ramas A–P y «Sin distribuir»? ¿Con qué nombres de columna? | Listar el encabezado del CSV descargado | Cristian | C4, C6 |
-| Q8 | Política de cobertura parcial de `IMB_trabajo` (ramas con IMB negativo u horas nulas) | Opciones: indicador `parcial` con % de cobertura, o `no_disponible` si < umbral. Decidir umbral | Pablo | C6 |
+| Q8 | Política de cobertura parcial de `IMB_trabajo` (ramas con IMB negativo u horas nulas) | **Resuelta (17-dic, [ficha Q8](decisiones/Q8_cobertura_imb_trabajo.md)):** siempre `parcial` con % de cobertura (VAB de las ramas calculadas), sin umbral | Pablo | C6 |
 | Q9 | ¿El motor soporta solo 2024-T1 o cualquier trimestre del CSV en la capa convencional? | **Resuelta** (2026-12-15): (b). Ver [ficha Q9](decisiones/Q9_alcance_temporal.md) | Ambos | C9 |
 | Q10 | Formato de trimestre: la especificación usa `2024-T1`, el código `2024-Q1` | **Resuelta** (2026-12-15): `2024-T1` en todos lados. Ver [ficha Q10](decisiones/Q10_formato_trimestre.md) | Cristian | C5 |
 | Q11 | ¿Se elimina `quarterly_decomposition` (serie modelada) o se conserva rotulada «ilustrativa»? | Decisión de producto | Ambos | C10 |
