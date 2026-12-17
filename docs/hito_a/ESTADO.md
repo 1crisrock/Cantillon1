@@ -86,6 +86,18 @@
 - PR #3 adopta el criterio de «Del excedente al atesoramiento» §5.3 (los flujos fiscales no son c, v, s) para App C. Si D3 decide otra cosa, revisarlo.
 - Producción en Emergent no tiene Python: los motores solo corren en preview. Escalado a la plataforma; plan B: servir resultados precalculados.
 
+## D1a y Q8 aprobadas (17-dic-2026, Pablo por WhatsApp)
+- **D1a (a):** salario equivalente por hora y por rama con tope en el IMB; α ∈ {0; 0,5; 1} como sensibilidad. Resuelve la discrepancia
+  con la tabla del paso 4 de la devolución (D1 «decidida» con α).
+- **Q8 (b) sin umbral:** total de `IMB_trabajo` y participación ajustada siempre `parcial` con % de cobertura (VAB de las ramas calculadas).
+- Contrato: `decisiones.D1a.estado: aprobada`; `IMB_trabajo.casos_limite: pendiente_por_rama` y `cobertura_total` (Q8). Revisión manual obligatoria.
+- **C6 queda bloqueado solo por la planilla de referencia de Pablo (IMD-7).**
+
+## Q5 aprobada (17-dic-2026, Pablo por WhatsApp)
+- Opción (d): contribuciones del Boletín anual de Seguridad Social 2024 de ARCA (SHA-256 `34719f82…db67`) para D6, con correspondencia
+  CLAE rev. 4 → ClaNAE-97 y rótulo de cobertura SIPA. **No bloquea el Hito A.** Fichas pendientes para el Hito B: correspondencia y meses.
+- C6 quedaba bloqueado por D1a y la planilla; D1a se aprobó el mismo día (ver arriba).
+
 ## Decisiones del 15-dic-2026 (Pablo por WhatsApp)
 - **Aprobadas:** Q9 (b), Q10 (a), Q12 (a), MN (c), Q15 (b, con tooltip). Fichas en `decisiones/`.
 - **Q4 sin datos:** no hay horas ni puestos por rama. Consecuencia: `IMB_trabajo` (D1a, `salario_equivalente_hora`) no se puede calcular,

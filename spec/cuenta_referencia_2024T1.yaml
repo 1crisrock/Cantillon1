@@ -132,7 +132,8 @@ variables:
     temporalidad: anualizado
     ambito: rama
     agregado: suma_de_ramas               # el mínimo NO se reaplica al total
-    casos_limite: pendiente_de_regla_o_cobertura   # IMB<0, horas nulas o faltantes: nunca 0
+    casos_limite: pendiente_por_rama      # IMB<0, horas nulas o faltantes: la rama queda pendiente, nunca 0
+    cobertura_total: {regla: parcial_con_porcentaje, medida: participacion_vab_ramas_calculadas, umbral: ninguno, ficha: Q8}
 
 controles:
   carga_cgi:
@@ -162,7 +163,7 @@ controles:
     exige: [codigo_de_rama, correspondencia_explicita]
 
 decisiones:
-  D1a: {estado: propuesta, base: salario_equivalente_hora, alternativas: [por_puesto, rendimiento_imputado], escenarios: {alpha: [0, 0.5, 1]}}
+  D1a: {estado: aprobada, ficha: D1a, base: salario_equivalente_hora, alternativas: [por_puesto, rendimiento_imputado], escenarios: {alpha: [0, 0.5, 1]}}
   D1b: {estado: pendiente}
   D2:  {estado: pendiente, provisoria: shaikh_tonak}
   D3:  {estado: pendiente}
