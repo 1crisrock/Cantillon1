@@ -320,7 +320,8 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
         }
     else:
         matrix = {"kind": "no_disponible", "columns": [], "unit": unit, "rows": [],
-                  "nota": report.get("quarterly_nota") or "no quarterly series available"}
+                  "nota": report.get("quarterly_nota") or report.get("convencional_nota")
+                  or "no quarterly series available"}
 
     return {"charts": charts, "kpis": kpis, "matrix": matrix,
             "reserveArmy": reserve_army, "sankey": sankey, "raw": report,

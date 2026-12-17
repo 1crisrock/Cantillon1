@@ -934,7 +934,7 @@
   },
   "period": "milei",
   "real_term": 100,
-  "source": "auto",
+  "source": "cgi_imo",
   "warnings": [
     {
       "error": "RuntimeError: COU no disponible (golden T14)",

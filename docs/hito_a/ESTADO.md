@@ -163,6 +163,15 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   - Queda para C8 completo: consumir `python.cuenta`, `trace`, checks de hash y `entre_fuentes`, α ∈ {0; 0,5; 1}.
 - Tests: 127 en `tests/cuenta`. `tests/test_*.py`: 2 fallos de `test_cou` preexistentes (iguales en `main`).
 
+## C7.0 sin «auto» (17-dic-2026; H4)
+- `marxian_metrics.SOURCES = ("cgi_imo", "fiscal")`; default `cgi_imo` en el motor, `serve.py` y `route.js`; `auto` se rechaza.
+- Sin CGI para el período (Kirchner), `cgi_imo` **ya no pasa a fiscal en silencio**: la cuenta sale no disponible con el motivo en
+  `warnings` y en la nota de la tabla. Cobertura parcial de trimestres → warning `cobertura_parcial` (con «all»: 42 de los trimestres del período).
+- UI: selector «INDEC CGI | Fiscal flows (reclassified)» en Marxian Accounts (testIds `MARXIAN.*`); la vista fiscal solo si se elige.
+- Golden T14 `app_c` regenerado a propósito: cambia solo el eco `"source": "auto"` → `"cgi_imo"`. T16, T16b, T16c nuevos; mutaciones verificadas.
+- Queda para C7 completo: `--app cuenta`, errores estructurados, `kpi()` con `status/requires/coverage`, validación en un solo lugar (H22).
+- Visto al pasar, sin tocar: `marxian_metrics` (bloque EIR por trimestre) usa `row.get("eir_total", 0)` (regla 3). Para C10.
+
 **Plan de cobertura del feedback de Pablo:** `07_plan_feedback_pablo.md` (16-dic). Propone una tarea nueva, C9.1: auditar App A (índices observados vs modelados).
 
 ## Pendiente, en este orden

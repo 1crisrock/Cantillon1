@@ -179,3 +179,51 @@ def test_t02h_cgi_completa_no_publica_c_v_s_ni_cocientes():
     assert payload["matrix"]["kind"] == "convencional"
     assert {"c", "v", "s", "c_v"}.isdisjoint(payload["matrix"]["rows"][0])
     json.dumps(payload, allow_nan=False)
+
+
+class _SinCGI(data_loader.DataSource):
+    def cgi_imo_ts(self, period):
+        return {}
+
+    def cgi_imo_totals(self, sector="TOTAL"):
+        return None
+
+    def eph_metrics(self, period):
+        return None
+
+    def eph_quarterly(self, period):
+        return []
+
+
+def test_t16_sin_auto_no_cambia_de_fuente_en_silencio():
+    """H4 (C7 parcial): sin CGI para el período, source=cgi_imo NO pasa a fiscal: la cuenta sale
+    no disponible, con el motivo en warnings. Antes, auto y cgi_imo caían a fiscal sin aviso."""
+    ds = _SinCGI(prefer_api=False)
+    rep = mm.compute_all("kirchner", "nominal", ds, source="cgi_imo")
+    assert rep["source_mode"] == "cgi_imo"
+    assert rep["convencional"] is None
+    assert rep["decomposition"]["destination"]["c"] is None
+    assert any(w.get("fuente") == "cgi_imo" for w in rep["warnings"])
+    payload = payloads.build_app_b("kirchner", "nominal", rep, ds.fiscal_flows("kirchner", "nominal"))
+    assert payload["matrix"]["kind"] == "no_disponible"
+    assert "sin pasar a flujos fiscales" in payload["matrix"]["nota"]
+    json.dumps(payload, allow_nan=False)
+
+
+def test_t16b_auto_rechazado_y_default_cgi():
+    """H4: 'auto' ya no existe en el motor ni en el puente; el default es cgi_imo."""
+    import inspect
+    from python import serve
+    with pytest.raises(ValueError):
+        mm.compute_all("milei", "nominal", _SinCGI(prefer_api=False), source="auto")
+    assert inspect.signature(mm.compute_all).parameters["source"].default == "cgi_imo"
+    assert serve.parse_args(["--app", "b"]).source == "cgi_imo"
+    with pytest.raises(SystemExit):
+        serve.parse_args(["--app", "b", "--source", "auto"])
+
+
+def test_t16c_fiscal_solo_si_se_pide():
+    """La vista fiscal existe solo pedida explícitamente, y se rotula como flujos reclasificados."""
+    rep = mm.compute_all("kirchner", "nominal", _SinCGI(prefer_api=False), source="fiscal")
+    assert rep["source_mode"] == "fiscal"
+    assert rep["cuenta"] == "flujos_fiscales_reclasificados"
