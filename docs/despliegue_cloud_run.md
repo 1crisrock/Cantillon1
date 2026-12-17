@@ -56,12 +56,51 @@ Cloud Run cobra por uso y se apaga sin visitas (instancias mínimas en 0). La pr
 tarda unos segundos en arrancar. Cloud Build y Artifact Registry tienen capa gratuita; las imágenes viejas
 se pueden borrar desde Artifact Registry si ocupan espacio.
 
-## Alternativa por línea de comandos
+## Todo con gcloud
+
+Desde tu PC, en la raíz de una copia actualizada de `main` (`git checkout main && git pull`).
+Una sola vez: `gcloud auth login`.
+
+**1. Proyecto, APIs, permisos y primer deploy.** El ID de proyecto es único en todo Google Cloud: si
+`cantillon-tracker` está tomado, usá otro (p. ej. `cantillon-tracker-sf`).
 
 ```
-gcloud config set project cantillon-tracker
-gcloud run deploy cantillon-tracker --source . --region us-central1 \
-  --allow-unauthenticated --memory 1Gi --cpu 1 --timeout 120 --min-instances 0 --max-instances 2
+gcloud billing accounts list                      # copiá el ACCOUNT_ID de la cuenta de Socialfauna
+PROJECT=cantillon-tracker-sf BILLING=XXXXXX-XXXXXX-XXXXXX bash scripts/cloud_run_setup.sh
 ```
 
-Sirve para un deploy manual desde una copia local. El deploy continuo desde GitHub se configura en la consola (paso 3).
+El script crea el proyecto, lo vincula a la facturación, activa las APIs, crea el repositorio de imágenes,
+da permisos a la cuenta de servicio de Cloud Build y hace el primer deploy. Al final imprime la URL.
+
+**2. Alerta de presupuesto.** El monto va en la moneda de la cuenta de facturación: mirala con
+`gcloud billing accounts describe $BILLING --format='value(currencyCode)'` y ajustá `5USD` si es otra.
+
+```
+gcloud billing budgets create --billing-account=$BILLING --display-name="cantillon-tracker" \
+  --budget-amount=5USD --filter-projects=projects/$PROJECT \
+  --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
+```
+
+**3. Deploy continuo desde GitHub.** Es el único paso que pide el navegador una vez, para autorizar a Google
+a leer el repo.
+
+```
+REGION=us-central1
+NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
+gcloud projects add-iam-policy-binding $PROJECT --condition=None \
+  --member="serviceAccount:service-$NUMBER@gcp-sa-cloudbuild.iam.gserviceaccount.com" \
+  --role=roles/secretmanager.admin
+gcloud builds connections create github cantillon-gh --region=$REGION
+#   → abre el link que imprime, autorizá e instalá la app de Google Cloud Build en 1crisrock/Cantillon1
+#   → repetí el comando "describe" hasta que diga installationState: COMPLETE:
+gcloud builds connections describe cantillon-gh --region=$REGION
+gcloud builds repositories create cantillon1 --region=$REGION --connection=cantillon-gh \
+  --remote-uri=https://github.com/1crisrock/Cantillon1.git
+gcloud builds triggers create github --name=deploy-main --region=$REGION \
+  --repository=projects/$PROJECT/locations/$REGION/connections/cantillon-gh/repositories/cantillon1 \
+  --branch-pattern='^main$' --build-config=cloudbuild.yaml \
+  --service-account=projects/$PROJECT/serviceAccounts/$NUMBER-compute@developer.gserviceaccount.com
+```
+
+Desde ahí, cada merge a `main` corre `cloudbuild.yaml`: construye la imagen, la sube y publica una revisión.
+Para probar el trigger sin mergear nada: `gcloud builds triggers run deploy-main --region=$REGION --branch=main`.
