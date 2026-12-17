@@ -137,3 +137,45 @@ def test_t02g_error_lista_todos_los_faltantes():
                                      ("EBE", "2024-Q2"), ("IMB", "2024-Q2")]
         assert str(exc.value) == ("CGI-IMO: falta EBE en 2 trimestres (2024-Q1 → 2024-Q2); "
                                   "falta IMB en 2 trimestres (2024-Q1 → 2024-Q2)")
+
+
+def test_t02h_cgi_completa_no_publica_c_v_s_ni_cocientes():
+    """Feedback de Pablo, punto 3 (H3, H6): con la CGI completa, c, v, s, s/v, c/v y p′ salen None con
+    estado no_disponible; la serie trimestral modelada no se publica; la capa convencional sí, rotulada."""
+    fila = {"RTA": 40.0, "IMB": 20.0, "EBE": 43.17, "VAB_pb": 100.0, "OINS": -3.17}
+
+    class DS(data_loader.DataSource):
+        def cgi_imo_ts(self, period):
+            return {"2024-Q1": dict(fila), "2024-Q2": dict(fila)}
+
+        def cgi_imo_totals(self, sector="TOTAL"):
+            return None
+
+        def eph_metrics(self, period):
+            return None
+
+        def eph_quarterly(self, period):
+            return []
+
+    ds = DS(prefer_api=False)
+    flows = ds.fiscal_flows("milei", "nominal")
+    rep = mm._compute_cgi_imo("milei", "nominal", ds, flows, ds.timeseries("milei", "nominal"), 0.5)
+    dec = rep["decomposition"]["destination"]
+    assert (dec["c"], dec["v"], dec["s"], dec["estado"]) == (None, None, None, "no_disponible")
+    assert rep["quarterly"] == []
+    assert {k: (r["value"], r["estado"]) for k, r in rep["ratios"].items()} == {
+        k: (None, "no_disponible") for k in rep["ratios"]}
+    conv = rep["convencional"]
+    assert conv["trimestres"] == 2
+    assert conv["rta"] == 40.0                                   # promedio, no suma (H2)
+    assert conv["participacion_salarial"] == pytest.approx(0.40)
+    assert conv["participacion_laboral_ajustada_alpha"] == pytest.approx(0.50)
+    payload = payloads.build_app_b("milei", "nominal", rep, flows)
+    kp = {k["key"]: k for k in payload["kpis"]}
+    for clave in ("rate_of_surplus_value", "organic_composition", "rate_of_profit"):
+        assert kp[clave]["value"] == "Not available"
+    assert "not s" in kp["conv_ebe"]["label"]
+    assert "does not exhaust c" in kp["conv_ci"]["label"]
+    assert payload["matrix"]["kind"] == "convencional"
+    assert {"c", "v", "s", "c_v"}.isdisjoint(payload["matrix"]["rows"][0])
+    json.dumps(payload, allow_nan=False)

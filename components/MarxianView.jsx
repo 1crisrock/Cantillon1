@@ -10,7 +10,7 @@ import { useDashboard } from '@/lib/dashboard-context'
 import { KpiCard, useEnginePayload } from '@/components/PythonEngineView'
 import InfoTip from '@/components/InfoTip'
 import { MARXIAN_KPI_TIPS, MARXIAN_PANEL_TIPS } from '@/lib/constants/engineTips'
-import { OccChart, ExploitationMatrix, ReserveArmyChart } from '@/components/MarxianCharts'
+import { ConventionalTable, ReserveArmyChart } from '@/components/MarxianCharts'
 
 const CARD_TITLE = 'text-xs font-mono uppercase tracking-widest text-amber-300'
 
@@ -33,7 +33,6 @@ export default function MarxianView() {
   const payload = data?.payload
   const kpis = payload?.kpis || []
   const matrix = payload?.matrix
-  const rows = matrix?.rows || []
   const reserveArmy = payload?.reserveArmy || []
   const sourceMode = payload?.raw?.source_mode || 'fiscal'
 
@@ -62,9 +61,9 @@ export default function MarxianView() {
         </div>
       </div>
       <p className="mb-6 text-[11px] font-mono text-muted-foreground max-w-3xl">
-        c — constant capital (means of production) · v — variable capital (reproduction of labor
-        power) · s — surplus value (capture above reproduction). Ratios: s′ = s/v (exploitation),
-        q = c/v (organic composition), p′ = s/(c+v) (rate of profit).
+        Conventional account first: INDEC CGI aggregates as published, plus labeled references (intermediate
+        consumption does not exhaust c; gross operating surplus is not s). c, v, s, s′ = s/v, q = c/v and p′ show
+        «not available» until the Marxian transformation (decisions D1b–D6) is approved and built.
       </p>
 
       {isPending && (
@@ -99,35 +98,44 @@ export default function MarxianView() {
           )}
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-5">
-            {/* 1. Organic Composition of Capital (c/v) — time-series */}
+            {/* 1. Marxian categories — not available in Hito A */}
             <Card className="bg-card/40 border-border">
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2">
                   <Factory className="w-4 h-4 text-cyan-400" />
-                  <TipTitle tip={MARXIAN_PANEL_TIPS.occ}>Organic Composition of Capital · c/v</TipTitle>
+                  <TipTitle tip={MARXIAN_PANEL_TIPS.occ}>c / v / s · s′ · c/v · p′ — Not Available</TipTitle>
                 </div>
                 <div className="text-[9px] font-mono text-muted-foreground">
-                  Constant vs variable capital per quarter — rising = capital displacing labor
+                  Marxian categories are not residuals of the national accounts
                 </div>
               </CardHeader>
-              <CardContent className="pt-0">
-                <OccChart rows={rows} />
+              <CardContent className="pt-0 text-[10px] font-mono text-slate-400 leading-relaxed space-y-2">
+                <p>c needs intermediate consumption plus fixed-capital consumption (D4, D5). v and s need the productive /
+                  unproductive labor split (D2) and the treatment of mixed income (D1b), taxes (D3) and wages (D6).
+                  The rate of profit needs advanced capital (capital stock and turnover), not annual flows.</p>
+                <p className="text-slate-500">Until those decisions are approved, this tab shows the conventional account and
+                  labeled references only. Taxes and the inflation tax are never added to s: they redistribute value
+                  already produced.</p>
               </CardContent>
             </Card>
 
-            {/* 2. Rate of Exploitation (s/v) — indicator matrix */}
+            {/* 2. Conventional account by quarter (INDEC CGI) */}
             <Card className="bg-card/40 border-border">
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2">
                   <Scale className="w-4 h-4 text-amber-400" />
-                  <TipTitle tip={MARXIAN_PANEL_TIPS.exploitation}>Rate of Exploitation · s/v indicator matrix</TipTitle>
+                  <TipTitle tip={MARXIAN_PANEL_TIPS.exploitation}>
+                    {matrix?.kind === 'convencional' ? 'Conventional Account by Quarter · INDEC CGI' : 'Quarterly Series · Not Shown'}
+                  </TipTitle>
                 </div>
                 <div className="text-[9px] font-mono text-muted-foreground">
-                  Quarterly value decomposition; colored cells flag exploitation (s/v), composition (c/v) and profitability (p′)
+                  {matrix?.kind === 'convencional'
+                    ? 'Observed values: compensation, mixed income, operating surplus, other net taxes, value added'
+                    : 'Fiscal flows are per-period snapshots; the modeled quarterly path is hidden (not observed data)'}
                 </div>
               </CardHeader>
               <CardContent className="pt-0">
-                <ExploitationMatrix rows={rows} unit={matrix?.unit} />
+                <ConventionalTable matrix={matrix} />
               </CardContent>
             </Card>
           </div>
@@ -141,7 +149,9 @@ export default function MarxianView() {
                   <TipTitle tip={MARXIAN_PANEL_TIPS.reserve_army}>Relative Surplus Population · Industrial Reserve Army</TipTitle>
                 </div>
                 <div className="text-[9px] font-mono text-muted-foreground">
-                  custom index · 100 = series start · wage-pressure 0.6 · activity-slack 0.25 · inflation-lag 0.15
+                  {payload?.eph?.quarter_count
+                    ? 'EPH-based · EIR / PEA · first quarter = 100'
+                    : 'PROXY index (not EPH) · 100 = series start · wage-pressure 0.6 · activity-slack 0.25 · inflation-lag 0.15'}
                 </div>
               </div>
             </CardHeader>
@@ -196,11 +206,9 @@ export default function MarxianView() {
 
           {/* Methodology note */}
           <div className="rounded-sm border border-border/60 bg-black/20 px-3 py-2 text-[9px] font-mono text-slate-500 leading-relaxed">
-            QUARTERLY SERIES MODELED :: fiscal flows are per-period snapshots, so each quarter receives a
-            share of the period&apos;s real c/v/s totals — c by real-GDP index, v by real-wage index, s as
-            residual — preserving period totals exactly. Ratios (c/v, s/v, p′) are computed on the modeled
-            path; period KPI ratios are from the raw fiscal decomposition. REAL-TERM slider rescales levels
-            (T ARS 2024-real ⇄ constant-2024 B USD); ratios are scale-invariant.
+            {sourceMode === 'cgi_imo'
+              ? 'CONVENTIONAL ACCOUNT :: INDEC CGI (distribution 323.1). Period levels are the average of annualized quarters, never their sum. Intermediate consumption comes from the annual 2024 production account (VBP − VAB) and is a reference: it does not exhaust constant capital.'
+              : 'FISCAL FLOWS RECLASSIFIED :: budget flows grouped as «c / v / s» for comparison only. They redistribute value already produced and are not value categories; no ratios are computed on them and the modeled quarterly path is not shown.'}
           </div>
         </>
       )}

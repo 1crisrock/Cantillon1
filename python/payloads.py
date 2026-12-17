@@ -161,55 +161,72 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     else:
         scale, unit = 1.0, "T ARS (2024 real)"
 
-    # Unavailable decomposition stays None, never 0 (MissingDataError o c sin capa de producción)
+    # Feedback de Pablo (punto 3, paso 5): c, v, s y sus cocientes no se publican en el Hito A.
+    # En modo fiscal los niveles son grupos de flujos fiscales reclasificados, no categorías de valor.
     c, v, s = (None if dec.get(k) is None else round(dec[k] * scale, 2) for k in ("c", "v", "s"))
-    if c is None:
-        labels = ["v (variable)", "s (surplus)"]
-        values = [v, s]
-    else:
-        labels = ["c (constant)", "v (variable)", "s (surplus)"]
-        values = [c, v, s]
+    labels = ["c (fiscal group)", "v (fiscal group)", "s (fiscal group)"]
+    values = [c, v, s]
+    conv = report.get("convencional")
 
-    q_vals = [round(r["c"] * scale, 2) if r.get("c") is not None else None for r in quarterly]
-    v_vals = [round(r["v"] * scale, 2) for r in quarterly]
-    s_vals = [round(r["s"] * scale, 2) for r in quarterly]
-
-    traces = [
-        _bar("Value decomposition", labels, values, unit),
-        {"name": "Share", "type": "pie", "labels": labels, "values": values, "unit": "%"},
-    ]
-    if quarters:
-        traces += [
-            _scatter("Organic Composition (c/v)", quarters, [r["c_v"] for r in quarterly], "x"),
-            _scatter("Rate of Surplus Value (s/v)", quarters, [r["s_v"] for r in quarterly], "x"),
-            _scatter("Rate of Profit (p')", quarters, [r["p_prime"] for r in quarterly], "x"),
-            _scatter("Reserve Army Index", [x["q"] for x in reserve_army], [x["value"] for x in reserve_army], "idx"),
-        ]
+    traces = []
+    if source_mode != "cgi_imo" and c is not None:
+        traces = [_bar("Fiscal flows reclassified (not c, v, s)", labels, values, unit)]
+    if conv:
+        filas = conv["trimestral"]
+        traces.append(_scatter("Wage share (RTA / VAB)", [r["q"] for r in filas],
+                               [r["participacion_salarial"] for r in filas], "share"))
+    traces.append(_scatter("Reserve Army Index", [x["q"] for x in reserve_army], [x["value"] for x in reserve_army], "idx"))
     charts = {
-        "x": quarters or labels,
+        "x": [r["q"] for r in conv["trimestral"]] if conv else labels,
         "traces": traces,
-        "layout_hint": {"title": f"Marxian value accounts — {period}", "xaxis": "Quarter"},
+        "layout_hint": {"title": f"Conventional account (INDEC CGI) — {period}" if conv
+                        else f"Fiscal flows reclassified — {period}", "xaxis": "Quarter"},
     }
 
     ra_latest = reserve_army[-1]["value"] if reserve_army else None
-    base = f" · {dec['base']}" if dec.get("base") else ""
+    ra_es_eph = bool(report.get("eph")) and bool((report.get("eph") or {}).get("quarter_count"))
+    na = "Not available"
     kpis = [
-        kpi("rate_of_surplus_value", "Rate of Surplus Value (s')", srv["value"], "x",
-            TONE_AMBER if (srv["value"] or 0) > 1 else TONE_GREEN, "s' = s / v" + base),
-        kpi("organic_composition", "Organic Composition (c/v)", occ["value"], "x",
-            TONE_NEUTRAL, "q = c / v" + base),
-        kpi("rate_of_profit", "Rate of Profit (p')", rop["value"], "x",
-            TONE_NEUTRAL, "p' = s / (c + v)" + base),
-        kpi("reserve_army", "Reserve Army Index", ra_latest, "idx",
-            TONE_AMBER if (ra_latest or 0) > 110 else TONE_GREEN,
-            "custom index (peak wage / peak gdp / CPI)"),
+        kpi("rate_of_surplus_value", "Rate of Surplus Value (s')", na, "", TONE_NEUTRAL,
+            f"{srv['formula']} · requires {srv.get('requiere', 'Hito B')}"),
+        kpi("organic_composition", "Organic Composition (c/v)", na, "", TONE_NEUTRAL,
+            f"{occ['formula']} · requires {occ.get('requiere', 'Hito B')}"),
+        kpi("rate_of_profit", "Rate of Profit (p')", na, "", TONE_NEUTRAL,
+            f"{rop['formula']} · requires {rop.get('requiere', 'Hito B')}"),
+        kpi("reserve_army",
+            "EIR index (EPH, first quarter = 100)" if ra_es_eph else "Reserve Army proxy index (wage/GDP/CPI — not EPH)",
+            ra_latest, "idx", TONE_NEUTRAL,
+            "EIR / PEA normalized to the first quarter" if ra_es_eph else "proxy: wage-pressure 0.6 · activity-slack 0.25 · inflation-lag 0.15"),
         kpi("c", flow_labels.get("c", "Constant Capital"), c, unit, TONE_NEUTRAL),
-        kpi("v", flow_labels.get("v", "Variable Capital"), v, unit, TONE_GREEN),
-        kpi("s", flow_labels.get("s", "Surplus Value"), s, unit, TONE_RED),
+        kpi("v", flow_labels.get("v", "Variable Capital"), v, unit, TONE_NEUTRAL),
+        kpi("s", flow_labels.get("s", "Surplus Value"), s, unit, TONE_NEUTRAL),
         kpi("source_mode", "Data Source", source_mode, "",
             TONE_GREEN if source_mode == "cgi_imo" else TONE_NEUTRAL,
             "fiscal (budget) vs cgi_imo (INDEC national accounts)"),
     ]
+
+    # Capa convencional (feedback de Pablo, paso 5): datos observados y referencias rotuladas.
+    if conv:
+        base = f"period average of annualized quarters ({conv['trimestres']} q)"
+        def nivel(x):
+            return None if x is None else round(x * scale, 2)
+        kpis += [
+            kpi("conv_rta", "Compensation of employees (RTA)", nivel(conv["rta"]), unit, TONE_GREEN, base),
+            kpi("conv_imb", "Mixed income (IMB)", nivel(conv["imb"]), unit, TONE_NEUTRAL, base),
+            kpi("conv_ebe", "Gross operating surplus (EBE) — reference, not s", nivel(conv["ebe"]), unit, TONE_NEUTRAL,
+                "gross: still contains fixed-capital consumption and taxes are not added"),
+            kpi("conv_ci", "Intermediate consumption 2024 — reference, does not exhaust c",
+                nivel(conv["ci_referencia_2024"]), unit, TONE_NEUTRAL,
+                conv["ci_rotulo"] if conv["ci_referencia_2024"] is not None else "available only for periods that include 2024"),
+            kpi("conv_part_sal", "Wage share (RTA / VAB)",
+                None if conv["participacion_salarial"] is None else round(conv["participacion_salarial"] * 100, 2), "%",
+                TONE_GREEN, "conventional indicator"),
+            kpi("conv_part_ajust", f"Adjusted labor share, α = {conv['alpha']:g} (scenario)",
+                None if conv["participacion_laboral_ajustada_alpha"] is None else round(conv["participacion_laboral_ajustada_alpha"] * 100, 2), "%",
+                TONE_NEUTRAL, "(RTA + α·IMB) / VAB — not variable capital (D1a/D1b)"),
+            kpi("conv_ebe_rta", "EBE / RTA — conventional benchmark (not s/v)", conv["benchmark_ebe_rta"], "x",
+                TONE_NEUTRAL, "gross ratio; s/v needs D2–D5"),
+        ]
 
     # CGI-IMO overlay: real INDEC national accounts data (always show if available)
     cgi_imo = report.get("cgi_imo")
@@ -280,22 +297,30 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
                 TONE_AMBER, "Desocupados que buscan hace más de 1 año"),
         ])
 
-    matrix = {
-        "columns": ["Quarter", "c", "v", "s", "c/v", "s/v", "p'"],
-        "unit": unit,
-        "rows": [
-            {
-                "q": r["q"],
-                "c": round(r["c"] * scale, 2) if r.get("c") is not None else None,
-                "v": round(r["v"] * scale, 2),
-                "s": round(r["s"] * scale, 2),
-                "c_v": r["c_v"],
-                "s_v": r["s_v"],
-                "p_prime": r["p_prime"],
-            }
-            for r in quarterly
-        ],
-    }
+    # Tabla trimestral: la capa convencional observada (CGI). La serie c/v/s modelada ya no se muestra (H6).
+    if conv:
+        matrix = {
+            "kind": "convencional",
+            "columns": [
+                {"key": "q", "label": "Quarter"},
+                {"key": "rta", "label": "RTA", "scale": True},
+                {"key": "imb", "label": "IMB", "scale": True},
+                {"key": "ebe", "label": "EBE", "scale": True},
+                {"key": "oins", "label": "OINS", "scale": True},
+                {"key": "vab", "label": "VAB", "scale": True},
+                {"key": "participacion_salarial", "label": "RTA/VAB", "pct": True},
+            ],
+            "unit": unit,
+            "nota": "INDEC CGI as published (annualized quarterly values). c, v, s not available until Hito B.",
+            "rows": [
+                {**r, **{k: (round(r[k] * scale, 2) if r.get(k) is not None else None)
+                         for k in ("rta", "imb", "ebe", "oins", "vab")}}
+                for r in conv["trimestral"]
+            ],
+        }
+    else:
+        matrix = {"kind": "no_disponible", "columns": [], "unit": unit, "rows": [],
+                  "nota": report.get("quarterly_nota") or "no quarterly series available"}
 
     return {"charts": charts, "kpis": kpis, "matrix": matrix,
             "reserveArmy": reserve_army, "sankey": sankey, "raw": report,

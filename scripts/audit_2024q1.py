@@ -99,9 +99,27 @@ def quarter_to_date(quarter: str) -> str:
     return f"{year}-{QUARTER_DATE[q]}-01"
 
 
+def _leer_congelado(clave: str) -> bytes:
+    """Fuente congelada con hash verificado contra el contrato (C4, regla 14; feedback de Pablo, objeción 4).
+
+    El backtesting ya no descarga nada: lee los mismos archivos que el motor de la cuenta.
+    """
+    from python.cuenta import contrato, fuentes
+    return fuentes.verificar(contrato.cargar(), clave).ruta.read_bytes()
+
+
+def _leer_csv() -> bytes:
+    return _leer_congelado("cgi_imo")
+
+
+def _leer_crosscheck() -> list[dict]:
+    return [json.loads(_leer_congelado(k).decode("utf-8"))
+            for k in ("crosscheck_api.serie_323_1", "crosscheck_api.serie_53_1")]
+
+
 def fetch_csv_row(quarter: str) -> dict[str, float]:
-    """Pull the quarter's economy-wide totals from the CGI-IMO CSV."""
-    raw = _http_get(CSV_URL)
+    """Pull the quarter's economy-wide totals from the frozen CGI-IMO CSV."""
+    raw = _leer_csv()
     text = raw.decode("utf-8-sig", errors="replace")
     target = quarter_to_date(quarter)
     for row in csv.DictReader(io.StringIO(text)):
@@ -117,29 +135,22 @@ def fetch_csv_row(quarter: str) -> dict[str, float]:
 
 
 def fetch_crosscheck(quarter: str) -> dict[str, float]:
-    """Independent values from the series API for the same quarter."""
-    ids = ",".join(CROSSCHECK_SERIES)
-    qs = urllib.parse.urlencode({
-        "ids": ids,
-        "limit": 10,
-        "format": "json",
-        "collapse": "quarter",
-        "start_date": quarter_to_date(quarter),
-        "end_date": quarter_to_date(quarter),
-    })
-    payload = json.loads(_http_get(f"{SERIES_API}?{qs}").decode("utf-8"))
-    rows = payload.get("data") or []
-    if not rows:
-        raise AuditError(f"series API returned no data for {quarter}")
-    values = rows[0][1:]
+    """Independent values from the frozen series-API responses for the same quarter."""
+    target = quarter_to_date(quarter)
     out: dict[str, float] = {}
-    metas = payload.get("meta") or []
-    field_metas = metas[1:] if len(metas) > 1 else []
-    for i, fm in enumerate(field_metas):
-        sid = (fm.get("field") or {}).get("id", "")
-        key = CROSSCHECK_SERIES.get(sid)
-        if key and i < len(values) and values[i] is not None:
-            out[key] = float(values[i])
+    for payload in _leer_crosscheck():
+        rows = [r for r in payload.get("data") or [] if r and r[0] == target]
+        if not rows:
+            continue
+        values = rows[0][1:]
+        field_metas = (payload.get("meta") or [])[1:]
+        for i, fm in enumerate(field_metas):
+            sid = (fm.get("field") or {}).get("id", "")
+            key = CROSSCHECK_SERIES.get(sid)
+            if key and i < len(values) and values[i] is not None:
+                out[key] = float(values[i])
+    if not out:
+        raise AuditError(f"series API congelada sin datos para {quarter}")
     return out
 
 
@@ -185,12 +196,12 @@ def run_audit(quarter: str, alpha: float) -> dict:
         return f"{x:,.2f}"
 
     # 1 — primary source -----------------------------------------------------
-    log.append(f"[1/7] FUENTE PRIMARIA :: descargando CGI-IMO 323.1 (INDEC / datos.gob.ar)…")
+    log.append(f"[1/6] FUENTE PRIMARIA :: CGI-IMO 323.1 congelado (data/congelado/cgi_323_1.csv, SHA-256 verificado)")
     row = fetch_csv_row(quarter)
     vab, rta = row["VAB_pb"], row["RTA"]
     imb, otros_imp, ebe = row["IMB"], row["OTROS_IMP"], row["EBE"]
     log.append(
-        f"[2/7] FUENTE PRIMARIA :: {quarter} aislado de los microdatos CGI — "
+        f"[2/6] FUENTE PRIMARIA :: {quarter} tal como lo publica la CGI — "
         f"VAB={fmt(vab)} RTA={fmt(rta)} IMB={fmt(imb)} OTROS_IMP={fmt(otros_imp)} EBE={fmt(ebe)} M ARS"
     )
     check("csv_row", f"Fila {quarter} en CSV primario 323.1", "presente",
@@ -225,7 +236,7 @@ def run_audit(quarter: str, alpha: float) -> dict:
         check("benchmark_ebe_rta", "EBE/RTA == EBE_PCT/RTA_PCT (series 53.1)",
               f"{bench_api:.6f}", f"{ebe / rta:.6f}", bench_ok)
         log.append(
-            f"[3/7] CROSS-CHECK API :: VAB/RTA de la serie 323.1 y % PIB (53.1) coinciden "
+            f"[3/6] CROSS-CHECK API :: VAB/RTA de la serie 323.1 y % del VAB (53.1), respuestas congeladas, coinciden "
             f"con el CSV — Δ rel ≤ {SERIES_REL_TOL:g} → OK"
         )
     else:
@@ -237,7 +248,7 @@ def run_audit(quarter: str, alpha: float) -> dict:
             ("benchmark_ebe_rta", "EBE/RTA == EBE_PCT/RTA_PCT (series 53.1)"),
         ):
             check(cid, label, "—", "—", False, warn=True, detail=api_error)
-        log.append(f"[3/7] CROSS-CHECK API :: no disponible ({api_error}) — se marca WARN")
+        log.append(f"[3/6] CROSS-CHECK API :: no disponible ({api_error}) — se marca WARN")
 
     # 3 — accounting closure --------------------------------------------------
     closure = rta + imb + otros_imp + ebe
@@ -247,42 +258,24 @@ def run_audit(quarter: str, alpha: float) -> dict:
     check("identity_closure", f"VAB = RTA + IMB + OTROS_IMP + EBE ({quarter})",
           "residuo ≤ 0.01 %", f"{residual_pct:.6f} %", closure_ok)
     log.append(
-        f"[4/7] CIERRE CONTABLE  :: VAB = RTA + IMB + OTROS_IMP + EBE → residuo "
+        f"[4/6] CIERRE CONTABLE  :: VAB = RTA + IMB + OTROS_IMP + EBE → residuo "
         f"{fmt(residual)} M ARS ({residual_pct:.6f} %) {'OK' if closure_ok else 'FAIL'}"
     )
 
-    # 4 — depuración: EBE as published, taxes/inflation NOT added -------------
-    v = rta + alpha * imb
-    s = ebe + (1.0 - alpha) * imb
-    c = vab - v - s
-    log.append(
-        f"[5/7] DEPURACIÓN RTA   :: v = RTA + {alpha:.2f}·IMB = {fmt(v)} M ARS"
-    )
-    log.append(
-        f"[6/7] DEPURACIÓN EBE   :: s = EBE + {1 - alpha:.2f}·IMB = {fmt(s)} M ARS "
-        f"— EBE publicado, sin suma de impuestos/inflación"
-    )
-
-    # 5 — identities + benchmark ----------------------------------------------
-    identity = c + v + s
-    id_residual = vab - identity
-    id_pct = abs(id_residual) / abs(vab) * 100.0 if vab else float("inf")
-    id_ok = id_pct <= IDENTITY_PCT_TOL
-    check("identity_value", "c + v + s = VAB", "residuo ≤ 0.01 %",
-          f"{id_pct:.6f} %", id_ok)
-
-    s_v = _ratio(s, v)
-    c_v = _ratio(c, v)
-    p_prime = _ratio(s, c + v)
+    # 4 — capa convencional (feedback de Pablo, paso 5) ------------------------
+    # c, v, s y sus cocientes no se calculan: c no es el residuo del VAB (H3/H17), v no es RTA + α·IMB y
+    # c + v + s = VAB era una tautología (H16). Se publican la cuenta convencional y referencias rotuladas.
+    participacion_salarial = _ratio(rta, vab)
+    participacion_ajustada = _ratio(rta + alpha * imb, vab)
     ebe_rta = _ratio(ebe, rta)
-    ratio_ok = id_ok and v != 0 and closure_ok
-    check("ratio_sv", "Ratio benchmark s/v consistente (identidades OK)",
-          "ok", _fmt4(s_v), ratio_ok)
-
     log.append(
-        f"[7/7] IDENTIDADES      :: c + v + s = VAB (residuo {fmt(id_residual)} M ARS "
-        f"→ {'OK' if id_ok else 'FAIL'}) · s/v = {_fmt4(s_v)} vs EBE/RTA = {_fmt4(ebe_rta)} "
-        f"{'→ consistente' if ratio_ok else '→ REVISAR'}"
+        f"[5/6] CUENTA CONVENCIONAL :: RTA/VAB = {_fmt4(participacion_salarial)} · "
+        f"(RTA + {alpha:.2f}·IMB)/VAB = {_fmt4(participacion_ajustada)} (escenario α, no es capital variable) · "
+        f"EBE/RTA = {_fmt4(ebe_rta)} (referencia bruta, no es s/v)"
+    )
+    log.append(
+        "[6/6] CATEGORÍAS MARXISTAS :: c, v, s, s/v, c/v y p′ NO DISPONIBLES — requieren D1b–D6 "
+        "(trabajo productivo, impuestos, consumo de capital fijo) y capital adelantado"
     )
 
     status = "ok" if all(ck["status"] != "fail" for ck in checks) else "fail"
@@ -297,6 +290,7 @@ def run_audit(quarter: str, alpha: float) -> dict:
             "distribution": "323.1 (INDEC / datos.gob.ar)",
             "crosscheck": "series API 323.1 + 53.1 (INDEC / datos.gob.ar)",
             "csv_url": CSV_URL,
+            "archivo": "data/congelado/cgi_323_1.csv",
             "unit": "M ARS",
         },
         "log": log,
@@ -307,15 +301,19 @@ def run_audit(quarter: str, alpha: float) -> dict:
             "imb": round(imb, 2),
             "otros_imp": round(otros_imp, 2),
             "ebe": round(ebe, 2),
-            "v": round(v, 2),
-            "s": round(s, 2),
-            "c": round(c, 2),
-            "s_v": _round(s_v, 4),
-            "c_v": _round(c_v, 4),
-            "p_prime": _round(p_prime, 4),
+            # No disponibles en el Hito A (nunca un número): ver log [6/6].
+            "v": None,
+            "s": None,
+            "c": None,
+            "s_v": None,
+            "c_v": None,
+            "p_prime": None,
             "ebe_rta": _round(ebe_rta, 4),
-            "identity_residual": round(id_residual, 6),
-            "identity_pct": round(id_pct, 8),
+            "participacion_salarial": _round(participacion_salarial, 6),
+            "participacion_ajustada_alpha": _round(participacion_ajustada, 6),
+            # Residuo de la identidad de la CGI (VAB = RTA + IMB + OTROS_IMP + EBE), no de c + v + s.
+            "identity_residual": round(residual, 6),
+            "identity_pct": round(residual_pct, 8),
         },
         "status": status,
     }

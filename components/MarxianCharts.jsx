@@ -59,40 +59,52 @@ const ppTone = (v) =>
   v > 0 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
     : 'bg-red-500/15 text-red-400 border-red-500/40'
 
-export function ExploitationMatrix({ rows, unit }) {
-  if (!rows || rows.length === 0) return null
+// Conventional account table (INDEC CGI as published). Columns come from the payload
+// (matrix.columns): the modeled c/v/s series is no longer shown (feedback de Pablo, H6).
+export function ConventionalTable({ matrix }) {
+  const rows = matrix?.rows || []
+  const cols = matrix?.columns || []
+  if (rows.length === 0 || cols.length === 0) {
+    return (
+      <div className="text-[10px] font-mono text-slate-500 py-6 text-center">
+        {matrix?.nota || 'NO QUARTERLY SERIES'}
+      </div>
+    )
+  }
+  const cell = (c, r) => {
+    const v = r[c.key]
+    if (c.key === 'q') return v
+    if (c.pct) return v === null || v === undefined ? '—' : `${fmt(v * 100, 1)}%`
+    return fmt(v)
+  }
   return (
     <div className="relative">
       <div className="max-h-[340px] overflow-auto no-scrollbar">
         <table className="w-full border-collapse font-mono text-[10px]">
           <thead className="sticky top-0 bg-[#0a0e1a] z-10">
             <tr className="text-muted-foreground uppercase tracking-wider">
-              <th className="text-left py-1.5 pr-2 border-b border-border/60">Quarter</th>
-              <th className="text-right px-2 py-1.5 border-b border-border/60">c</th>
-              <th className="text-right px-2 py-1.5 border-b border-border/60">v</th>
-              <th className="text-right px-2 py-1.5 border-b border-border/60">s</th>
-              <th className="text-right px-2 py-1.5 border-b border-border/60">c/v</th>
-              <th className="text-right px-2 py-1.5 border-b border-border/60">s/v</th>
-              <th className="text-right px-2 py-1.5 border-b border-border/60">p′</th>
+              {cols.map((c) => (
+                <th key={c.key} className={`${c.key === 'q' ? 'text-left pr-2' : 'text-right px-2'} py-1.5 border-b border-border/60`}>
+                  {c.label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.q} className="hover:bg-muted/20 transition-colors">
-                <td className="py-1 pr-2 text-slate-300 whitespace-nowrap">{r.q}</td>
-                <td className="px-2 py-1 text-right text-slate-400 tabular">{fmt(r.c)}</td>
-                <td className="px-2 py-1 text-right text-slate-400 tabular">{fmt(r.v)}</td>
-                <td className="px-2 py-1 text-right text-slate-400 tabular">{fmt(r.s)}</td>
-                <td className={`px-2 py-1 text-right border rounded-sm tabular ${cvTone(r.c_v)}`}>{fmt(r.c_v, 2)}</td>
-                <td className={`px-2 py-1 text-right border rounded-sm tabular ${svTone(r.s_v)}`}>{fmt(r.s_v, 2)}</td>
-                <td className={`px-2 py-1 text-right border rounded-sm tabular ${ppTone(r.p_prime)}`}>{fmt(r.p_prime, 2)}</td>
+                {cols.map((c) => (
+                  <td key={c.key} className={`${c.key === 'q' ? 'pr-2 text-slate-300 whitespace-nowrap' : 'px-2 text-right text-slate-400 tabular'} py-1`}>
+                    {cell(c, r)}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <div className="mt-1.5 text-[9px] font-mono text-slate-500">
-        c/v · s/v · p′ are ratios (x) — c, v, s in {unit || 'T ARS'}. s/v &gt; 1 = exploitation beyond reproduction.
+        {matrix?.nota} Levels in {matrix?.unit || 'B ARS'}.
       </div>
     </div>
   )

@@ -369,8 +369,12 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
         "period": period,
         "mode": mode,
         "source_mode": "fiscal",
+        "cuenta": "flujos_fiscales_reclasificados",
         "decomposition": decompositions,
-        "quarterly": quarterly_decomposition(flows, series_rows),
+        # La serie trimestral modelada (interpolación por índices) no se muestra: no es un dato observado
+        # (H6; feedback de Pablo, objeción 4). Q11 decide si se elimina o se rotula «ilustrativa».
+        "quarterly": [],
+        "quarterly_nota": "serie trimestral modelada oculta: no es un dato observado (H6, Q11)",
         "reserve_army": ra,
         "eph": eph_data,
         "value_identity": {
@@ -380,18 +384,64 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
                 d["value"] for d in flows.get("destinations", [])
             )) < 0.05,
         },
+        # Los flujos fiscales redistribuyen valor ya producido: no son c, v, s (feedback de Pablo, objeción 2).
         "ratios": {
-            "rate_of_surplus_value": rate_of_surplus_value(flows),
-            "organic_composition": organic_composition(flows),
-            "rate_of_profit": rate_of_profit(flows),
+            k: {"value": None, "estado": "no_disponible", "formula": f,
+                "requiere": "datos de producción; los flujos fiscales no son c, v, s"}
+            for k, f in (("rate_of_surplus_value", "s' = s / v"), ("organic_composition", "q = c / v"),
+                         ("rate_of_profit", "p' = s / (c + v)"))
         },
         "flow_labels": {
-            "c": "constant capital (means of production)",
-            "v": "variable capital (reproduction of labor power)",
-            "s": "surplus value (capture above reproduction)",
+            "c": "fiscal flows grouped as «c» (reclassified — not constant capital)",
+            "v": "fiscal flows grouped as «v» (reclassified — not variable capital)",
+            "s": "fiscal flows grouped as «s» (reclassified — not surplus value)",
         },
         "cgi_imo": cgi_imo,
         "warnings": warnings,
+    }
+
+
+# Feedback de Pablo (punto 3 y paso 5 de la especificación): mientras no estén construidos, c, v, s y los cocientes
+# que dependen de ellos se muestran «no disponible». Lo que sí se publica es la capa convencional y sus referencias.
+REQUISITOS_MARXISTAS = {
+    "c": "consumo intermedio + desgaste del capital fijo (D4, D5)",
+    "v": "RTA de trabajo productivo (D1b, D2, D6)",
+    "s": "excedente de trabajo productivo sin duplicar impuestos ni CCF (D2, D3, D4, D5)",
+    "rate_of_surplus_value": "s y v (Hito B)",
+    "organic_composition": "c y v (Hito B)",
+    "rate_of_profit": "s y capital adelantado: stock de capital y rotación (CT 4)",
+}
+
+
+def bloque_convencional(cgi_ts: dict[str, dict[str, float]], imb_alpha: float,
+                        anual: dict) -> dict:
+    """Capa convencional del período (sin interpretación marxista).
+
+    Niveles = promedio de los trimestres (valores anualizados), nunca su suma (H2).
+    Requiere que la CGI esté completa (lo verifica antes `_check_complete`).
+    """
+    qs = sorted(cgi_ts)
+    def media(k):
+        return sum(cgi_ts[q][k] for q in qs) / len(qs)
+    rta, imb, ebe, vab = media("RTA"), media("IMB"), media("EBE"), media("VAB_pb")
+    filas = []
+    for q in qs:
+        r = cgi_ts[q]
+        filas.append({"q": q, "rta": round(r["RTA"], 2), "imb": round(r["IMB"], 2), "ebe": round(r["EBE"], 2),
+                      "oins": round(r["OTROS_IMP"], 2) if r.get("OTROS_IMP") is not None else None,
+                      "vab": round(r["VAB_pb"], 2),
+                      "participacion_salarial": round(r["RTA"] / r["VAB_pb"], 4) if r["VAB_pb"] else None})
+    return {
+        "trimestres": len(qs),
+        "base": "promedio de trimestres anualizados",
+        "rta": round(rta, 2), "imb": round(imb, 2), "ebe": round(ebe, 2), "vab": round(vab, 2),
+        "participacion_salarial": round(rta / vab, 4) if vab else None,
+        "participacion_laboral_ajustada_alpha": round((rta + imb_alpha * imb) / vab, 4) if vab else None,
+        "alpha": imb_alpha,
+        "benchmark_ebe_rta": round(ebe / rta, 4) if rta else None,
+        "ci_referencia_2024": anual.get("c") if anual.get("disponible") else None,
+        "ci_rotulo": produccion.ROTULO,
+        "trimestral": filas,
     }
 
 
@@ -426,19 +476,12 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
         dec["c"] = None
         dec["c_no_disponible"] = anual["motivo"]
 
-    def _srv(d):
-        return {"value": round(d["s"] / d["v"], 3) if complete and d["v"] else None,
-                "formula": "s' = s / v", **d}
+    convencional = bloque_convencional(cgi_ts, imb_alpha, anual) if complete else None
 
-    def _occ(d):
-        ok = complete and d["c"] is not None and d["v"]
-        return {"value": round(d["c"] / d["v"], 3) if ok else None,
-                "formula": "q = c / v (c = CI)", **d}
-
-    def _rop(d):
-        ok = complete and d["c"] is not None and (d["c"] + d["v"])
-        return {"value": round(d["s"] / (d["c"] + d["v"]), 3) if ok else None,
-                "formula": "p' = s / (c + v), flujos anuales", **d}
+    def _no_disponible(clave, formula):
+        # Feedback de Pablo: no publicar cocientes sobre magnitudes no construidas (nunca un número).
+        return {"value": None, "estado": "no_disponible", "formula": formula,
+                "requiere": REQUISITOS_MARXISTAS[clave]}
 
     # Solo con el bloque anual hay componentes completos para las identidades.
     comp = dec["imComponents"] if anual["disponible"] else None
@@ -470,8 +513,13 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
         "period": period,
         "mode": mode,
         "source_mode": "cgi_imo",
-        "decomposition": {"destination": dec},
-        "quarterly": quarterly,
+        # c, v, s no se publican en el Hito A (feedback de Pablo, punto 3): nunca un número.
+        "decomposition": {"destination": {"side": "cgi_imo", "c": None, "v": None, "s": None, "total": None,
+                                          "estado": "no_disponible",
+                                          "requiere": {k: REQUISITOS_MARXISTAS[k] for k in ("c", "v", "s")},
+                                          "unclassified": []}},
+        "convencional": convencional,
+        "quarterly": [],
         "reserve_army": ra,
         "eph": eph_data,
         "value_identity": (
@@ -488,15 +536,14 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
              "nota": "c no disponible: " + anual["motivo"]}
         ),
         "ratios": {
-            "rate_of_surplus_value": _srv(dec),
-            "organic_composition": _occ(dec),
-            "rate_of_profit": _rop(dec),
+            "rate_of_surplus_value": _no_disponible("rate_of_surplus_value", "s' = s / v"),
+            "organic_composition": _no_disponible("organic_composition", "q = c / v"),
+            "rate_of_profit": _no_disponible("rate_of_profit", "p' = s / (c + v), con capital adelantado"),
         },
         "flow_labels": {
-            "c": ("constant capital = CI (VBP − VAB), " + produccion.ROTULO
-                  if anual["disponible"] else "constant capital — no disponible (VBP solo anual 2024)"),
-            "v": f"variable capital (RTA + {imb_alpha:.0%} IMB)",
-            "s": f"surplus value (EBE + {1-imb_alpha:.0%} IMB)",
+            "c": "constant capital — not available (needs CI + fixed-capital consumption)",
+            "v": "variable capital — not available (needs productive labor, D2)",
+            "s": "surplus value — not available (needs D2–D5)",
         },
         "cgi_imo": cgi_imo_totals,
         "warnings": warnings,
