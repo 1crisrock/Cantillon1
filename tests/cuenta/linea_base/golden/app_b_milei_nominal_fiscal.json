@@ -69,6 +69,8 @@
         "key": "rate_of_surplus_value",
         "label": "Rate of Surplus Value (s')",
         "note": null,
+        "requires": "datos de producción; los flujos fiscales no son c, v, s",
+        "status": "no_disponible",
         "tone": "neutral",
         "unit": "",
         "value": "Not available"
@@ -79,6 +81,8 @@
         "key": "organic_composition",
         "label": "Organic Composition (c/v)",
         "note": null,
+        "requires": "datos de producción; los flujos fiscales no son c, v, s",
+        "status": "no_disponible",
         "tone": "neutral",
         "unit": "",
         "value": "Not available"
@@ -89,6 +93,8 @@
         "key": "rate_of_profit",
         "label": "Rate of Profit (p')",
         "note": null,
+        "requires": "datos de producción; los flujos fiscales no son c, v, s",
+        "status": "no_disponible",
         "tone": "neutral",
         "unit": "",
         "value": "Not available"

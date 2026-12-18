@@ -5,11 +5,10 @@ import path from 'path'
 
 const execFileAsync = promisify(execFile)
 
-const APPS = ['a', 'b', 'c', 'all']
-const PERIODS = ['kirchner', 'macri', 'fernandez', 'milei', 'all']
-const MODES = ['nominal', 'usd']
-// App B value source. No 'auto' (H4): the screen's definition never switches with data availability.
-const SOURCES = ['cgi_imo', 'fiscal']
+// Single source of truth for allowed values, defaults and ranges (H22, C7): shared with python/serve.py.
+import PUENTE from '../../../../python/puente_contrato.json'
+
+const { apps: APPS, periods: PERIODS, modes: MODES, sources: SOURCES, defaults: D, rangos: RANGOS } = PUENTE
 
 function json(data, status = 200) {
   return NextResponse.json(data, {
@@ -25,26 +24,24 @@ function infoDoc() {
   return json({
     service: 'cantillon-python-bridge',
     engine: 'ready',
-    endpoints: ['/api/python?app=a|b|c|all', '/api/python/health'],
+    endpoints: ['/api/python?app=a|b|c|cuenta|all', '/api/python/health'],
     apps: APPS,
     periods: PERIODS,
     modes: MODES,
-    params: {
-      app: 'engine selector (default all)',
-      period: 'policy period (default milei)',
-      mode: 'nominal | usd (default nominal)',
-      accumulation_rate: '0..1, App C surplus reinvestment share (default 0.5)',
-      real_term: '0..100, real-term rescale percent (default 100)',
-      source: 'cgi_imo | fiscal (App B value source, default cgi_imo; fiscal = budget flows reclassified)',
-      imb_alpha: '0..1, IMB split share to v (App B, default 0.5)',
-    },
+    sources: SOURCES,
+    defaults: D,
+    ranges: RANGOS,
+    params: PUENTE.descripcion,
   })
 }
 
-// Runs the Python engine bridge (python/serve.py) as a subprocess.
-// python3 must be on PATH (guaranteed by the Emergent harness base image).
-// Handles /api/python (info), /api/python/health, /api/python?app=<id>,
-// and path-style /api/python/<id>.
+function invalid(mensaje) {
+  return json({ error: { tipo: 'parametros_invalidos', mensaje } }, 400)
+}
+
+// Runs the Python engine bridge (python/serve.py) as a subprocess; python3 must be on PATH
+// (the Dockerfile installs it). Handles /api/python (info), /api/python/health,
+// /api/python?app=<id> and path-style /api/python/<id>.
 export async function GET(request, { params }) {
   const p = await params
   const segments = p.path || []
@@ -53,28 +50,23 @@ export async function GET(request, { params }) {
 
   const app = search.get('app') || segments[0] || null
   if (!app || app === 'health') return infoDoc()
-  const period = search.get('period') || 'milei'
-  const mode = search.get('mode') || 'nominal'
-  const rateRaw = search.get('accumulation_rate') || '0.5'
-  const rate = Number(rateRaw)
-  const realTermRaw = search.get('real_term') ?? '100'
-  const realTerm = Number(realTermRaw)
-  const source = search.get('source') || 'cgi_imo'
-  const imbAlphaRaw = search.get('imb_alpha') || '0.5'
-  const imbAlpha = Number(imbAlphaRaw)
+  const period = search.get('period') || D.period
+  const mode = search.get('mode') || D.mode
+  const source = search.get('source') || D.source
+  const numbers = {
+    accumulation_rate: Number(search.get('accumulation_rate') ?? D.accumulation_rate),
+    real_term: Number(search.get('real_term') ?? D.real_term),
+    imb_alpha: Number(search.get('imb_alpha') ?? D.imb_alpha),
+  }
 
-  if (!APPS.includes(app)) return json({ error: `Invalid app '${app}' (use ${APPS.join('|')})` }, 400)
-  if (!PERIODS.includes(period)) return json({ error: `Invalid period '${period}'` }, 400)
-  if (!MODES.includes(mode)) return json({ error: `Invalid mode '${mode}'` }, 400)
-  if (!SOURCES.includes(source)) return json({ error: `Invalid source '${source}'` }, 400)
-  if (!Number.isFinite(rate) || rate < 0 || rate > 1) {
-    return json({ error: 'accumulation_rate must be a number in [0, 1]' }, 400)
-  }
-  if (!Number.isFinite(realTerm) || realTerm < 0 || realTerm > 100) {
-    return json({ error: 'real_term must be a number in [0, 100]' }, 400)
-  }
-  if (!Number.isFinite(imbAlpha) || imbAlpha < 0 || imbAlpha > 1) {
-    return json({ error: 'imb_alpha must be a number in [0, 1]' }, 400)
+  // Cheap early rejection with the same lists Python uses; python/serve.py validates again and is authoritative.
+  if (!APPS.includes(app)) return invalid(`app '${app}' no válida (${APPS.join('|')})`)
+  if (!PERIODS.includes(period)) return invalid(`period '${period}' no válido (${PERIODS.join('|')})`)
+  if (!MODES.includes(mode)) return invalid(`mode '${mode}' no válido (${MODES.join('|')})`)
+  if (!SOURCES.includes(source)) return invalid(`source '${source}' no válida (${SOURCES.join('|')})`)
+  for (const [name, [lo, hi]] of Object.entries(RANGOS)) {
+    const v = numbers[name]
+    if (!Number.isFinite(v) || v < lo || v > hi) return invalid(`${name} debe estar en [${lo}, ${hi}]`)
   }
 
   const cwd = path.join(process.cwd())
@@ -83,21 +75,15 @@ export async function GET(request, { params }) {
     '--app', app,
     '--period', period,
     '--mode', mode,
-    '--accumulation-rate', String(rate),
-    '--real-term', String(realTerm),
+    '--accumulation-rate', String(numbers.accumulation_rate),
+    '--real-term', String(numbers.real_term),
     '--source', source,
-    '--imb-alpha', String(imbAlpha),
+    '--imb-alpha', String(numbers.imb_alpha),
   ]
 
   try {
-    // Async spawn (NOT execFileSync): the Python engine's data_loader fetches
-    // back from this same Next server (CANTILLON_API_URL default localhost:3000/api).
-    // A synchronous spawn would block the event loop and deadlock that self-call
-    // until it times out (~15s). execFile keeps the loop free to serve it.
-    // CANTILLON_PREFER_API=0 makes the engine read the embedded dataset directly
-    // instead of making re-entrant HTTP self-calls, which (during a concurrent
-    // browser page load) could stall this response so the client fetch never
-    // resolves. The seed math mirrors the API exactly.
+    // Async spawn keeps the event loop free. CANTILLON_PREFER_API=0: the engine reads the embedded
+    // dataset directly instead of calling back into this server.
     const { stdout } = await execFileAsync('python3', args, {
       cwd,
       encoding: 'utf-8',
@@ -107,8 +93,14 @@ export async function GET(request, { params }) {
     })
     return json(JSON.parse(stdout))
   } catch (e) {
-    const detail = String(e?.stdout || e?.stderr || e?.message || e)
-    return json({ error: 'python bridge failed', message: detail }, 500)
+    // serve.py always writes one JSON document, also on failure: {"error": {tipo, mensaje, ...}}
+    // with exit code 2 (invalid parameters) or 1 (engine error). Never forward raw stdout/stderr (H22).
+    let parsed = null
+    try { parsed = JSON.parse(e?.stdout || '') } catch { parsed = null }
+    if (parsed?.error) return json(parsed, e?.code === 2 ? 400 : 500)
+    const tipo = e?.killed ? 'tiempo_agotado' : 'puente_caido'
+    console.error('python bridge failed', e?.code, String(e?.stderr || e?.message || e).slice(0, 2000))
+    return json({ error: { tipo, mensaje: 'el motor de Python no respondió con un JSON válido' } }, 500)
   }
 }
 

@@ -94,12 +94,16 @@ def test_t10_sin_nan_en_el_json(monkeypatch):
 
 
 def test_t10b_serve_rechaza_nan_sin_salida_parcial(monkeypatch, capsys):
-    """H23 (C2.4): serve.py serializa con allow_nan=False antes de escribir en stdout."""
+    """H23 (C2.4) + H22 (C7, invertido): con NaN no sale ningún dato parcial; desde C7 sale un único
+    JSON de error estructurado (código 1) en lugar de una excepción con stdout vacío."""
+    import json
     from python import serve
     monkeypatch.setattr(serve, "emit", lambda *a, **k: {"x": float("nan")})
-    with pytest.raises(ValueError):
-        serve.main(["--app", "a"])
-    assert capsys.readouterr().out == ""
+    assert serve.main(["--app", "a"]) == 1
+    out = capsys.readouterr().out
+    assert "NaN" not in out
+    err = json.loads(out)["error"]
+    assert (err["tipo"], err["clase"]) == ("error_motor", "ValueError")
 
 
 def test_t15_contrato_con_la_interfaz(monkeypatch):
