@@ -26,7 +26,11 @@ export async function fetchPayload(app, period, mode, realTerm = 100, accumulati
   )
   if (!r.ok) {
     let msg = `HTTP ${r.status}`
-    try { msg = (await r.json()).error || msg } catch { /* ignore */ }
+    try {
+      // The bridge answers {error: {tipo, mensaje}} since C7 (H22); older answers had a plain string.
+      const err = (await r.json()).error
+      msg = (typeof err === 'string' ? err : err?.mensaje && `${err.tipo}: ${err.mensaje}`) || msg
+    } catch { /* body was not JSON: keep the HTTP status message */ }
     throw new Error(msg)
   }
   return r.json()

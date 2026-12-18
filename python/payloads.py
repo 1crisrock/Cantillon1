@@ -19,10 +19,20 @@ TONE_RED = "critical"
 TONE_NEUTRAL = "neutral"
 
 
-def kpi(key, label, value, unit="", tone=TONE_NEUTRAL, formula=None, band=None, note=None):
+# Estados de un indicador que la UI sabrá pintar (C9). Sin estado = dato o cálculo corriente.
+ESTADOS_KPI = {"ok", "no_disponible", "pendiente", "bloqueado", "parcial", "escenario"}
+
+
+def kpi(key, label, value, unit="", tone=TONE_NEUTRAL, formula=None, band=None, note=None,
+        status=None, requires=None, coverage=None):
+    """Tarjeta de la UI. `status`, `requires` y `coverage` son opcionales (C7) y solo aparecen si se dan."""
     if isinstance(value, float):
         value = round(value, 2)
-    return {
+    if status is not None and status not in ESTADOS_KPI:
+        raise ValueError(f"status de KPI desconocido: {status!r}")
+    if status == "no_disponible" and value not in (None, "Not available"):
+        raise ValueError(f"{key}: un indicador no_disponible no lleva valor (regla 2)")
+    out = {
         "key": key,
         "label": label,
         "value": value,
@@ -32,6 +42,13 @@ def kpi(key, label, value, unit="", tone=TONE_NEUTRAL, formula=None, band=None, 
         "formula": formula,
         "note": note,
     }
+    if status is not None:
+        out["status"] = status
+    if requires is not None:
+        out["requires"] = requires
+    if coverage is not None:
+        out["coverage"] = coverage
+    return out
 
 
 def _pressure_tone(score: float) -> str:
@@ -190,19 +207,26 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     na = "Not available"
     kpis = [
         kpi("rate_of_surplus_value", "Rate of Surplus Value (s')", na, "", TONE_NEUTRAL,
-            f"{srv['formula']} · requires {srv.get('requiere', 'Hito B')}"),
+            f"{srv['formula']} · requires {srv.get('requiere', 'Hito B')}",
+            status="no_disponible", requires=srv.get("requiere", "Hito B")),
         kpi("organic_composition", "Organic Composition (c/v)", na, "", TONE_NEUTRAL,
-            f"{occ['formula']} · requires {occ.get('requiere', 'Hito B')}"),
+            f"{occ['formula']} · requires {occ.get('requiere', 'Hito B')}",
+            status="no_disponible", requires=occ.get("requiere", "Hito B")),
         kpi("rate_of_profit", "Rate of Profit (p')", na, "", TONE_NEUTRAL,
-            f"{rop['formula']} · requires {rop.get('requiere', 'Hito B')}"),
+            f"{rop['formula']} · requires {rop.get('requiere', 'Hito B')}",
+            status="no_disponible", requires=rop.get("requiere", "Hito B")),
         kpi("reserve_army",
             "EIR index (EPH, first quarter = 100)" if ra_es_eph else "Reserve Army proxy index (wage/GDP/CPI — not EPH)",
             ra_latest, "idx", TONE_NEUTRAL,
             "EIR / PEA normalized to the first quarter" if ra_es_eph else "proxy: wage-pressure 0.6 · activity-slack 0.25 · inflation-lag 0.15"),
-        kpi("c", flow_labels.get("c", "Constant Capital"), c, unit, TONE_NEUTRAL),
-        kpi("v", flow_labels.get("v", "Variable Capital"), v, unit, TONE_NEUTRAL),
-        kpi("s", flow_labels.get("s", "Surplus Value"), s, unit, TONE_NEUTRAL),
     ]
+    # c, v, s: en modo CGI no existen (no_disponible, con lo que requieren); en modo fiscal son grupos de flujos.
+    req_cvs = dec.get("requiere") or {}
+    for clave, valor, nombre in (("c", c, "Constant Capital"), ("v", v, "Variable Capital"), ("s", s, "Surplus Value")):
+        nd = valor is None and dec.get("estado") == "no_disponible"
+        kpis.append(kpi(clave, flow_labels.get(clave, nombre), valor, unit, TONE_NEUTRAL,
+                        status="no_disponible" if nd else None,
+                        requires=req_cvs.get(clave) if nd else None))
 
     # Capa convencional (feedback de Pablo, paso 5): datos observados y referencias rotuladas.
     if conv:
@@ -210,11 +234,15 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
         if cobertura:
             base = (f"average of the {cobertura['trimestres_cgi']} of {cobertura['trimestres_periodo']} quarters "
                     "of the period that the CGI covers (from 2016-Q1)")
+        cob = ({"trimestres_cgi": cobertura["trimestres_cgi"], "trimestres_periodo": cobertura["trimestres_periodo"]}
+               if cobertura else None)
+
         def nivel(x):
             return None if x is None else round(x * scale, 2)
         kpis += [
-            kpi("conv_rta", "Compensation of employees (RTA)", nivel(conv["rta"]), unit, TONE_GREEN, base),
-            kpi("conv_imb", "Mixed income (IMB)", nivel(conv["imb"]), unit, TONE_NEUTRAL, base),
+            kpi("conv_rta", "Compensation of employees (RTA)", nivel(conv["rta"]), unit, TONE_GREEN, base,
+                coverage=cob),
+            kpi("conv_imb", "Mixed income (IMB)", nivel(conv["imb"]), unit, TONE_NEUTRAL, base, coverage=cob),
             kpi("conv_ebe", "Gross operating surplus (EBE) — reference, not s", nivel(conv["ebe"]), unit, TONE_NEUTRAL,
                 "gross: still contains fixed-capital consumption and taxes are not added"),
             kpi("conv_ci", "Intermediate consumption 2024 — reference, does not exhaust c",
@@ -225,7 +253,7 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
                 TONE_GREEN, "conventional indicator"),
             kpi("conv_part_ajust", f"Adjusted labor share, α = {conv['alpha']:g} (scenario)",
                 None if conv["participacion_laboral_ajustada_alpha"] is None else round(conv["participacion_laboral_ajustada_alpha"] * 100, 2), "%",
-                TONE_NEUTRAL, "(RTA + α·IMB) / VAB — not variable capital (D1a/D1b)"),
+                TONE_NEUTRAL, "(RTA + α·IMB) / VAB — not variable capital (D1a/D1b)", status="escenario"),
             kpi("conv_ebe_rta", "EBE / RTA — conventional benchmark (not s/v)", conv["benchmark_ebe_rta"], "x",
                 TONE_NEUTRAL, "gross ratio; s/v needs D2–D5"),
         ]
