@@ -180,48 +180,11 @@ export default function MarxianView() {
             </CardContent>
           </Card>
 
-          {/* 4. CGI-IMO Panel — INDEC National Accounts */}
-          {payload?.raw?.cgi_imo && (
-            <Card className="bg-card/40 border-border mb-5">
-              <CardHeader className="pb-2">
-                <div className="flex items-center gap-2">
-                  <Factory className="w-4 h-4 text-emerald-400" />
-                  <CardTitle className={CARD_TITLE}>CGI-IMO · INDEC National Accounts</CardTitle>
-                </div>
-                <div className="text-[9px] font-mono text-muted-foreground">
-                  Real INDEC data: value added, labor income, mixed income, EBE, tax revenue, employment
-                </div>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  {payload.raw.cgi_imo.series?.map((s) => {
-                    const varName = s._id?.variable
-                    const label = {
-                      RTA_PCT: 'RTA % VAB',
-                      EBE_PCT: 'EBE % VAB',
-                      OTROS_IMP_PCT: 'Net Taxes % VAB',
-                      IMO_JOBS: 'IMO Jobs (thousand)',
-                    }[varName] || varName
-                    return (
-                      <div key={varName} className="rounded-sm border border-border/60 bg-black/20 px-3 py-2">
-                        <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">
-                          {label}
-                        </div>
-                        <div className="text-lg font-mono font-bold text-emerald-300">
-                          {s.latest_value != null ? Number(s.latest_value).toFixed(1) : '—'}
-                          <span className="text-[9px] text-muted-foreground ml-1">
-                            {varName.includes('PCT') ? '%' : 'k'}
-                          </span>
-                        </div>
-                        <div className="text-[8px] font-mono text-slate-500 mt-0.5">
-                          {s.count} obs · {s.min_period} → {s.max_period}
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </CardContent>
-            </Card>
+          {sourceMode === 'cgi_imo' && payload?.coverage && (
+            <div data-testid={MARXIAN.coverageNote} className="rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 mb-3 text-[9px] font-mono text-amber-300/90 leading-relaxed">
+              PARTIAL COVERAGE :: the INDEC CGI covers {payload.coverage.trimestres_cgi} of the {payload.coverage.trimestres_periodo} quarters
+              of this period (it starts in 2016-Q1). Levels and shares are averages of the covered quarters only.
+            </div>
           )}
 
           {/* Methodology note */}

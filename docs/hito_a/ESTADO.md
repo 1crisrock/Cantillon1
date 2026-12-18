@@ -180,6 +180,15 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Verificado fuera del contenedor (Docker Hub no es accesible desde la sesión): misma disposición de archivos, rutas de los motores,
   backtest y portada en 200. El build de la imagen se prueba en Cloud Build con el primer deploy.
 
+## App B sin tarjetas viejas (18-dic-2026)
+- Fuera «RTA % VAB», «EBE % VAB», «IMO Jobs» y el panel «CGI-IMO · INDEC National Accounts»: mostraban el último trimestre
+  con el mismo nombre que la cuenta del período y, sin Mongo, `cgi_imo_totals` bajaba el INDEC en vivo (regla 14). Fuera también
+  la tarjeta «Data Source» (la dice el selector).
+- Cobertura parcial a la vista: subtítulo de los niveles («average of the 42 of 94 quarters…») y aviso en pantalla (`MARXIAN.coverageNote`).
+- `reserve_army_eph` sin rellenos (regla 3): sin `eir_sobre_pea` el trimestre queda None; ya no usa la tasa de desempleo ni 0.
+- Golden T14 `app_b` regenerado a propósito: salen la tarjeta `source_mode` y `raw.cgi_imo`; entra `coverage: null`.
+  T17, T17b y T17c nuevos; mutaciones verificadas.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),

@@ -167,6 +167,8 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     labels = ["c (fiscal group)", "v (fiscal group)", "s (fiscal group)"]
     values = [c, v, s]
     conv = report.get("convencional")
+    # Cobertura de la CGI dentro del período elegido (H4): se muestra, nunca se oculta.
+    cobertura = next((w for w in report.get("warnings") or [] if w.get("aviso") == "cobertura_parcial"), None)
 
     traces = []
     if source_mode != "cgi_imo" and c is not None:
@@ -200,14 +202,14 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
         kpi("c", flow_labels.get("c", "Constant Capital"), c, unit, TONE_NEUTRAL),
         kpi("v", flow_labels.get("v", "Variable Capital"), v, unit, TONE_NEUTRAL),
         kpi("s", flow_labels.get("s", "Surplus Value"), s, unit, TONE_NEUTRAL),
-        kpi("source_mode", "Data Source", source_mode, "",
-            TONE_GREEN if source_mode == "cgi_imo" else TONE_NEUTRAL,
-            "fiscal (budget) vs cgi_imo (INDEC national accounts)"),
     ]
 
     # Capa convencional (feedback de Pablo, paso 5): datos observados y referencias rotuladas.
     if conv:
         base = f"period average of annualized quarters ({conv['trimestres']} q)"
+        if cobertura:
+            base = (f"average of the {cobertura['trimestres_cgi']} of {cobertura['trimestres_periodo']} quarters "
+                    "of the period that the CGI covers (from 2016-Q1)")
         def nivel(x):
             return None if x is None else round(x * scale, 2)
         kpis += [
@@ -227,24 +229,6 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
             kpi("conv_ebe_rta", "EBE / RTA — conventional benchmark (not s/v)", conv["benchmark_ebe_rta"], "x",
                 TONE_NEUTRAL, "gross ratio; s/v needs D2–D5"),
         ]
-
-    # CGI-IMO overlay: real INDEC national accounts data (always show if available)
-    cgi_imo = report.get("cgi_imo")
-    if cgi_imo:
-        series_list = cgi_imo.get("series", [])
-        for series in series_list:
-            var = series.get("_id", {}).get("variable")
-            val = series.get("latest_value")
-            period_range = f"{series.get('min_period', '')} → {series.get('max_period', '')}"
-            if var == "RTA_PCT" and val is not None:
-                kpis.append(kpi("cgi_rta_pct", "RTA % VAB (INDEC)", round(val, 2), "%",
-                                TONE_GREEN, f"CGI-IMO {period_range}"))
-            elif var == "EBE_PCT" and val is not None:
-                kpis.append(kpi("cgi_ebe_pct", "EBE % VAB (INDEC)", round(val, 2), "%",
-                                TONE_GREEN, f"CGI-IMO {period_range}"))
-            elif var == "IMO_JOBS" and val is not None:
-                kpis.append(kpi("cgi_imo_jobs", "IMO Jobs (INDEC)", round(val, 2), "thousand",
-                                TONE_NEUTRAL, f"CGI-IMO {period_range}"))
 
     cats = ["c", "v", "s"]
     src = flows.get("sources", [])
@@ -324,7 +308,7 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
                   or "no quarterly series available"}
 
     return {"charts": charts, "kpis": kpis, "matrix": matrix,
-            "reserveArmy": reserve_army, "sankey": sankey, "raw": report,
+            "reserveArmy": reserve_army, "sankey": sankey, "raw": report, "coverage": cobertura,
             "eph": report.get("eph")}
 
 

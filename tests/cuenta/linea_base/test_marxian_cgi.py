@@ -227,3 +227,44 @@ def test_t16c_fiscal_solo_si_se_pide():
     rep = mm.compute_all("kirchner", "nominal", _SinCGI(prefer_api=False), source="fiscal")
     assert rep["source_mode"] == "fiscal"
     assert rep["cuenta"] == "flujos_fiscales_reclasificados"
+
+
+def test_t17_sin_tarjetas_viejas_ni_descarga_en_vivo():
+    """Regla 14 y definiciones únicas: App B ya no consulta cgi_imo_totals (bajaba el INDEC en vivo y
+    mostraba otro trimestre con el mismo nombre). Tampoco queda la tarjeta «Data Source»."""
+    class DS(_SinCGI):
+        def cgi_imo_totals(self, sector="TOTAL"):
+            raise AssertionError("App B no debe pedir cgi_imo_totals")
+    ds = DS(prefer_api=False)
+    rep = mm.compute_all("kirchner", "nominal", ds, source="cgi_imo")
+    assert "cgi_imo" not in rep
+    payload = payloads.build_app_b("kirchner", "nominal", rep, ds.fiscal_flows("kirchner", "nominal"))
+    claves = {k["key"] for k in payload["kpis"]}
+    assert claves.isdisjoint({"cgi_rta_pct", "cgi_ebe_pct", "cgi_imo_jobs", "source_mode"})
+
+
+def test_t17b_indice_eph_sin_rellenos():
+    """Regla 3: un trimestre sin EIR/PEA queda None (no 0, no la tasa de desempleo)."""
+    filas = [{"q": "2024-Q1", "eir_sobre_pea": 40.0, "tasa_desempleo": 7.0},
+             {"q": "2024-Q2", "tasa_desempleo": 8.0},
+             {"q": "2024-Q3", "eir_sobre_pea": 44.0}]
+    out = mm.reserve_army_eph(filas)
+    assert [r["value"] for r in out] == [100.0, None, 110.0]
+    assert out[1]["eph_raw"]["eir_total"] is None
+    assert mm.reserve_army_eph([{"q": "2024-Q1", "tasa_desempleo": 7.0}]) == []
+
+
+def test_t17c_cobertura_parcial_a_la_vista():
+    """H4: con la CGI cubriendo parte del período, el payload lo dice y el subtítulo también."""
+    fila = {"RTA": 40.0, "IMB": 20.0, "EBE": 43.17, "VAB_pb": 100.0, "OINS": -3.17}
+
+    class DS(_SinCGI):
+        def cgi_imo_ts(self, period):
+            return {"2024-Q1": dict(fila)}
+    ds = DS(prefer_api=False)
+    rep = mm.compute_all("all", "nominal", ds, source="cgi_imo")
+    payload = payloads.build_app_b("all", "nominal", rep, ds.fiscal_flows("all", "nominal"))
+    assert payload["coverage"]["trimestres_cgi"] == 1
+    assert payload["coverage"]["trimestres_periodo"] > 1
+    sub = {k["key"]: k for k in payload["kpis"]}["conv_rta"]["formula"]
+    assert "of the period that the CGI covers" in sub
