@@ -337,13 +337,6 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
     dest = decompositions["destination"]
     warnings: list[dict] = []
 
-    # CGI-IMO overlay: fetch INDEC data when available
-    cgi_imo = None
-    try:
-        cgi_imo = ds.cgi_imo_totals()
-    except Exception as e:
-        warnings.append(data_loader.error_warning("cgi_imo", e))
-
     # EPH data: prefer real microdata over proxy index
     eph_data = None
     eph_quarterly = None
@@ -389,7 +382,6 @@ def _compute_fiscal(period, mode, ds, flows, series_rows):
             "v": "fiscal flows grouped as «v» (reclassified — not variable capital)",
             "s": "fiscal flows grouped as «s» (reclassified — not surplus value)",
         },
-        "cgi_imo": cgi_imo,
         "warnings": warnings,
     }
 
@@ -487,13 +479,6 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
     vab_closure = (comp["vab"] - (comp["rta"] + comp["ebe"] + comp["imb"] + comp["otros_imp"])
                    if comp else None)
 
-    # CGI-IMO overlay for KPIs
-    cgi_imo_totals = None
-    try:
-        cgi_imo_totals = ds.cgi_imo_totals()
-    except Exception as e:
-        warnings.append(data_loader.error_warning("cgi_imo", e))
-
     # EPH data: prefer real microdata over proxy index
     eph_data = None
     eph_quarterly = None
@@ -545,7 +530,6 @@ def _compute_cgi_imo(period, mode, ds, flows, series_rows, imb_alpha):
             "v": "variable capital — not available (needs productive labor, D2)",
             "s": "surplus value — not available (needs D2–D5)",
         },
-        "cgi_imo": cgi_imo_totals,
         "warnings": warnings,
     }
 
@@ -626,42 +610,25 @@ def reserve_army_series(rows: list[dict]) -> list[dict]:
 
 
 def reserve_army_eph(eph_quarterly: list[dict]) -> list[dict]:
-    """Build reserve army index from real EPH microdata.
+    """Índice del ejército de reserva desde la EPH: EIR / PEA, 100 = primer trimestre con dato.
 
-    Uses the EIR (Ejército Industrial de Reserva) / PEA ratio as the primary
-    indicator, normalized to 100 at the series start. Falls back to
-    unemployment rate when EIR is unavailable.
-
-    Each row in eph_quarterly should have:
-      q, eir_sobre_pea (or tasa_desempleo as fallback), eir_total
+    Sin rellenos (regla 3): un trimestre sin `eir_sobre_pea` queda con valor None, nunca 0, y no se
+    reemplaza por la tasa de desempleo (es otra variable). Si ningún trimestre trae el dato, no hay índice.
     """
     if not eph_quarterly:
         return []
-    # Prefer EIR/PEA ratio; fall back to unemployment rate
-    values = []
-    for row in eph_quarterly:
-        v = row.get("eir_sobre_pea") or row.get("tasa_desempleo") or 0.0
-        values.append(v)
-
-    baseline = values[0] if values else 1.0
-    if baseline == 0:
-        baseline = 1.0
-
+    values = [row.get("eir_sobre_pea") for row in eph_quarterly]
+    baseline = next((v for v in values if v not in (None, 0)), None)
+    if baseline is None:
+        return []
+    campos = ("eir_sobre_pea", "tasa_desempleo", "tasa_informalidad",
+              "eir_total", "eir_flotante", "eir_latente", "eir_estancado")
     out = []
-    for i, row in enumerate(eph_quarterly):
-        idx = round((values[i] / baseline) * 100.0, 1) if baseline else 0.0
+    for row, v in zip(eph_quarterly, values):
         out.append({
             "q": row["q"],
-            "value": idx,
-            "eph_raw": {
-                "eir_sobre_pea": row.get("eir_sobre_pea", 0),
-                "tasa_desempleo": row.get("tasa_desempleo", 0),
-                "tasa_informalidad": row.get("tasa_informalidad", 0),
-                "eir_total": row.get("eir_total", 0),
-                "eir_flotante": row.get("eir_flotante", 0),
-                "eir_latente": row.get("eir_latente", 0),
-                "eir_estancado": row.get("eir_estancado", 0),
-            },
+            "value": None if v is None else round((v / baseline) * 100.0, 1),
+            "eph_raw": {k: row.get(k) for k in campos},
         })
     return out
 

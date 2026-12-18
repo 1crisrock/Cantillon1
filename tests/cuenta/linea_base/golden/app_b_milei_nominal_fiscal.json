@@ -60,6 +60,7 @@
         "s (fiscal group)"
       ]
     },
+    "coverage": null,
     "eph": null,
     "kpis": [
       {
@@ -131,16 +132,6 @@
         "tone": "neutral",
         "unit": "T ARS (2024 real)",
         "value": 34.9
-      },
-      {
-        "band": null,
-        "formula": "fiscal (budget) vs cgi_imo (INDEC national accounts)",
-        "key": "source_mode",
-        "label": "Data Source",
-        "note": null,
-        "tone": "neutral",
-        "unit": "",
-        "value": "fiscal"
       }
     ],
     "matrix": {
@@ -151,62 +142,6 @@
       "unit": "T ARS (2024 real)"
     },
     "raw": {
-      "cgi_imo": {
-        "dataset": "CGI-IMO",
-        "series": [
-          {
-            "_id": {
-              "sector": "TOTAL",
-              "variable": "EBE"
-            },
-            "count": 2,
-            "latest_value": 47.0,
-            "max_period": "2024-Q2",
-            "min_period": "2024-Q1"
-          },
-          {
-            "_id": {
-              "sector": "TOTAL",
-              "variable": "IMB"
-            },
-            "count": 2,
-            "latest_value": 22.0,
-            "max_period": "2024-Q2",
-            "min_period": "2024-Q1"
-          },
-          {
-            "_id": {
-              "sector": "TOTAL",
-              "variable": "OTROS_IMP"
-            },
-            "count": 2,
-            "latest_value": -3.0,
-            "max_period": "2024-Q2",
-            "min_period": "2024-Q1"
-          },
-          {
-            "_id": {
-              "sector": "TOTAL",
-              "variable": "RTA"
-            },
-            "count": 2,
-            "latest_value": 44.0,
-            "max_period": "2024-Q2",
-            "min_period": "2024-Q1"
-          },
-          {
-            "_id": {
-              "sector": "TOTAL",
-              "variable": "VAB_pb"
-            },
-            "count": 2,
-            "latest_value": 110.0,
-            "max_period": "2024-Q2",
-            "min_period": "2024-Q1"
-          }
-        ],
-        "source": "INDEC"
-      },
       "cuenta": "flujos_fiscales_reclasificados",
       "decomposition": {
         "destination": {
