@@ -104,3 +104,31 @@ gcloud builds triggers create github --name=deploy-main --region=$REGION \
 
 Desde ahí, cada merge a `main` corre `cloudbuild.yaml`: construye la imagen, la sube y publica una revisión.
 Para probar el trigger sin mergear nada: `gcloud builds triggers run deploy-main --region=$REGION --branch=main`.
+
+## Dominio corto: `imdec.ai4x.work` (Firebase Hosting)
+
+Firebase Hosting pone una dirección corta delante de Cloud Run y reenvía todo al servicio `cantillon-tracker`.
+La configuración está en `deploy/firebase/` (fuera del código de la app). Se publica una sola vez: la app sigue
+actualizándose con cada merge a `main`, porque Firebase solo reenvía.
+
+**1. Firebase en el mismo proyecto y primer deploy** (desde tu PC, en `~/Cantillon1`):
+
+```
+npm install -g firebase-tools
+firebase login
+firebase projects:addfirebase cantillon-tracker-sf
+cd deploy/firebase
+firebase deploy --only hosting
+```
+
+Al terminar queda andando en `https://cantillon-tracker-sf.web.app`.
+
+**2. Subdominio propio.** En https://console.firebase.google.com → proyecto `cantillon-tracker-sf` → *Hosting* →
+*Add custom domain* → `imdec.ai4x.work`. La consola muestra los registros DNS (uno TXT para verificar el dominio
+y los A o CNAME para el subdominio): cargarlos tal cual en el proveedor DNS de `ai4x.work`.
+El certificado HTTPS se emite solo; puede tardar desde minutos hasta 24 h.
+
+Notas:
+- Las rutas de la API responden con `Cache-Control: no-store`, así que la CDN de Firebase no guarda datos viejos.
+- Firebase corta los pedidos reenviados a Cloud Run a los 60 s; los motores tardan entre 1 y 10 s.
+- Si se cambia el nombre o la región del servicio, actualizar `deploy/firebase/firebase.json` y volver a correr `firebase deploy --only hosting`.
