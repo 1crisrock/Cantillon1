@@ -1,21 +1,19 @@
-"""Backtest audit — derive c/v/s for one quarter straight from INDEC CGI-IMO.
+"""Backtest audit — the conventional account of one quarter, from frozen INDEC sources.
 
-Validates, for a single quarter (default 2024-Q1), that the Marxian value
-categories derive from the primary INDEC source with no blind interpolation:
+For a single quarter (default 2024-Q1), reads the frozen sources (SHA-256 verified
+against the contract) and reports the conventional account as published:
 
-  primary source : CGI-IMO distribution CSV (dataset 323.1, datos.gob.ar)
-  cross-check    : series API 323.1 (VAB, RTA) + 53.1 (% of GDP) — independent path
+  primary source : CGI-IMO distribution CSV (dataset 323.1), data/congelado/cgi_323_1.csv
+  cross-check    : series API 323.1 (VAB, RTA) + 53.1, frozen responses
 
 Accounting closure (INDEC national accounts):
 
   VAB = RTA + IMB + OTROS_IMP + EBE        (exact, no residual)
 
-Value categories (IMB split alpha, default 0.5):
-
-  v = RTA + alpha · IMB
-  s = EBE + (1 - alpha) · IMB              (EBE as published — taxes/inflation
-                                             are NOT added to the EBE)
-  c = VAB - v - s                          (residual = OTROS_IMP)
+Conventional indicators: RTA/VAB, (RTA + alpha·IMB)/VAB as a scenario (alpha = sensitivity
+of D1a, not variable capital) and EBE/RTA as a gross benchmark (not s/v).
+c, v, s, s/v, c/v and p' are NOT computed (null, estado no_disponible): they need D1b–D6
+and advanced capital. Each metric carries its state in `estados`.
 
 Contract: a single JSON document on stdout, structured log inside `log`,
 no other output on stdout (logs/progress never printed bare — project
@@ -314,6 +312,16 @@ def run_audit(quarter: str, alpha: float) -> dict:
             # Residuo de la identidad de la CGI (VAB = RTA + IMB + OTROS_IMP + EBE), no de c + v + s.
             "identity_residual": round(residual, 6),
             "identity_pct": round(residual_pct, 8),
+        },
+        # Estado de cada métrica, para que la interfaz no lo infiera (C9): publicado = tal como lo
+        # publica la CGI; calculado = cociente convencional; escenario = depende de alpha;
+        # no_disponible = categoría marxista sin las decisiones que la definen.
+        "estados": {
+            **{k: "publicado" for k in ("vab", "rta", "imb", "otros_imp", "ebe")},
+            "participacion_salarial": "calculado",
+            "ebe_rta": "calculado",
+            "participacion_ajustada_alpha": "escenario",
+            **{k: "no_disponible" for k in ("c", "v", "s", "s_v", "c_v", "p_prime")},
         },
         "status": status,
     }

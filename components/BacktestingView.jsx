@@ -16,12 +16,13 @@ import { BACKTESTING } from '@/lib/constants/testIds'
 const CARD_TITLE = 'text-xs font-mono uppercase tracking-widest text-amber-300'
 const FONT_NUM = 'font-mono tabular'
 
-// Quarter range covered by the INDEC CGI-IMO distribution (2016-Q1 .. latest).
+// Quarters the contract supports for the conventional layer: those of the frozen CGI-IMO file,
+// 2016-Q1 .. 2026-Q2 (spec/cuenta_referencia_2024T1.yaml, alcance.capa_convencional).
 const QUARTERS = (() => {
   const out = []
   for (let y = 2016; y <= 2026; y++) {
     for (let q = 1; q <= 4; q++) {
-      if (y === 2026 && q > 1) break
+      if (y === 2026 && q > 2) break
       out.push(`${y}-Q${q}`)
     }
   }
@@ -122,23 +123,24 @@ export default function BacktestingView() {
   const sourceLabel = `CGI ${quarter}`
 
   const fmtPct = (n) => (n == null || Number.isNaN(n) ? '—' : `${(Number(n) * 100).toFixed(2)} %`)
-  const closureOk = checks.some((ck) => ck.id === 'identity_closure' && ck.status === 'ok')
-  const observed = metrics?.vab != null
-  // Estado: «Publicado» = valor tal como lo publica la CGI; «Calculado» = cociente convencional;
-  // «No disponible» = categoría marxista sin las decisiones que la definen (nunca un número).
+  // The state of each row comes from the payload (`estados`, C9), never inferred here.
+  const estados = result?.estados || {}
+  const est = (k) => (result ? estados[k] || 'sin_datos' : 'sin_datos')
+  const alpha = result?.alpha
   const rows = [
-    { key: 'rta', label: 'Remuneración del trabajo asalariado (RTA)', value: fmtM(metrics?.rta), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
-    { key: 'imb', label: 'Ingreso bruto mixto (IMB)', value: fmtM(metrics?.imb), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
-    { key: 'ebe', label: 'EBE (referencia, no equivale a s)', value: fmtM(metrics?.ebe), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
-    { key: 'otros', label: 'Otros impuestos netos de subsidios', value: fmtM(metrics?.otros_imp), source: sourceLabel, estado: observed ? 'publicado' : 'sin_datos' },
-    { key: 'part', label: 'Participación salarial (RTA / VAB)', value: fmtPct(metrics?.participacion_salarial), source: 'Calculado', estado: closureOk ? 'calculado' : 'sin_datos' },
-    { key: 'ajust', label: `Participación laboral ajustada (α = ${result?.alpha ?? 0.5})`, value: fmtPct(metrics?.participacion_ajustada_alpha), source: 'Escenario, no es capital variable', estado: closureOk ? 'calculado' : 'sin_datos' },
-    { key: 'ebe_rta', label: 'EBE / RTA (referencia bruta, no es s/v)', value: fmtRatio(metrics?.ebe_rta), source: 'Calculado', estado: closureOk ? 'calculado' : 'sin_datos' },
-    { key: 'cvs', label: 'c · v · s · s/v · c/v · p′', value: '—', source: 'Requiere D1b–D6 y capital adelantado', estado: 'no_disponible' },
+    { key: 'rta', label: 'Remuneración del trabajo asalariado (RTA)', value: fmtM(metrics?.rta), source: sourceLabel, estado: est('rta') },
+    { key: 'imb', label: 'Ingreso bruto mixto (IMB)', value: fmtM(metrics?.imb), source: sourceLabel, estado: est('imb') },
+    { key: 'ebe', label: 'EBE (referencia, no equivale a s)', value: fmtM(metrics?.ebe), source: sourceLabel, estado: est('ebe') },
+    { key: 'otros', label: 'Otros impuestos netos de subsidios', value: fmtM(metrics?.otros_imp), source: sourceLabel, estado: est('otros_imp') },
+    { key: 'part', label: 'Participación salarial (RTA / VAB)', value: fmtPct(metrics?.participacion_salarial), source: 'Cociente convencional', estado: est('participacion_salarial') },
+    { key: 'ajust', label: `Participación laboral ajustada (α = ${alpha ?? '—'})`, value: fmtPct(metrics?.participacion_ajustada_alpha), source: 'Escenario, no es capital variable', estado: est('participacion_ajustada_alpha') },
+    { key: 'ebe_rta', label: 'EBE / RTA (referencia bruta, no es s/v)', value: fmtRatio(metrics?.ebe_rta), source: 'Cociente convencional', estado: est('ebe_rta') },
+    { key: 'cvs', label: 'c · v · s · s/v · c/v · p′', value: '—', source: 'Requiere D1b–D6 y capital adelantado', estado: result ? est('c') : 'no_disponible' },
   ]
   const ESTADO_FILA = {
     publicado: ['value-up', '🟢 Publicado'],
     calculado: ['value-up', '🟢 Calculado'],
+    escenario: ['text-sky-300', '🔵 Escenario'],
     no_disponible: ['text-slate-400', '⚪ No disponible'],
     sin_datos: ['value-down', '🔴 Sin datos'],
   }
@@ -166,9 +168,9 @@ export default function BacktestingView() {
           >
             {isRunning ? 'AUDIT RUNNING' : result ? (allOk ? 'AUDIT OK' : 'AUDIT FAIL') : 'AUDIT IDLE'}
           </span>
-          <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-500">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 blink" />
-            {isRunning ? 'SCRIPT RUNNING' : 'BRIDGE LIVE'}
+          <div data-testid={BACKTESTING.sourceStatus} className="flex items-center gap-1.5 text-[9px] font-mono text-slate-500">
+            <span className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-amber-400 blink' : result ? 'bg-emerald-400' : 'bg-slate-500'}`} />
+            {isRunning ? 'SCRIPT RUNNING' : result ? `FROZEN SOURCE · ${result.source?.archivo || 'data/congelado'}` : 'NOT RUN YET'}
           </div>
         </div>
       </div>
@@ -220,7 +222,7 @@ export default function BacktestingView() {
               Ejecutar Auditoría / Backtest
             </button>
             <div className="text-[9px] font-mono text-slate-500 pb-1.5">
-              scripts/audit_2024q1.py · α = 0.50 (escenario de participación ajustada) · M ARS
+              scripts/audit_2024q1.py · α = {alpha ?? '—'} (escenario de participación ajustada) · M ARS
             </div>
           </div>
         </CardContent>
@@ -306,7 +308,7 @@ export default function BacktestingView() {
                     {rows.map((r) => (
                       <tr key={r.key} className="border-b border-border/40">
                         <td className="py-2 pr-2 text-slate-300">{r.label}</td>
-                        <td className={`py-2 px-2 text-right ${FONT_NUM} ${r.estado === 'no_disponible' ? 'text-slate-500' : 'text-emerald-300'}`}>{r.value}</td>
+                        <td data-testid={`${BACKTESTING.rowValue}-${r.key}`} className={`py-2 px-2 text-right ${FONT_NUM} ${r.estado === 'no_disponible' ? 'text-slate-500' : r.estado === 'escenario' ? 'text-sky-300' : 'text-emerald-300'}`}>{r.value}</td>
                         <td className="py-2 px-2 text-[9px] text-slate-500">{r.source}</td>
                         <td className="py-2 pl-2 text-right text-[10px]">
                           <span className={ESTADO_FILA[r.estado][0]}>
