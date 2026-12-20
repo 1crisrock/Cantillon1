@@ -565,9 +565,21 @@ export async function GET(request, { params }) {
   }
 }
 
+// Write endpoints (Mongo snapshots, CGI-IMO ingest) are admin-only for the public release (IMD-42):
+// they need ADMIN_TOKEN set in the environment and `Authorization: Bearer <ADMIN_TOKEN>`.
+// Without ADMIN_TOKEN they are disabled. The UI does not use them.
+function adminAllowed(request) {
+  const token = process.env.ADMIN_TOKEN
+  if (!token) return false
+  return request.headers.get('authorization') === `Bearer ${token}`
+}
+
 export async function POST(request, { params }) {
   const p = await params
   const path = (p.path || []).join('/')
+  if (!adminAllowed(request)) {
+    return json({ error: { tipo: 'no_autorizado', mensaje: 'escritura deshabilitada en la app pública' } }, 403)
+  }
 
   try {
     // Snapshot current view into MongoDB (analyst notes / bookmarks)

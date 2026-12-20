@@ -208,6 +208,10 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Apps A y C «experimental»** (IMD-43): decisión de Cristian del 20-dic (opción b). Insignia «EXP» en sus pestañas y aviso al principio
   de cada una (`ExperimentalBanner`, testIds `RELEASE.*`). La revisión de fondo de la App A sigue en IMD-40 (CT 5).
 
+- **Limpieza para producción** (IMD-42): fuera `.emergent/` y los orígenes de Emergent; sin framing de otros sitios
+  (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`), CORS solo de lectura, `nosniff` y `Referrer-Policy`. Los POST
+  (snapshots e ingest de la CGI) quedan deshabilitados salvo `ADMIN_TOKEN`. AGENTS.md al día con el deploy en Cloud Run.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),

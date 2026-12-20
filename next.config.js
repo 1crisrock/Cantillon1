@@ -1,18 +1,7 @@
 const nextConfig = {
   output: 'standalone',
-  // Allow the Emergent preview domains to request Next.js dev/internal (/_next/*)
-  // resources cross-origin. Without this, Next 15.5 rejects those requests and
-  // lazily-imported (dynamic ssr:false) view chunks never load, leaving the page
-  // body blank while the statically-bundled layout still renders.
-  allowedDevOrigins: [
-    'next-charts-build.preview.emergentagent.com',
-    'next-charts-build.cluster-5.preview.emergentcf.cloud',
-    '*.preview.emergentagent.com',
-    '*.preview.emergentcf.cloud',
-    '*.emergentagent.com',
-    '*.emergentcf.cloud',
-    'localhost:3000',
-  ],
+  // Dev server only: origins allowed to load /_next/* cross-origin (yarn dev behind a proxy).
+  allowedDevOrigins: ['localhost:3000'],
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -41,11 +30,13 @@ const nextConfig = {
       {
         source: "/(.*)",
         headers: [
-          { key: "X-Frame-Options", value: "ALLOWALL" },
-          { key: "Content-Security-Policy", value: "frame-ancestors *;" },
+          // Public release (IMD-42): no framing by other sites; read-only CORS for the public data API.
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self';" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Access-Control-Allow-Origin", value: process.env.CORS_ORIGINS || "*" },
-          { key: "Access-Control-Allow-Methods", value: "GET, POST, PUT, DELETE, OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
         ],
       },
     ];
