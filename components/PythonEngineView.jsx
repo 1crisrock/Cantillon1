@@ -86,7 +86,7 @@ export function KpiCard({ k, tip }) {
   const req = requiresText(k.requires)
   const cov = k.coverage
   const label = (
-    <div className={`flex items-center gap-1 ${tip ? 'cursor-help w-fit border-b border-dotted border-muted-foreground/40' : ''}`}>
+    <div className={`flex items-center gap-1 min-w-0 max-w-full ${tip ? 'cursor-help w-fit border-b border-dotted border-muted-foreground/40' : ''}`}>
       <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground truncate" title={k.label}>
         {k.label}
       </span>
@@ -98,7 +98,7 @@ export function KpiCard({ k, tip }) {
       <div className="absolute inset-0 grid-neon opacity-40 pointer-events-none" />
       <CardContent className="p-3 relative">
         <div className="flex items-start justify-between gap-2">
-          {tip ? <InfoTip tip={tip}>{label}</InfoTip> : label}
+          <div className="min-w-0 flex-1 overflow-hidden">{tip ? <InfoTip tip={tip}>{label}</InfoTip> : label}</div>
           {st && (
             <span data-testid={`${ENGINE.kpiStatus}-${k.key}`} className={`shrink-0 px-1.5 py-0.5 rounded-sm border text-[8px] font-mono uppercase tracking-wider ${st.cls}`}>
               {st.label}
