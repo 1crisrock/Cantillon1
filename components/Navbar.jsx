@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Landmark, Radio } from 'lucide-react'
 import { DASHBOARD_VIEWS, useDashboard } from '@/lib/dashboard-context'
+import { RELEASE } from '@/lib/constants/testIds'
 
 function useUtcClock() {
   const [tick, setTick] = useState('')
@@ -58,6 +59,7 @@ export default function Navbar() {
           {DASHBOARD_VIEWS.map((v) => (
             <button
               key={v.id}
+              data-testid={`${RELEASE.navTab}-${v.id}`}
               onClick={() => selectView(v.id)}
               className={`relative inline-flex items-center px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-all border rounded-sm ${
                 view === v.id
@@ -67,6 +69,15 @@ export default function Navbar() {
             >
               <span className="mr-1.5">{v.icon}</span>
               {v.label}
+              {v.experimental && (
+                <span
+                  data-testid={`${RELEASE.experimentalBadge}-${v.id}`}
+                  title="Experimental: outside the validated reference account"
+                  className="ml-1.5 px-1 py-px rounded-sm border border-violet-500/40 bg-violet-500/10 text-[8px] tracking-wider text-violet-300"
+                >
+                  EXP
+                </span>
+              )}
             </button>
           ))}
         </nav>

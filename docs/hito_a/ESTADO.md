@@ -201,6 +201,13 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Golden T14 `app_b` regenerado: solo agrega `status` y `requires` a los tres cocientes. T10b invertido (H22: con NaN sale un error
   estructurado en vez de una excepción). T18–T18d nuevos; mutaciones verificadas.
 
+## C9 y release público (20-dic-2026; proyecto Linear «Release público»)
+- **C9** (`5318935`, IMD-41): `KpiCard` pinta el `status` del motor (no disponible, pendiente, bloqueado, parcial, escenario), lo que
+  requiere y la cobertura (testIds `ENGINE.*`). Backtesting toma el estado de cada fila de `estados` del payload (nuevo en el audit),
+  α del resultado, sin «BRIDGE LIVE» fijo, selector hasta 2026-Q2. T15b nuevo.
+- **Apps A y C «experimental»** (IMD-43): decisión de Cristian del 20-dic (opción b). Insignia «EXP» en sus pestañas y aviso al principio
+  de cada una (`ExperimentalBanner`, testIds `RELEASE.*`). La revisión de fondo de la App A sigue en IMD-40 (CT 5).
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),
