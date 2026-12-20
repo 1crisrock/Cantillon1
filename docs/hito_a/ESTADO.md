@@ -189,6 +189,18 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Golden T14 `app_b` regenerado a propósito: salen la tarjeta `source_mode` y `raw.cgi_imo`; entra `coverage: null`.
   T17, T17b y T17c nuevos; mutaciones verificadas.
 
+## C7 puente (18-dic-2026; H22)
+- `python/puente_contrato.json`: única lista de apps, períodos, modos, fuentes, defaults y rangos. La leen `serve.py` (argparse y rangos)
+  y `route.js` (import del JSON); un test exige que las fuentes coincidan con `marxian_metrics.SOURCES`.
+- Errores estructurados: `serve.py` siempre emite un JSON, también al fallar: `{"error": {tipo, mensaje, …}}`, código 2 (parámetros) o 1
+  (motor). La ruta devuelve 400/500 con ese JSON y nunca stdout/stderr crudo. `PythonEngineView` muestra `tipo: mensaje`.
+- `--app cuenta`: contrato validado, fuentes congeladas verificadas por SHA-256 e indicadores sin valor (calculables `pendiente` hasta C6,
+  el resto `no_disponible` con lo que requieren). No calcula nada.
+- `kpi()` acepta `status`, `requires` y `coverage` (solo aparecen si se dan); rechaza un número con `no_disponible` (regla 2).
+  App B los usa en s′, c/v, p′, c, v, s, la participación ajustada (`escenario`) y los niveles con cobertura parcial.
+- Golden T14 `app_b` regenerado: solo agrega `status` y `requires` a los tres cocientes. T10b invertido (H22: con NaN sale un error
+  estructurado en vez de una excepción). T18–T18d nuevos; mutaciones verificadas.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),
