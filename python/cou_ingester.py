@@ -411,7 +411,7 @@ def build_dept_flow_matrix(supply: dict, utilization: dict) -> dict:
     }
 
 
-def build_dept_value_added(supply: dict, utilization: dict) -> dict:
+def build_dept_value_added(supply: dict, utilization: dict, filepath: Path) -> dict:
     """Compute c/v/s per department from COU data.
 
     - c (constant capital) = intermediate consumption by dept
@@ -419,7 +419,8 @@ def build_dept_value_added(supply: dict, utilization: dict) -> dict:
     - s (surplus value) = gross operating surplus + taxes (from VAB)
     """
     # VAB is in row 229 of the utilization matrix
-    wb = xlrd.open_workbook(str(Path(tempfile.gettempdir()) / "cantillon_cou" / "cou_2018.xls"))
+    # Same frozen workbook as the rest of the parse (IMD-47); it used to reopen an old /tmp download.
+    wb = xlrd.open_workbook(str(filepath))
     sheet = wb.sheet_by_name("Mat_Ut_pc_2018")
 
     # Read VAB row (row 229, 0-indexed)
@@ -493,7 +494,7 @@ def download_and_parse_cou(year: int = 2018, force: bool = False) -> dict:
 
     sector_agg = aggregate_to_sectors(utilization)
     dept_flow = build_dept_flow_matrix(supply, utilization)
-    dept_va = build_dept_value_added(supply, utilization)
+    dept_va = build_dept_value_added(supply, utilization, filepath)
 
     result = {
         "source": "INDEC",

@@ -219,6 +219,8 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   fuera del contrato del Hito A: solo App C, experimental). `cou_ingester` lo lee con su hash y no descarga.
 - Arreglado al pasar: la primera lectura del COU devolvía claves int y los VAB/VBP por departamento salían 0 hasta el segundo pedido
   (por `.get(str(d), 0)`). Ahora la primera lectura tiene la forma del caché y los faltantes son None (regla 3).
+- 21-dic: en Cloud Run la App C mostraba «COU: Not Available»: `build_dept_value_added` reabría una descarga vieja en `/tmp`. Ahora recibe
+  la ruta del archivo congelado; T19d corre sin restos en `/tmp`.
 - T19, T19b, T19c y T19d nuevos; mutaciones verificadas. Queda en `reproduction_metrics.py` `.get(dept, 0.0)` (líneas 297, 298 y 342): para C10.
 
 ## Pendiente, en este orden
