@@ -16,9 +16,10 @@ export const DASHBOARD_PERIODS = [
 ]
 
 export const DASHBOARD_VIEWS = [
-  { id: 'cantillon',     label: 'Cantillon & Fiscal',       icon: '🏛️' },
+  // experimental: published but outside the validated reference account (Hito A) — IMD-43.
+  { id: 'cantillon',     label: 'Cantillon & Fiscal',       icon: '🏛️', experimental: true },
   { id: 'marxian',       label: 'Marxian Accounts',         icon: '🛠️' },
-  { id: 'reproduction',  label: 'Fiscal Redistribution',  icon: '🔄' },
+  { id: 'reproduction',  label: 'Fiscal Redistribution',  icon: '🔄', experimental: true },
   // Icon is a React element (Navbar renders v.icon verbatim) — lucide audit shield.
   { id: 'backtest',      label: 'Backtesting',              icon: <ShieldCheck size={12} aria-hidden="true" /> },
 ]

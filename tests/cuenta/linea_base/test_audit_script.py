@@ -119,3 +119,19 @@ def test_t15_contrato_con_la_interfaz(monkeypatch):
     for ck in r["checks"]:
         assert {"id", "label", "status", "expected", "actual"} <= set(ck)
         assert ck["status"] in {"ok", "warn", "fail"}
+
+
+def test_t15b_estado_de_cada_metrica_viene_en_el_payload(monkeypatch):
+    """C9: BacktestingView pinta cada fila con `estados`, no lo infiere. Un no_disponible nunca trae número."""
+    sin_red(monkeypatch, BASE)
+    r = audit.run_audit("2024-Q1", 0.5)
+    e = r["estados"]
+    assert set(e) <= set(r["metrics"])
+    assert set(e.values()) <= {"publicado", "calculado", "escenario", "no_disponible"}
+    for k, estado in e.items():
+        if estado == "no_disponible":
+            assert r["metrics"][k] is None, k
+        else:
+            assert r["metrics"][k] is not None, k
+    assert e["participacion_ajustada_alpha"] == "escenario"
+    assert {e[k] for k in ("c", "v", "s", "s_v", "c_v", "p_prime")} == {"no_disponible"}

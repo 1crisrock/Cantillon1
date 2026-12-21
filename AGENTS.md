@@ -40,9 +40,9 @@
 
 ## Config
 
-- `next.config.js`: `output: 'standalone'`, images unoptimized, `serverExternalPackages: ['mongodb']`, permissive CORS/CSP headers.
+- `next.config.js`: `output: 'standalone'`, images unoptimized, `serverExternalPackages: ['mongodb']`; headers: no framing by other sites (`frame-ancestors 'self'`), read-only CORS (GET), `nosniff`.
 - Mongo: `MONGO_URL` env, DB `cantillon`, collections `autosync_cache`, `bcra_cache`, `snapshots`.
-- `.emergent/emergent.yml` pins the Emergent harness Docker image (`nextjs_mongo_shadcn_base_image_cloud_arm`).
+- Deploy: Google Cloud Run (`Dockerfile`, Node + Python in one container), continuous deploy from `main` via Cloud Build (`cloudbuild.yaml`); Firebase Hosting in front (`deploy/firebase/`). Guide: `docs/despliegue_cloud_run.md`. Write endpoints (POST) need `ADMIN_TOKEN`.
 - Python dependencies: `requirements.txt` contains `xlrd>=2.0.1` for COU Excel parsing.
 
 ## COU Data Integration

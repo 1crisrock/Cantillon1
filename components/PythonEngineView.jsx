@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, AlertTriangle, GitBranch, BarChart3 } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
 import InfoTip from '@/components/InfoTip'
+import { ENGINE } from '@/lib/constants/testIds'
 
 export const TONE_CLASS = {
   positive: 'value-up text-glow-up',
@@ -62,9 +63,30 @@ export function useEnginePayload(app, { period, mode, realTerm = 100, accumulati
   return { data, isPending, isError: !!error, error, refetch }
 }
 
+// The engine marks each indicator's state (C7); the card shows it, never infers it (C9).
+// No status = an observed or computed value.
+const STATUS_STYLE = {
+  ok: { label: 'OK', cls: 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10' },
+  no_disponible: { label: 'Not available', cls: 'border-slate-500/40 text-slate-400 bg-slate-500/10' },
+  pendiente: { label: 'Pending', cls: 'border-amber-500/40 text-amber-300 bg-amber-500/10' },
+  bloqueado: { label: 'Blocked', cls: 'border-red-500/40 text-red-300 bg-red-500/10' },
+  parcial: { label: 'Partial', cls: 'border-orange-500/40 text-orange-300 bg-orange-500/10' },
+  escenario: { label: 'Scenario', cls: 'border-sky-500/40 text-sky-300 bg-sky-500/10' },
+}
+
+function requiresText(req) {
+  if (req == null) return null
+  if (Array.isArray(req)) return req.join(', ')
+  return String(req)
+}
+
 export function KpiCard({ k, tip }) {
+  const st = k.status ? STATUS_STYLE[k.status] : null
+  const muted = k.status === 'no_disponible' || k.status === 'pendiente' || k.status === 'bloqueado'
+  const req = requiresText(k.requires)
+  const cov = k.coverage
   const label = (
-    <div className={`flex items-center gap-1 ${tip ? 'cursor-help w-fit border-b border-dotted border-muted-foreground/40' : ''}`}>
+    <div className={`flex items-center gap-1 min-w-0 max-w-full ${tip ? 'cursor-help w-fit border-b border-dotted border-muted-foreground/40' : ''}`}>
       <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground truncate" title={k.label}>
         {k.label}
       </span>
@@ -72,12 +94,19 @@ export function KpiCard({ k, tip }) {
     </div>
   )
   return (
-    <Card className="bg-card/50 border-border relative overflow-hidden">
+    <Card data-testid={`${ENGINE.kpiCard}-${k.key}`} data-status={k.status || 'value'} className="bg-card/50 border-border relative overflow-hidden">
       <div className="absolute inset-0 grid-neon opacity-40 pointer-events-none" />
       <CardContent className="p-3 relative">
-        {tip ? <InfoTip tip={tip}>{label}</InfoTip> : label}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 overflow-hidden">{tip ? <InfoTip tip={tip}>{label}</InfoTip> : label}</div>
+          {st && (
+            <span data-testid={`${ENGINE.kpiStatus}-${k.key}`} className={`shrink-0 px-1.5 py-0.5 rounded-sm border text-[8px] font-mono uppercase tracking-wider ${st.cls}`}>
+              {st.label}
+            </span>
+          )}
+        </div>
         <div className="mt-1 flex items-baseline gap-1.5">
-          <span className={`text-2xl font-mono font-bold tabular ${TONE_CLASS[k.tone] || 'text-slate-200'}`}>
+          <span className={`text-2xl font-mono font-bold tabular ${muted ? 'text-slate-500' : TONE_CLASS[k.tone] || 'text-slate-200'}`}>
             {typeof k.value === 'number' ? k.value.toLocaleString('en-US', { maximumFractionDigits: 2 }) : (k.value ?? 'Not available')}
           </span>
           {k.unit && k.value != null && <span className="text-[10px] font-mono text-muted-foreground">{k.unit}</span>}
@@ -88,6 +117,16 @@ export function KpiCard({ k, tip }) {
           </div>
         )}
         {k.note && <div className="mt-0.5 text-[9px] font-mono text-slate-500 leading-tight">{k.note}</div>}
+        {req && muted && !(k.formula || '').includes('requires') && (
+          <div className="mt-0.5 text-[9px] font-mono text-slate-500 truncate" title={`requires: ${req}`}>
+            requires: {req}
+          </div>
+        )}
+        {cov && (
+          <div data-testid={`${ENGINE.kpiCoverage}-${k.key}`} className="mt-0.5 text-[9px] font-mono text-orange-300/80">
+            coverage: {cov.trimestres_cgi} of {cov.trimestres_periodo} quarters
+          </div>
+        )}
       </CardContent>
     </Card>
   )

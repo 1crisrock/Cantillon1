@@ -20,6 +20,7 @@ import {
 const SankeyDiagram = dynamic(() => import('@/components/SankeyDiagram'), { ssr: false })
 
 import { REGIONAL } from '@/lib/regionalBenchmarks'
+import ExperimentalBanner from '@/components/ExperimentalBanner'
 
 // ============ TOOLTIP CONTENT LIBRARY ============
 // Concise concept lines + regional comparison bars for interpretive context
@@ -699,6 +700,13 @@ export default function CantillonDashboard() {
     <div>
       <TerminalHeader period={period} mode={mode} realTerm={realTerm} liveSync={liveSync} />
       <LiveBcraTicker data={bcraLive} loading={bcraLoading} onRefresh={refreshBcra} mode={mode} />
+      <div className="container mx-auto px-4 pt-3">
+        <ExperimentalBanner>
+          This tab is not part of the validated reference account (Hito A). Its fiscal and monetary
+          indices mix observed series with modeled ones and have not been audited yet; read them as
+          exploratory, not as measurements.
+        </ExperimentalBanner>
+      </div>
 
       {/* KPI Row */}
       <div className="container mx-auto px-4 py-4">

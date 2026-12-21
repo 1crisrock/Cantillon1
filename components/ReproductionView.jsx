@@ -17,6 +17,7 @@ import { KpiCard, useEnginePayload } from '@/components/PythonEngineView'
 import InfoTip from '@/components/InfoTip'
 import { REPRODUCTION_KPI_TIPS, REPRODUCTION_PANEL_TIPS } from '@/lib/constants/engineTips'
 import { REPRODUCTION } from '@/lib/constants/testIds'
+import ExperimentalBanner from '@/components/ExperimentalBanner'
 import SuperSankey from '@/components/SuperSankey'
 
 const CARD_TITLE = 'text-xs font-mono uppercase tracking-widest text-amber-300'
@@ -75,6 +76,13 @@ export default function ReproductionView() {
 
   return (
     <div className="container mx-auto px-4 py-6">
+      <div className="mb-4">
+        <ExperimentalBanner>
+          This tab is not part of the validated reference account (Hito A). It regroups fiscal flows
+          (reclassified, not value categories); reproduction balances need the supply-and-use tables (COU)
+          and are not built yet.
+        </ExperimentalBanner>
+      </div>
       {/* Header */}
       <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.3em] text-amber-400/80" data-testid={REPRODUCTION.engineStatus}>
         Engine {data?.engine || 'app-c'} // {period} // {mode} // real-term {realTerm}% // acc {accumulationRate}
