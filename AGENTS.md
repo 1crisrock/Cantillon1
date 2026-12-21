@@ -33,7 +33,7 @@
 - **Python package with one external dependency**: `xlrd>=2.0.1` (for Excel parsing). Install: `pip install -r requirements.txt`.
 - `data_loader.py` mirrors `route.js` normalization: API-first (`CANTILLON_API_URL`, default `localhost:3000/api`), falls back to parsing `lib/seedData.js`.
 - Engines: `cantillon_metrics.py` (App A: CMPI, FPI), `marxian_metrics.py` (App B: s/v, c/v, p'), `reproduction_metrics.py` (App C: dept I/II/III matrices, simple + expanded reproduction, Super-Sankey pipeline).
-- `cou_ingester.py` downloads and parses INDEC COU (Cuadros de Oferta y Utilización) Excel files from INDEC FTP. Provides actual economic flow data from Argentina's Supply and Use Tables for enhanced reproduction metrics.
+- `cou_ingester.py` parses the frozen INDEC COU (Cuadros de Oferta y Utilización) workbook in `data/congelado/`. Provides actual economic flow data from Argentina's Supply and Use Tables for enhanced reproduction metrics.
 - `serve.py` is the CLI bridge: `python3 -m python.serve --app a|b|c|all --period <id> --mode nominal|usd [--accumulation-rate 0..1]` → single JSON doc on stdout.
 - `payloads.py` shapes engine output into `{charts, kpis, sankey, raw}` (Plotly arrays, Bloomberg-style KPI grid, Sankey matrices).
 - **API exposure**: `GET /api/python?app=a|b|c|all&period=milei&mode=nominal&accumulation_rate=0.5` (route in `app/api/python/[[...path]]/route.js`) spawns the bridge. `GET /api/python` (no selector) and `GET /api/python/health` return the info/health doc; path-style `/api/python/<id>` also works. Requires `python3` on PATH.
@@ -48,8 +48,8 @@
 ## COU Data Integration
 
 - **Source**: INDEC COU 2018 (Cuadros de Oferta y Utilización) - Argentina's Supply and Use Tables
-- **File**: `python/cou_ingester.py` downloads Excel from `https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_08_21.xls`
-- **Cache**: Parsed data cached to `/tmp/cantillon_cou/cou_2018.json`
+- **File**: frozen at `data/congelado/sh_cou_08_21.xls` (SHA-256 in `manifest.json`; origin `https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_08_21.xls`). `python/cou_ingester.py` reads it and never downloads (regla 14, IMD-47)
+- **Cache**: Parsed data cached to `/tmp/cantillon_cou/cou_2018_<sha12>.json`
 - **Usage**: `reproduction_metrics.py` loads COU data to enhance department flow analysis with actual economic inter-sector flows
 - **Fallback**: If COU unavailable, falls back to hardcoded fiscal flow assignments
 

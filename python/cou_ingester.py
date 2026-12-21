@@ -125,23 +125,27 @@ def _classify_ciiu(code_str: str) -> tuple[str, int]:
 # --------------------------------------------------------------------------- #
 # Excel download
 # --------------------------------------------------------------------------- #
+ROOT = Path(__file__).resolve().parent.parent
+CONGELADO = ROOT / "data" / "congelado"
+
+
 def download_cou_file(year: int = 2018, force: bool = False) -> Path:
-    """Download COU Excel from INDEC FTP, cache to /tmp."""
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    cached = CACHE_DIR / f"cou_{year}.xls"
-    if cached.exists() and not force:
-        return cached
-    url = COU_URL
-    req = urllib.request.Request(url, headers={
-        "User-Agent": "CantillonTracker/1.0",
-    })
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            data = resp.read()
-        cached.write_bytes(data)
-        return cached
-    except urllib.error.URLError as e:
-        raise RuntimeError(f"Failed to download COU from {url}: {e}") from e
+    """Return the frozen COU workbook (data/congelado/sh_cou_08_21.xls), SHA-256 checked.
+
+    Name kept for callers. Nothing is downloaded any more (regla 14, IMD-47): the file was frozen
+    with scripts/congelar_fuentes.py and its hash lives in data/congelado/manifest.json.
+    `force` is accepted and ignored.
+    """
+    import hashlib
+    if year != 2018:
+        raise ValueError(f"solo está congelado el COU 2018, no {year}")
+    manifiesto = json.loads((CONGELADO / "manifest.json").read_text(encoding="utf-8"))
+    entrada = manifiesto["fuentes"]["cou_2018"]
+    ruta = CONGELADO / entrada["archivo"]
+    real = hashlib.sha256(ruta.read_bytes()).hexdigest()
+    if real != entrada["sha256"]:
+        raise RuntimeError(f"COU congelado: SHA-256 {real[:12]}… no coincide con el manifiesto {entrada['sha256'][:12]}…")
+    return ruta
 
 
 # --------------------------------------------------------------------------- #
@@ -478,11 +482,12 @@ def download_and_parse_cou(year: int = 2018, force: bool = False) -> dict:
     if xlrd is None:
         raise ImportError("xlrd is required for COU parsing. Install: pip install xlrd>=2.0.1")
 
-    # Check cache first
-    if CACHE_FILE.exists() and not force:
-        return json.loads(CACHE_FILE.read_text(encoding="utf-8"))
-
     filepath = download_cou_file(year, force)
+    # Cache keyed by the frozen file's hash: a different file never reuses an old parse.
+    cache = CACHE_DIR / f"cou_{year}_{json.loads((CONGELADO / 'manifest.json').read_text(encoding='utf-8'))['fuentes']['cou_2018']['sha256'][:12]}.json"
+    if cache.exists() and not force:
+        return json.loads(cache.read_text(encoding="utf-8"))
+
     supply = parse_supply_matrix(filepath)
     utilization = parse_utilization_matrix(filepath)
 
@@ -503,9 +508,11 @@ def download_and_parse_cou(year: int = 2018, force: bool = False) -> dict:
 
     # Cache result
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    CACHE_FILE.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    return result
+    texto = json.dumps(result, ensure_ascii=False, indent=2)
+    cache.write_text(texto, encoding="utf-8")
+    # Same shape on the first call as on cached calls (JSON keys are strings): callers look up
+    # departments by "1", "2", "3", and int keys would silently miss them.
+    return json.loads(texto)
 
 
 def main() -> None:
