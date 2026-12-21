@@ -22,6 +22,7 @@ export const DASHBOARD_VIEWS = [
   { id: 'reproduction',  label: 'Fiscal Redistribution',  icon: '🔄', experimental: true },
   // Icon is a React element (Navbar renders v.icon verbatim) — lucide audit shield.
   { id: 'backtest',      label: 'Backtesting',              icon: <ShieldCheck size={12} aria-hidden="true" /> },
+  { id: 'about',         label: 'About',                    icon: 'ℹ️' },
 ]
 
 const DashboardContext = createContext(null)

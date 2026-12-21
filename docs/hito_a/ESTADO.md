@@ -223,6 +223,12 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   la ruta del archivo congelado; T19d corre sin restos en `/tmp`.
 - T19, T19b, T19c y T19d nuevos; mutaciones verificadas. Queda en `reproduction_metrics.py` `.get(dept, 0.0)` (líneas 297, 298 y 342): para C10.
 
+## Página «About» (21-dic-2026; IMD-44)
+- Pestaña nueva «About» (`components/AboutView.jsx`, testIds `ABOUT.*`): qué muestra cada pestaña y su estado (cuenta convencional en
+  validación; A y C experimentales), por qué c, v, s y los cocientes figuran como no disponibles, cómo leer los números, fuentes con
+  atribución (INDEC, datos.gob.ar, BCRA) y aviso de que no es asesoramiento. **Borrador para que lo revise Pablo**; al aceptar el
+  Hito A, «under validation» pasa a «validated».
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),

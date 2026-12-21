@@ -15,12 +15,14 @@ import CantillonDashboard from '@/components/CantillonDashboard'
 import MarxianView from '@/components/MarxianView'
 import ReproductionView from '@/components/ReproductionView'
 import BacktestingView from '@/components/BacktestingView'
+import AboutView from '@/components/AboutView'
 
 const VIEW_COMPONENTS = {
   cantillon: CantillonDashboard,
   marxian: MarxianView,
   reproduction: ReproductionView,
   backtest: BacktestingView,
+  about: AboutView,
 }
 
 export default function Page() {
