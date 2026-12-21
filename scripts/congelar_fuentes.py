@@ -86,6 +86,16 @@ FUENTES = {
         "ficha": "VBP",
         "fecha_descarga_previa": "2026-12-14",  # congelado en el PR #2, antes de este script
     },
+    # Fuera del Hito A: solo la App C (experimental) lo usa. Se congela para que nada se descargue
+    # en producción (regla 14, IMD-47). Es el mismo archivo que la app bajaba del FTP.
+    "cou_2018": {
+        "archivo": "sh_cou_08_21.xls",
+        "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_08_21.xls",
+        "publicacion": "INDEC, Cuadros de oferta y utilización 2018, sh_cou_08_21 (edición ago-2021); usado solo por la App C, experimental",
+        "fecha_publicacion": "no_informada",
+        "sha256_ficha": None,
+        "ficha": None,
+    },
 }
 
 

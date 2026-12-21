@@ -22,6 +22,17 @@
       "sha256": "9fa0765c3f3b7e8ff3c87c06eff28ed5900a6e1286b84990cefe2eb9172cf30a",
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/serie_cgi_10_26.xls"
     },
+    "cou_2018": {
+      "archivo": "sh_cou_08_21.xls",
+      "bytes": 575488,
+      "fecha_descarga": "2026-12-21T00:41:34+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": null,
+      "last_modified_http": "Thu, 19 Aug 2021 19:25:02 GMT",
+      "publicacion": "INDEC, Cuadros de oferta y utilización 2018, sh_cou_08_21 (edición ago-2021); usado solo por la App C, experimental",
+      "sha256": "f177885d32f5758ed44e766301284f4b7405ebe3d43e4adc7c3dcb2e182082de",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_08_21.xls"
+    },
     "crosscheck_api_323_1": {
       "archivo": "api_series_323_1.json",
       "bytes": 24731,
@@ -67,6 +78,6 @@
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB_09_26.xls"
     }
   },
-  "generado": "2026-12-16T00:59:16+00:00",
+  "generado": "2026-12-21T00:41:34+00:00",
   "nota": "Generado por scripts/congelar_fuentes.py (C4). No editar a mano: el motor verifica cada SHA-256."
 }

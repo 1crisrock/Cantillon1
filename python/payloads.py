@@ -383,21 +383,21 @@ def build_app_c(period, mode, report):
 
         if cou_fd:
             kpis.extend([
-                kpi("cou_household", "Household Consumption (COU)", cou_fd.get("household_consumption", 0), cou_unit,
+                kpi("cou_household", "Household Consumption (COU)", cou_fd.get("household_consumption"), cou_unit,
                     TONE_NEUTRAL, "Final demand from COU"),
-                kpi("cou_government", "Government Consumption (COU)", cou_fd.get("government_consumption", 0), cou_unit,
+                kpi("cou_government", "Government Consumption (COU)", cou_fd.get("government_consumption"), cou_unit,
                     TONE_NEUTRAL),
-                kpi("cou_exports", "Exports (COU)", cou_fd.get("exports", 0), cou_unit,
+                kpi("cou_exports", "Exports (COU)", cou_fd.get("exports"), cou_unit,
                     TONE_GREEN),
-                kpi("cou_investment", "Investment (COU)", cou_fd.get("gross_fixed_capital_formation", 0), cou_unit,
+                kpi("cou_investment", "Investment (COU)", cou_fd.get("gross_fixed_capital_formation"), cou_unit,
                     TONE_GREEN),
             ])
 
         if cou_va:
             for d in (1, 2, 3):
                 dept_name = f"Dept {d}"
-                vab = cou_va.get("dept_vab", {}).get(str(d), 0)
-                vbp = cou_va.get("dept_vbp", {}).get(str(d), 0)
+                vab = cou_va.get("dept_vab", {}).get(str(d))   # regla 3: falta = None, no 0
+                vbp = cou_va.get("dept_vbp", {}).get(str(d))
                 kpis.extend([
                     kpi(f"cou_vab_{d}", f"{dept_name} VAB (COU)", vab, cou_unit,
                         TONE_NEUTRAL, "Gross Value Added at basic prices"),

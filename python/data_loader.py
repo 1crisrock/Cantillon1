@@ -456,36 +456,16 @@ class DataSource:
         return self._resolve(api, seed)
 
     def cgi_imo_ts(self, period: str) -> dict[str, dict[str, float]]:
-        """Return {quarter: {RTA, EBE, IMB, VAB, OTROS_IMP}} aligned to a period's quarters.
+        """Return {quarter: {RTA, EBE, IMB, VAB_pb, OTROS_IMP}} for a period's quarters.
 
-        Used by the Marxian engine when source="cgi_imo" to derive v and s
-        directly from INDEC national accounts instead of fiscal line items.
+        Reads the frozen CGI-IMO file (data/congelado/cgi_323_1.csv, SHA-256 checked against the
+        contract), the same one the backtest audits (regla 14, IMD-47). It no longer downloads the
+        INDEC series API nor goes through the Mongo cache: one source, one version.
         """
-        def _build(raw_docs: list[dict]) -> dict[str, dict[str, float]]:
-            by_q: dict[str, dict[str, float]] = {}
-            for d in raw_docs:
-                q = d["reference_period"]
-                var = d["variable"]
-                if var in ("RTA", "EBE", "IMB", "VAB_pb", "OTROS_IMP"):
-                    by_q.setdefault(q, {})[var] = d["value"]
-            return by_q
-
-        def api():
-            result = self.client.cgi_imo()
-            docs = result.get("data", [])
-            return _build(docs)
-
-        def seed():
-            from .indec_ingester import fetch_all_series, normalize_observations
-            raw = fetch_all_series()
-            docs = normalize_observations(raw)
-            return _build(docs)
-
-        all_ts = self._resolve(api, seed)
-
-        # Filter to quarters belonging to the requested period
+        from .cuenta import cgi
+        all_ts = cgi.totales_trimestrales()
         period_quarters = _period_quarters(period)
-        return {q: all_ts[q] for q in period_quarters if q in all_ts}
+        return {q: dict(all_ts[q]) for q in period_quarters if q in all_ts}
 
     def has_cgi_imo(self, period: str) -> bool:
         """Check if CGI-IMO data is available for the majority of a period's quarters."""

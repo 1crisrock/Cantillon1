@@ -212,6 +212,15 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`), CORS solo de lectura, `nosniff` y `Referrer-Policy`. Los POST
   (snapshots e ingest de la CGI) quedan deshabilitados salvo `ADMIN_TOKEN`. AGENTS.md al día con el deploy en Cloud Run.
 
+## IMD-47: nada se descarga en producción (20-dic-2026; regla 14)
+- App B leía la CGI de la API de series del INDEC en cada pedido. Ahora `data_loader.cgi_imo_ts` lee `data/congelado/cgi_323_1.csv`
+  por `python/cuenta/cgi.py` (SHA-256 contra el contrato), el mismo archivo que audita el Backtesting. Salida idéntica en los 42 trimestres.
+- App C bajaba el COU 2018 del FTP. Congelado con `scripts/congelar_fuentes.py` como `cou_2018` (`sh_cou_08_21.xls`, sha `f177885d…`,
+  fuera del contrato del Hito A: solo App C, experimental). `cou_ingester` lo lee con su hash y no descarga.
+- Arreglado al pasar: la primera lectura del COU devolvía claves int y los VAB/VBP por departamento salían 0 hasta el segundo pedido
+  (por `.get(str(d), 0)`). Ahora la primera lectura tiene la forma del caché y los faltantes son None (regla 3).
+- T19, T19b, T19c y T19d nuevos; mutaciones verificadas. Queda en `reproduction_metrics.py` `.get(dept, 0.0)` (líneas 297, 298 y 342): para C10.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),
