@@ -54,6 +54,9 @@ def test_t19d_cou_congelado_sin_descarga_y_sin_ceros(monkeypatch, tmp_path):
         raise AssertionError("el COU no se descarga")
     monkeypatch.setattr(urllib.request, "urlopen", sin_red)
     monkeypatch.setattr(cou_ingester, "CACHE_DIR", tmp_path)        # sin caché previa
+    # Producción no tiene restos de descargas viejas en /tmp (así falló en Cloud Run el 21-dic)
+    import tempfile
+    monkeypatch.setattr(tempfile, "gettempdir", lambda: str(tmp_path / "tmp_vacio"))
     primera = cou_ingester.download_and_parse_cou(2018)
     segunda = cou_ingester.download_and_parse_cou(2018)
     assert primera == segunda
