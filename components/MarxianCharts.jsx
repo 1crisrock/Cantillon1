@@ -75,6 +75,7 @@ export function ConventionalTable({ matrix }) {
     const v = r[c.key]
     if (c.key === 'q') return v
     if (c.pct) return v === null || v === undefined ? '—' : `${fmt(v * 100, 1)}%`
+    if (c.en_pct) return v === null || v === undefined ? '—' : `${fmt(v, 1)}%`
     return fmt(v)
   }
   return (
