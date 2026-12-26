@@ -37,7 +37,10 @@ Tests: `yarn test:chat`.
   el stock de capital y que faltan matrices) y hubo que precisar 11, 14 y 46. Se corrigió con `que_falta.js`.
 - **26-dic-2026, segunda pasada:** seguía haciendo cuentas propias (22: promedió los trimestres de 2024 y dio 43,8 %; el tablero divide sumas y da
   43,9 %). Ahora recibe los porcentajes hechos, con el método escrito, y no la proporción de 0 a 1.
-- **Falta:** repetir 11 y 22, pasar las 29 restantes y que Pablo valide.
+- **26-dic-2026, tercera pasada (11 y 22):** bien. En 22 copió 43,9 % y 43,7 % para 2024, sin calcular. En 11 fue impreciso con las rentas y los
+  intereses (están dentro del EBE): se agregó a `que_falta.js`. Escribió `$s$` pese a la instrucción: el panel ahora saca esos signos.
+- Cada respuesta tiene «Copiar respuesta»: copia el texto sin marcas de Markdown.
+- **Falta:** pasar las 29 restantes y que Pablo valide.
 
 ## Encenderlo (una sola vez, desde tu PC)
 

@@ -4,10 +4,10 @@
 // mientras se conversa. Se muestra solo si el servidor lo tiene habilitado. Ver docs/chat_estudio.md.
 
 import { useEffect, useRef, useState } from 'react'
-import { GraduationCap, RotateCcw, Send, X } from 'lucide-react'
+import { Check, Copy, GraduationCap, RotateCcw, Send, X } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
 import { CHAT } from '@/lib/constants/testIds'
-import { tramos } from '@/lib/chat/formato'
+import { textoPlano, tramos } from '@/lib/chat/formato'
 
 const CLAVE = 'chat-code'
 const SUGERENCIAS = [
@@ -52,6 +52,26 @@ function Texto({ children }) {
 }
 
 const dec = (x) => (typeof x === 'number' ? `${x.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %` : '—')
+
+function Copiar({ texto }) {
+  const [estado, setEstado] = useState(null) // null | 'ok' | 'error'
+  useEffect(() => {
+    if (!estado) return undefined
+    const t = setTimeout(() => setEstado(null), 2500)
+    return () => clearTimeout(t)
+  }, [estado])
+  async function copiar() {
+    try { await navigator.clipboard.writeText(textoPlano(texto)); setEstado('ok') } catch { setEstado('error') }
+  }
+  const Icono = estado === 'ok' ? Check : Copy
+  return (
+    <button data-testid={CHAT.copyButton} type="button" onClick={copiar}
+      className="mt-2 inline-flex items-center gap-1.5 rounded-sm border border-border/70 px-2 py-1 text-[12px] text-slate-300 hover:border-amber-500/50 hover:text-slate-100">
+      <Icono className="h-3.5 w-3.5" aria-hidden="true" />
+      <span aria-live="polite">{estado === 'ok' ? 'Copiada' : estado === 'error' ? 'No se pudo copiar: seleccioná el texto' : 'Copiar respuesta'}</span>
+    </button>
+  )
+}
 
 // Lo que el tutor consultó, tal como lo devolvió el tablero: sirve para contrastar la respuesta.
 function Consultas({ consultas }) {
@@ -209,6 +229,7 @@ export default function StudyChat() {
               <div key={i} className="text-slate-200">
                 <div className="space-y-3 break-words"><Texto>{m.texto}</Texto></div>
                 {m.cortado && <p className="mt-2 text-[12px] text-amber-300">La respuesta quedó cortada. Pedile que siga.</p>}
+                <Copiar texto={m.texto} />
                 <Consultas consultas={m.consultas} />
               </div>
             ))}
