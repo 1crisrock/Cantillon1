@@ -30,4 +30,7 @@ git clone https://github.com/1crisrock/Cantillon1.git && PROJECT=cantillon-track
 También desactiva el registro de pedidos de Cloud Run, que trae la IP. Los errores de la app se siguen registrando.
 **No vincular Firebase Hosting con Cloud Logging:** ese registro trae la IP real de cada visita.
 
+El panel abre con el período que diga la consola (a veces, la última hora): elegir **7 días** arriba a la derecha. Los mismos números, sin panel:
+`python3 Cantillon1/scripts/ver_estadisticas.py 7`. Correr el script de nuevo actualiza el panel, no lo duplica.
+
 Para volver a guardar pedidos: `gcloud logging sinks update _Default --remove-exclusions=sin-ip`. Antes hay que cambiar el aviso de «Acerca de».
