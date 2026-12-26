@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GraduationCap, RotateCcw, Send, X } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
 import { CHAT } from '@/lib/constants/testIds'
+import { tramos } from '@/lib/chat/formato'
 
 const CLAVE = 'chat-code'
 const SUGERENCIAS = [
@@ -19,12 +20,13 @@ const SUGERENCIAS = [
 const guardado = () => { try { return sessionStorage.getItem(CLAVE) || '' } catch { return '' } }
 const guardar = (v) => { try { v ? sessionStorage.setItem(CLAVE, v) : sessionStorage.removeItem(CLAVE) } catch { /* sin almacenamiento */ } }
 
-// Markdown mínimo a elementos de React (nunca HTML crudo): párrafos, listas y negrita.
-function negritas(texto) {
-  return texto.split(/(\*\*[^*]+\*\*)/g).map((t, i) =>
-    t.startsWith('**') && t.endsWith('**') && t.length > 4
-      ? <strong key={i} className="text-slate-50">{t.slice(2, -2)}</strong>
-      : t.replace(/`([^`]+)`/g, '$1'))
+// Markdown mínimo a elementos de React (nunca HTML crudo): párrafos, listas, negrita y cursiva.
+function conEstilo(texto) {
+  return tramos(texto).map((t, i) => {
+    if (t.estilo === 'negrita') return <strong key={i} className="text-slate-50">{t.texto}</strong>
+    if (t.estilo === 'cursiva') return <em key={i}>{t.texto}</em>
+    return t.texto
+  })
 }
 function Texto({ children }) {
   const bloques = []
@@ -39,11 +41,11 @@ function Texto({ children }) {
     else bloques.push({ tipo, items: [contenido] })
   }
   return bloques.map((b, i) => {
-    if (b.tipo === 'p') return <p key={i}>{negritas(b.items[0])}</p>
+    if (b.tipo === 'p') return <p key={i}>{conEstilo(b.items[0])}</p>
     const Lista = b.tipo
     return (
       <Lista key={i} className={`${b.tipo === 'ul' ? 'list-disc' : 'list-decimal'} pl-5 space-y-1`}>
-        {b.items.map((t, j) => <li key={j}>{negritas(t)}</li>)}
+        {b.items.map((t, j) => <li key={j}>{conEstilo(t)}</li>)}
       </Lista>
     )
   })

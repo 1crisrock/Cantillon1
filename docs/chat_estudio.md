@@ -18,6 +18,7 @@ falta una prueba con preguntas de control revisadas por Pablo.
 | Archivo | Para qué |
 |---|---|
 | `lib/chat/instrucciones.js` | Reglas y tono del tutor |
+| `lib/chat/que_falta.js` | Qué falta para cada indicador y qué publica el INDEC (lista verificada, con fecha) |
 | `lib/chat/datos.js` | Qué datos ve y con qué estado |
 | `lib/chat/fichas.js` | Qué fichas puede leer |
 | `lib/chat/gemini.js` | Llamadas a Gemini en Vertex AI |
@@ -26,6 +27,14 @@ falta una prueba con preguntas de control revisadas por Pablo.
 | `components/StudyChat.jsx` | Panel lateral |
 
 Tests: `yarn test:chat`.
+
+**Mantenimiento:** cuando se apruebe una ficha D, hay que actualizar `que_falta.js`. El test falla si esa lista y el índice de
+`decisiones/README.md` no coinciden.
+
+## Preguntas de control
+- **25-dic-2026, primera pasada (8 de 37):** no inventó tasas ni citas. Falló al explicar qué falta (22, 23 y 47: dijo que el INDEC no publica
+  el stock de capital y que faltan matrices) y hubo que precisar 11, 14 y 46. Se corrigió con `que_falta.js`.
+- **Falta:** repetir 11, 14, 22, 23, 46 y 47, pasar el resto y que Pablo valide.
 
 ## Encenderlo (una sola vez, desde tu PC)
 
