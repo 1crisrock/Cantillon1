@@ -70,12 +70,13 @@ function Tarjeta({ k, t }) {
 }
 
 export default function MarxianView({ cuentas = null }) {
-  const { idioma, t: comun, period, mode, realTerm } = useDashboard()
+  const { idioma, t: comun, period, realTerm } = useDashboard()
   const t = TEXTOS_CUENTAS[idioma]
 
+  // Siempre en pesos: sin botón de moneda hasta que Pablo y Cristian definan qué dólar usar (26-dic-2026).
   // La fuente la elige quien lee, nunca la disponibilidad de datos (H4).
   const [source, setSource] = useState('cgi_imo')
-  const { data, isPending, isError, error, refetch } = useEnginePayload('b', { period, mode, realTerm, source, inicial: cuentas })
+  const { data, isPending, isError, error, refetch } = useEnginePayload('b', { period, mode: 'nominal', realTerm, source, inicial: cuentas })
 
   const payload = data?.payload
   const fuente = payload?.raw?.source_mode || source
@@ -120,9 +121,6 @@ export default function MarxianView({ cuentas = null }) {
 
       {!isPending && !isError && payload && (
         <>
-          {payload.sin_conversion_usd && (
-            <p data-testid={MARXIAN.noUsdNote} role="status" className="mb-4 rounded-sm border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-[13px] text-amber-200">{t.sinUsd}</p>
-          )}
           {fuente === 'cgi_imo' && payload.coverage && (
             <p data-testid={MARXIAN.coverageNote} className="mb-4 rounded-sm border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-[13px] text-amber-200">
               {rellenar(t.parcial, { x: payload.coverage.trimestres_cgi, y: payload.coverage.trimestres_periodo })}

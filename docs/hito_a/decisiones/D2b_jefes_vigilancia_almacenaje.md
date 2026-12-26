@@ -46,5 +46,10 @@ cap. VI); la EPH no permite separarlos. Al dejar afuera al jefe entero se excluy
 - **Software:** sigue adentro, y se aparta de S&T.
 - Si se muestra la versión con jefes como sensibilidad cuando se publique la tasa.
 
+## Aclaraciones posteriores (no cambian el criterio)
+- **2026-12-26, Pablo (informada por Cristian).** Motivo del almacenaje: «porque es logística».
+- **2026-12-26, Pablo (informada por Cristian).** Los puntos 2, 3 y 4 se aplican a los asalariados. A los cuentapropistas se les mantiene la
+  proporción de producción que resulta del punto 1.
+
 ## Implementado en
 —
