@@ -7,6 +7,7 @@ import { recortarDatos } from '@/lib/chat/datos'
 import { FICHAS, leerFicha } from '@/lib/chat/fichas'
 import { conversar } from '@/lib/chat/gemini'
 import { instrucciones } from '@/lib/chat/instrucciones'
+import { registrar } from '@/lib/medicion'
 
 // Chat de estudio (docs/chat_estudio.md). Apagado si no está CHAT_ACCESS_CODE. No guarda las conversaciones.
 const execFileAsync = promisify(execFile)
@@ -76,6 +77,7 @@ export async function POST(request) {
   topeDiario.sumar()
 
   const periodo = PUENTE.periods.includes(cuerpo.periodo) ? cuerpo.periodo : PUENTE.defaults.period
+  registrar({ evento: 'tutor', idioma: cuerpo.idioma === 'en' ? 'en' : 'es' }) // que hubo una pregunta, nunca cuál
   try {
     const r = await conversar({
       sistema: instrucciones({ pantalla: String(cuerpo.pantalla || ''), periodo, idioma: cuerpo.idioma === 'en' ? 'en' : 'es' }),

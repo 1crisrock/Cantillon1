@@ -323,6 +323,10 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 Sin botón de dólares para el lanzamiento: la pantalla va siempre en pesos (Pablo y Cristian). Vuelve cuando se defina qué tipo de cambio usar.
 Las pestañas experimentales lo conservan. La API sigue aceptando `mode=usd` y avisa con `sin_conversion_usd`.
 
+## Estadísticas de uso sin IPs (26-dic-2026)
+La app cuenta pestañas abiertas y preguntas al tutor sin guardar IPs ni datos de quien entra (decisión de Cristian). Guía y activación en
+Google Cloud: `docs/estadisticas.md`. No cambia datos ni cálculos.
+
 ## Logo (26-dic-2026)
 Bandera roja de tres barras con c, v y s, elegida por Cristian; **falta que la vea Pablo**. Encabezado, ícono de la pestaña y del celular, e imagen para
 compartir en español e inglés. Archivos en `public/marca/`. No cambia datos ni cálculos.
