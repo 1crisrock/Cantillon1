@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { COMUN } from '../../lib/textos/comun.js'
 import { TEXTOS_ABOUT } from '../../lib/textos/about.js'
+import { TEXTOS_RECORRIDO } from '../../lib/textos/recorrido.js'
 import { IDIOMAS, rutaVista, VISTA_INICIAL, VISTAS, VISTAS_LEGIBLES } from '../../lib/vistas.js'
 
 test('inicio: los porcentajes coinciden con el motor', () => {
@@ -37,12 +38,17 @@ test('buscadores: las pestañas legibles existen y las experimentales quedan afu
   assert.equal(rutaVista('marxian'), '/?view=marxian')
 })
 
-test('recorrido: datos del motor, ejemplos rotulados y ejercicios bien resueltos', () => {
-  const t = readFileSync('components/Recorrido.jsx', 'utf-8')
-  assert.ok(t.includes("import DATOS from '@/lib/constants/inicio.json'"))
-  assert.ok(!/4[13],[35]/.test(t), 'los porcentajes del INDEC no se escriben a mano')
-  assert.ok(t.includes('números inventados'))
-  assert.ok(t.includes('En el criterio de este proyecto, sale de la plusvalía')) // el IVA es O2a, no Shaikh y Tonak
+test('recorrido: datos del motor, ejemplos rotulados y ejercicios bien resueltos, en los dos idiomas', () => {
+  assert.ok(readFileSync('components/Recorrido.jsx', 'utf-8').includes("import DATOS from '@/lib/constants/inicio.json'"))
   assert.equal((100 * 3) / 5, 60); assert.equal((100 * (9 - 5)) / 5, 80)
-  for (const x of ['3 / 5, o sea 60 %', '4 / 5, o sea 80 %']) assert.ok(t.includes(x), x)
+  const claves = {
+    es: ['números inventados', 'En el criterio de este proyecto, sale de la plusvalía', '3 / 5, o sea 60 %', '4 / 5, o sea 80 %'],
+    en: ['invented numbers', 'In this project’s criterion, it comes out of surplus value', '3 / 5, or 60%', '4 / 5, or 80%'],
+  }
+  for (const i of IDIOMAS) {
+    const t = JSON.stringify(TEXTOS_RECORRIDO[i])
+    assert.ok(!/4[13][,.][35]/.test(t), 'los porcentajes del INDEC no se escriben a mano')
+    for (const x of claves[i]) assert.ok(t.includes(x), x) // el IVA es criterio propio (O2a), no de Shaikh y Tonak
+    assert.equal(TEXTOS_RECORRIDO[i].etapas.length, 3)
+  }
 })

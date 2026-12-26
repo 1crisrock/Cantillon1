@@ -5,6 +5,7 @@ import { COMUN } from '../../lib/textos/comun.js'
 import { TEXTOS_INICIO } from '../../lib/textos/inicio.js'
 import { TEXTOS_ABOUT } from '../../lib/textos/about.js'
 import { TEXTOS_CUENTAS } from '../../lib/textos/cuentas.js'
+import { TEXTOS_RECORRIDO } from '../../lib/textos/recorrido.js'
 import { TEXTOS_TUTOR } from '../../lib/textos/tutor.js'
 import { instrucciones, TERMINOS_EN } from '../../lib/chat/instrucciones.js'
 import { TEXTOS_CONTROLES } from '../../lib/textos/controles.js'
@@ -19,18 +20,16 @@ const hojas = (x, ruta = '') => (x && typeof x === 'object'
 // Iguales a propósito en los dos idiomas.
 const IGUALES = [/^\.periodos\./, /^\.desde\.all$/, /^\.estados\.experimental$/, /^\.fuentesLista\.\d+\.1$/, /^\.siglasLista\.\d+\.0$/, /^\.menuExperimental$/,
   // Fórmulas y siglas del INDEC.
-  /^\.kpis\.\w+\.tip\.2$/, /^\.kpis\.(rate_of_surplus_value|organic_composition)\.formula$/, /^\.kpis\.conv_ebe_rta\.label$/, /^\.tabla\.tip\.2$/, /^\.estados\.ok$/, /^\.columnas\.0$/, /^\.filas\.cvs$/, /^\.origenes\.indec$/, /^\.consultas\.columnas\.1$/]
-// El recorrido todavía no se tradujo: el aviso existe solo en inglés.
-const SOLO_INGLES = ['.recorrido.soloEspanol', '.recorrido.abrir']
+  /^\.kpis\.\w+\.tip\.2$/, /^\.kpis\.(rate_of_surplus_value|organic_composition)\.formula$/, /^\.kpis\.conv_ebe_rta\.label$/, /^\.tabla\.tip\.2$/, /^\.estados\.ok$/, /^\.columnas\.0$/, /^\.filas\.cvs$/, /^\.origenes\.indec$/, /^\.consultas\.columnas\.1$/, /^\.etapas\.2\.lectura\.3$/, /^\.seguir\.3$/]
 
-for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES, TEXTOS_TUTOR })) {
+for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES, TEXTOS_TUTOR, TEXTOS_RECORRIDO })) {
   test(`idiomas: ${nombre} está completo y traducido`, () => {
     assert.deepEqual(Object.keys(textos), IDIOMAS)
     const [es, en] = [Object.fromEntries(hojas(textos.es)), Object.fromEntries(hojas(textos.en))]
     assert.deepEqual(Object.keys(en), Object.keys(es))
     for (const [k, v] of Object.entries(es)) {
+      if (v === null && en[k] === null) continue // etapas sin gráfico, sin motivos o sin cierre
       assert.ok(en[k], `falta en inglés ${k}`)
-      if (SOLO_INGLES.includes(k)) continue
       assert.ok(v, `falta en español ${k}`)
       if (!IGUALES.some((r) => r.test(k))) assert.notEqual(v, en[k], `sin traducir ${k}`)
       assert.deepEqual(v.match(/\{\w+\}/g), en[k].match(/\{\w+\}/g), `marcadores distintos en ${k}`)
@@ -46,13 +45,13 @@ test('idiomas: cada pestaña tiene nombre y dirección propios', () => {
 })
 
 test('idiomas: en inglés «surplus» no aparece solo (docs/glosario_es_en.md)', () => {
-  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES, TEXTOS_TUTOR].flatMap((t) => hojas(t.en))) {
-    assert.ok(!/(?<!operating )surplus(?! value| population)/i.test(v), `${k}: ${v}`)
+  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES, TEXTOS_TUTOR, TEXTOS_RECORRIDO].flatMap((t) => hojas(t.en))) {
+    assert.ok(!/(?<!operating )surplus(?! value| population)/i.test(v || ''), `${k}: ${v}`)
   }
 })
 
 test('idiomas: no quedan textos fijos en las pantallas traducidas', () => {
-  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView', 'StudyChat', 'PreguntarTutor']) {
+  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView', 'StudyChat', 'PreguntarTutor', 'Recorrido']) {
     const sueltos = readFileSync(`components/${f}.jsx`, 'utf-8').match(/>[^<>{}=()]*[A-Za-zÁ-ú]{4,}[^<>{}=()]*<\//g)
     assert.equal(sueltos, null, f)
   }

@@ -39,8 +39,9 @@ Tests: `yarn test:chat`.
   43,9 %). Ahora recibe los porcentajes hechos, con el método escrito, y no la proporción de 0 a 1.
 - **26-dic-2026, tercera pasada (11 y 22):** bien. En 22 copió 43,9 % y 43,7 % para 2024, sin calcular. En 11 fue impreciso con las rentas y los
   intereses (están dentro del EBE): se agregó a `que_falta.js`. Escribió `$s$` pese a la instrucción: el panel ahora saca esos signos.
-- **Inglés** (26-dic): el panel está en los dos idiomas (`lib/textos/tutor.js`) y el tutor recibe los términos del glosario. **Falta** probarlo con
-  Gemini real en inglés y que Pablo revise esas respuestas.
+- **Inglés** (26-dic): el panel está en los dos idiomas (`lib/textos/tutor.js`) y el tutor recibe los términos del glosario. Primera prueba con
+  Gemini real, tres preguntas: no inventó tasas, dio 43.9% para 2024 y no usó *surplus* a secas. Se corrigió: dijo que los informales están en el
+  ingreso mixto (los asalariados no registrados están en la RTA) y ofreció EBE / RTA al preguntarle por la tasa de plusvalía. **Falta** que Pablo revise.
 - Cada respuesta tiene «Copiar respuesta»: copia el texto sin marcas de Markdown.
 - **Falta:** pasar las 29 restantes y que Pablo valide.
 

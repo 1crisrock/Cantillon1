@@ -9,7 +9,7 @@ import { INICIO } from '@/lib/constants/testIds'
 import DATOS from '@/lib/constants/inicio.json'
 import { useDashboard } from '@/lib/dashboard-context'
 import { TEXTOS_INICIO } from '@/lib/textos/inicio'
-import { IDIOMAS, rutaVista } from '@/lib/vistas'
+import { IDIOMAS } from '@/lib/vistas'
 
 const FICHAS = 'https://github.com/1crisrock/Cantillon1/tree/main/docs/hito_a/decisiones'
 const COLORES = { asalariados: '#ffb020', ingreso_mixto: '#8f671c', excedente_bruto: '#2a86ae' }
@@ -35,12 +35,10 @@ export default function InicioView() {
         </p>
         <p className="mt-3 max-w-[660px] text-[15px] text-slate-400">{comun.independencia}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          {enEspanol && (
-            <a data-testid={INICIO.startLink} href="#recorrido"
-              className="inline-flex min-h-[48px] items-center rounded bg-amber-400 px-6 text-[16px] font-semibold text-[#120d02] hover:bg-amber-300">
-              {t.empezar}
-            </a>
-          )}
+          <a data-testid={INICIO.startLink} href="#recorrido"
+            className="inline-flex min-h-[48px] items-center rounded bg-amber-400 px-6 text-[16px] font-semibold text-[#120d02] hover:bg-amber-300">
+            {t.empezar}
+          </a>
           <VistaLink vista="marxian" data-testid={INICIO.accountsLink}
             className="inline-flex min-h-[48px] items-center rounded border border-amber-700/70 px-6 text-[16px] font-medium text-amber-300 hover:bg-amber-500/10">
             {t.irCuentas}
@@ -86,13 +84,8 @@ export default function InicioView() {
       </section>
 
       <section id="recorrido" aria-labelledby="inicio-recorrido" className="scroll-mt-16 pt-[72px]">
-        <h2 id="inicio-recorrido" className={TITULO}>{t.recorrido.titulo}</h2>
-        {enEspanol ? <Recorrido /> : (
-          <div className="mt-3 max-w-[660px] space-y-4 text-[17px] text-slate-300">
-            <p>{t.recorrido.soloEspanol}</p>
-            <a href={`${rutaVista('inicio', 'es')}#recorrido`} hrefLang="es" className={ENLACE}>{t.recorrido.abrir}</a>
-          </div>
-        )}
+        <h2 id="inicio-recorrido" className={TITULO}>{t.recorrido}</h2>
+        <Recorrido />
       </section>
 
       <section aria-labelledby="inicio-alcance" className="pt-[72px]">
