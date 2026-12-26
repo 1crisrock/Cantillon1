@@ -59,7 +59,7 @@ def app_c(period: str, mode: str, accumulation_rate: float) -> tuple[dict, list[
 def app_cuenta() -> tuple[dict, list[dict]]:
     """Estado de la cuenta de referencia 2024-T1: contrato, fuentes congeladas e indicadores.
 
-    El motor de cálculo (C6) todavía no existe: espera la planilla de referencia. Por eso ningún
+    El motor de cálculo (C6) existe pero está sin validar: espera la planilla de referencia (IMD-7). Por eso no se usa acá y ningún
     indicador trae valor; los que el contrato declara calculables salen `pendiente` con su requisito,
     y los demás `no_disponible` con lo que requieren. Acá no se calcula nada.
     """

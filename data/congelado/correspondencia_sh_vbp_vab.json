@@ -1,0 +1,32 @@
+{
+  "fuente": "sh_VBP_VAB_09_26.xls",
+  "nota": "Tabla explícita rama -> etiqueta (Cuadros 2 y 4 usan la misma). Las subramas no se listan: no se suman. El control entre_fuentes compara cada rama con la CGI.",
+  "hojas": {
+    "VBP": "Cuadro 2",
+    "VAB_P": "Cuadro 4"
+  },
+  "fila_encabezado_anio": 3,
+  "fila_encabezado_trimestre": 4,
+  "total": {
+    "VBP": "Valor Bruto de Producción a Precios Básicos",
+    "VAB_P": "Valor agregado bruto a precios básicos"
+  },
+  "ramas": {
+    "A": "Agricultura, ganadería, caza y silvicultura",
+    "B": "Pesca",
+    "C": "Explotación de minas y canteras",
+    "D": "Industria manufacturera",
+    "E": "Electricidad, gas y agua",
+    "F": "Construcción",
+    "G": "Comercio mayorista, minorista y reparaciones",
+    "H": "Hoteles y restaurantes",
+    "I": "Transporte, almacenamiento y comunicaciones",
+    "J": "Intermediación financiera",
+    "K": "Actividades inmobiliarias, empresariales y de alquiler",
+    "L": "Administración pública y defensa; planes de seguridad social de afiliación obligatoria",
+    "M": "Enseñanza",
+    "N": "Servicios sociales y de salud",
+    "O": "Otras actividades de servicios comunitarias, sociales y personales",
+    "P": "Hogares privados con servicio doméstico"
+  }
+}

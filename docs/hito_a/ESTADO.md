@@ -1,8 +1,8 @@
 # Estado del Hito A
 
-**Última actualización:** 26-dic-2026, porcentajes del tutor calculados en Python.
+**Última actualización:** 26-dic-2026, motor C6 escrito y sin validar.
 
-**En una línea:** C6 espera la planilla de referencia de Pablo (IMD-7), que al 25-dic sigue sin valores.
+**En una línea:** el motor C6 está escrito pero **sin validar**: falta compararlo con la planilla de referencia de Pablo (IMD-7), que al 25-dic sigue sin valores.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -303,6 +303,21 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
      (asalariados registrados, no registrados y no asalariados) → contradice Q4 «sin datos»; y **M y N abiertas en pública/privada para todas las variables** → opción (a) de MN.
    - `sh_oferta_demanda_09_26.xls`, cuadro 12 (VAB idéntico al CSV en 42 trimestres): PIB pm y tres filas de impuestos sobre productos cuya suma = PIB − VAB
      (2024-T1: IPN 73,4 billones) → fuente de PIB_PM e IPN (IMD-2). Qué filas forman el IPN lo deciden Pablo y Cristian.
+
+## C6, motor sin validar (26-dic-2026; IMD-9)
+- **Cambio de orden (Cristian, 26-dic):** se escribió antes de tener la planilla; el plan pedía la planilla primero. No se publica: ningún
+  módulo de la app lo importa, y lo controla `test_sin_planilla_el_motor_no_se_publica`. No se difunden sus resultados.
+- **Qué hay:** `python/cuenta/{lector,motor,controles,d1a,indicadores,traza}.py` y `data/congelado/correspondencia_sh_vbp_vab.json`.
+  Ejecuta el contrato por rama y total; los seis controles cierran; c, v, s y sus cocientes siguen `no_disponible`.
+- **Tests:** niveles 2 y 3 y las cinco pruebas negativas, verificados con mutaciones.
+- **Revisión manual pendiente (Cristian):** `motor.py`, `d1a.py`, `controles.py`, `indicadores.py`, y los tests de nivel 3 y negativos.
+- **Límite de la independencia:** la ficha D1a ya muestra un cálculo exploratorio con el mismo método. Conviene que la planilla se arme rama por
+  rama desde los archivos, sin mirar esa ficha.
+- **Para confirmar con Pablo (no se decidió nada):**
+  1. Estado con todas las ramas calculadas. Se aplica la ficha Q8 (`parcial`); la clase `escenario` del contrato va en otro campo.
+  2. Ramas `no_corresponde`. Se aplica la ficha NC (cero estructural, cuentan como cubiertas) y su peso se informa aparte.
+  3. Tolerancia de `agregacion`: el contrato no la fija. Se usa la de `test_c4_fuentes.py` (1e-6 relativo).
+  4. Tolerancias contra la planilla: hay que fijarlas **antes** de comparar.
 
 ## Moneda en Cuentas marxistas (26-dic-2026)
 Sin botón de dólares para el lanzamiento: la pantalla va siempre en pesos (Pablo y Cristian). Vuelve cuando se defina qué tipo de cambio usar.
