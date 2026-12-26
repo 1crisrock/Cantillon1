@@ -34,6 +34,8 @@ ENV NODE_ENV=production \
 # Servidor Next.js
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
+# Logo, íconos e imágenes para compartir
+COPY public ./public
 # Motores y datos que leen (fuentes congeladas con SHA-256, contrato, dataset embebido)
 COPY python ./python
 COPY scripts ./scripts

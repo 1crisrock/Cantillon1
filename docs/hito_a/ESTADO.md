@@ -304,6 +304,10 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
    - `sh_oferta_demanda_09_26.xls`, cuadro 12 (VAB idéntico al CSV en 42 trimestres): PIB pm y tres filas de impuestos sobre productos cuya suma = PIB − VAB
      (2024-T1: IPN 73,4 billones) → fuente de PIB_PM e IPN (IMD-2). Qué filas forman el IPN lo deciden Pablo y Cristian.
 
+## Logo (26-dic-2026)
+Bandera roja de tres barras con c, v y s, elegida por Cristian; **falta que la vea Pablo**. Encabezado, ícono de la pestaña y del celular, e imagen para
+compartir en español e inglés. Archivos en `public/marca/`. No cambia datos ni cálculos.
+
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
 Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic) y D2b (26-dic). Pendientes: D1b, D3, D5 y D6. No se implementa nada que dependa de las pendientes.

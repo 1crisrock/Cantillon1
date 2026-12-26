@@ -1,0 +1,16 @@
+{
+  "name": "IMDEC, Marxist Institute of Statistics and Censuses",
+  "short_name": "IMDEC",
+  "lang": "en",
+  "id": "/en",
+  "start_url": "/en",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#0a0e1a",
+  "theme_color": "#0a0e1a",
+  "icons": [
+    { "src": "/marca/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/marca/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/marca/icono-recortable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
