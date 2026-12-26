@@ -133,9 +133,9 @@ export default function MarxianView() {
                 <p>c needs intermediate consumption plus fixed-capital consumption (D4, D5). v and s need the productive /
                   unproductive labor split (D2) and the treatment of mixed income (D1b), taxes (D3) and wages (D6).
                   The rate of profit needs advanced capital (capital stock and turnover), not annual flows.</p>
-                <p className="text-slate-500">Until those decisions are approved, this tab shows the conventional account and
-                  labeled references only. Taxes and the inflation tax are never added to s: they redistribute value
-                  already produced.</p>
+                <p className="text-slate-500">Until those decisions are all approved and built, this tab shows the conventional
+                  account and labeled references only. Agreed so far: s will count taxes on products (VAT, export duties) once,
+                  net of subsidies. The inflation tax is still under discussion.</p>
               </CardContent>
             </Card>
 

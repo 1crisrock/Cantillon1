@@ -248,8 +248,10 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.
 - Lee los datos publicados y las fichas; no calcula y no estima c, v, s ni sus cocientes. No cambia el contrato ni el motor.
-- Apagado hasta configurar `CHAT_ACCESS_CODE`. Guía: `docs/chat_estudio.md`. Tests: `yarn test:chat`.
-- **Falta:** encenderlo, probarlo con Gemini real y que Pablo revise las respuestas antes de abrirlo.
+- **Encendido el 25-dic** con código de acceso (PR #28, `370060b`); primera prueba de Cristian con Gemini real, bien. Guía: `docs/chat_estudio.md`.
+  Tests: `yarn test:chat`. Tarea: IMD-48.
+- **Falta:** pasar las preguntas de control y que Pablo revise las respuestas antes de abrirlo al público.
+- Textos de About, Marxian Accounts y la ayuda de s alineados con la ficha O2a: decían que los impuestos nunca se suman a la plusvalía.
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
