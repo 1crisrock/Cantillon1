@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from .marxian_metrics import SOURCE_CATEGORIES
 from .reproduction_metrics import GROUP_NAMES
+from .participaciones import participaciones
 from . import data_loader
 
 TONE_GREEN = "positive"
@@ -335,9 +336,12 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
                   "nota": report.get("quarterly_nota") or report.get("convencional_nota")
                   or "no quarterly series available"}
 
-    return {"charts": charts, "kpis": kpis, "matrix": matrix,
-            "reserveArmy": reserve_army, "sankey": sankey, "raw": report, "coverage": cobertura,
-            "eph": report.get("eph")}
+    salida = {"charts": charts, "kpis": kpis, "matrix": matrix,
+              "reserveArmy": reserve_army, "sankey": sankey, "raw": report, "coverage": cobertura,
+              "eph": report.get("eph")}
+    if conv:
+        salida["participaciones"] = participaciones(conv["trimestral"])
+    return salida
 
 
 # --------------------------------------------------------------------------- #

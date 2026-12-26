@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 25-dic-2026, fichas ST, O2a, D2 y D4 (aprobadas el 23-dic) y planilla de referencia.
+**Última actualización:** 26-dic-2026, porcentajes del tutor calculados en Python.
 
 **En una línea:** C6 espera la planilla de referencia de Pablo (IMD-7), que al 25-dic sigue sin valores.
 
@@ -250,6 +250,8 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Lee los datos publicados y las fichas; no calcula y no estima c, v, s ni sus cocientes. No cambia el contrato ni el motor.
 - **Encendido el 25-dic** con código de acceso (PR #28, `370060b`); primera prueba de Cristian con Gemini real, bien. Guía: `docs/chat_estudio.md`.
   Tests: `yarn test:chat`. Tarea: IMD-48.
+- **Porcentajes calculados en Python** (26-dic, `python/participaciones.py`): el tutor copia las participaciones por trimestre, año y período. Años y
+  período son cociente de sumas, el criterio de `bloque_convencional`. No toca `marxian_metrics.py`, el contrato ni los golden.
 - **Falta:** pasar las preguntas de control y que Pablo revise las respuestas antes de abrirlo al público.
 - Textos de About, Marxian Accounts y la ayuda de s alineados con la ficha O2a: decían que los impuestos nunca se suman a la plusvalía.
 

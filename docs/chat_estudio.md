@@ -20,6 +20,7 @@ falta una prueba con preguntas de control revisadas por Pablo.
 | `lib/chat/instrucciones.js` | Reglas y tono del tutor |
 | `lib/chat/que_falta.js` | Qué falta para cada indicador y qué publica el INDEC (lista verificada, con fecha) |
 | `lib/chat/datos.js` | Qué datos ve y con qué estado |
+| `python/participaciones.py` | Porcentajes por trimestre, año y período, ya calculados y redondeados |
 | `lib/chat/fichas.js` | Qué fichas puede leer |
 | `lib/chat/gemini.js` | Llamadas a Gemini en Vertex AI |
 | `lib/chat/acceso.js` | Código de acceso, topes y validación |
@@ -34,7 +35,9 @@ Tests: `yarn test:chat`.
 ## Preguntas de control
 - **25-dic-2026, primera pasada (8 de 37):** no inventó tasas ni citas. Falló al explicar qué falta (22, 23 y 47: dijo que el INDEC no publica
   el stock de capital y que faltan matrices) y hubo que precisar 11, 14 y 46. Se corrigió con `que_falta.js`.
-- **Falta:** repetir 11, 14, 22, 23, 46 y 47, pasar el resto y que Pablo valide.
+- **26-dic-2026, segunda pasada:** seguía haciendo cuentas propias (22: promedió los trimestres de 2024 y dio 43,8 %; el tablero divide sumas y da
+  43,9 %). Ahora recibe los porcentajes hechos, con el método escrito, y no la proporción de 0 a 1.
+- **Falta:** repetir 11 y 22, pasar las 29 restantes y que Pablo valide.
 
 ## Encenderlo (una sola vez, desde tu PC)
 

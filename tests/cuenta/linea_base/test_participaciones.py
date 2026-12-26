@@ -1,0 +1,45 @@
+"""Participaciones convencionales en % (python/participaciones.py): valores a mano, no copiados del motor."""
+import pytest
+
+from python.participaciones import participaciones
+
+
+def _f(q, rta, imb, ebe, oins, vab):
+    return {"q": q, "rta": rta, "imb": imb, "ebe": ebe, "oins": oins, "vab": vab}
+
+
+# Trimestres de tamaño muy distinto: el cociente de sumas (47,5) no es el promedio simple (45,0).
+DOS = [_f("2024-Q1", 40.0, 20.0, 43.0, -3.0, 100.0), _f("2024-Q2", 150.0, 60.0, 93.0, -3.0, 300.0)]
+
+
+def test_trimestre_en_porcentaje_y_formato_q10():
+    p = participaciones(DOS)["por_trimestre"]
+    assert p[0] == {"trimestre": "2024-T1", "rta": 40.0, "imb": 20.0, "ebe": 43.0, "oins": -3.0}
+    assert p[1]["rta"] == 50.0
+
+
+def test_anio_y_periodo_dividen_sumas_no_promedian():
+    r = participaciones(DOS)
+    assert r["por_anio"][0]["rta"] == 47.5       # (40 + 150) / 400; el promedio simple daría 45,0
+    assert r["periodo"]["rta"] == 47.5
+    assert (r["periodo"]["desde"], r["periodo"]["hasta"], r["periodo"]["trimestres"]) == ("2024-T1", "2024-T2", 2)
+
+
+def test_anio_incompleto_se_marca():
+    assert participaciones(DOS)["por_anio"][0]["completo"] is False
+    cuatro = [_f(f"2024-Q{i}", 40.0, 20.0, 43.0, -3.0, 100.0) for i in range(1, 5)]
+    assert participaciones(cuatro)["por_anio"][0]["completo"] is True
+
+
+def test_faltante_es_none_nunca_cero():
+    filas = [dict(DOS[0]), dict(DOS[1], oins=None)]
+    r = participaciones(filas)
+    assert r["por_trimestre"][0]["oins"] == -3.0
+    assert r["por_trimestre"][1]["oins"] is None
+    assert r["por_anio"][0]["oins"] is None and r["periodo"]["oins"] is None
+    assert r["periodo"]["rta"] == 47.5           # lo demás no se pierde
+
+
+def test_sin_trimestres_es_error():
+    with pytest.raises(ValueError):
+        participaciones([])
