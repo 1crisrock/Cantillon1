@@ -6,7 +6,8 @@
 
 import { useEffect, useState } from 'react'
 import { useDashboard } from '@/lib/dashboard-context'
-import { VISTAS_LEGIBLES } from '@/lib/vistas'
+import { VISTAS_LEGIBLES, VISTAS_TRADUCIDAS } from '@/lib/vistas'
+import { RELEASE } from '@/lib/constants/testIds'
 import InicioView from '@/components/InicioView'
 import CantillonDashboard from '@/components/CantillonDashboard'
 import MarxianView from '@/components/MarxianView'
@@ -23,7 +24,7 @@ const VIEW_COMPONENTS = {
   about: AboutView,
 }
 export default function Dashboard({ vistaInicial, cuentas = null }) {
-  const { view, setView } = useDashboard()
+  const { view, setView, t } = useDashboard()
   const [mounted, setMounted] = useState(false)
 
   // La vista de la dirección manda solo al cargar; después la cambian los enlaces.
@@ -38,6 +39,9 @@ export default function Dashboard({ vistaInicial, cuentas = null }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground scanline relative">
+      {!VISTAS_TRADUCIDAS.includes(actual) && (
+        <p data-testid={RELEASE.untranslatedNote} className="container mx-auto px-4 pt-4 text-[13px] text-slate-400">{t.sinTraducir}</p>
+      )}
       {(mounted || enServidor) && <ActiveView {...(actual === 'marxian' ? { cuentas } : {})} />}
     </div>
   )

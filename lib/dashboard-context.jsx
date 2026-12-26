@@ -6,31 +6,29 @@
 
 import { createContext, useContext, useMemo, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
-import { VISTA_INICIAL } from '@/lib/vistas'
+import { IDIOMAS, VISTA_INICIAL } from '@/lib/vistas'
+import { COMUN } from '@/lib/textos/comun'
 
+// Los nombres de períodos y pestañas están en lib/textos/comun.js.
 export const DASHBOARD_PERIODS = [
-  { id: 'milei',     label: 'Milei',              sub: 'Dec 2023 - 2026' },
-  { id: 'fernandez', label: 'Massa/Fernández',    sub: 'Dec 2019 - Dec 2023' },
-  { id: 'macri',     label: 'Macri',              sub: 'Dec 2015 - Dec 2019' },
-  { id: 'kirchner',  label: 'Cristina Kirchner',  sub: 'May 2003 - Dec 2015' },
-  { id: 'all',       label: 'Composite',          sub: 'Full 2003-2026' },
+  'milei', 'fernandez', 'macri', 'kirchner', 'all',
 ]
 
 // Orden: primero lo que está en validación, al final lo experimental. Los ids viven en lib/vistas.js.
 export const DASHBOARD_VIEWS = [
-  { id: 'inicio',        label: 'Inicio',                   icon: '📖' },
-  { id: 'marxian',       label: 'Marxian Accounts',         icon: '🛠️' },
+  { id: 'inicio',        icon: '📖' },
+  { id: 'marxian',       icon: '🛠️' },
   // Icon is a React element (Navbar renders v.icon verbatim) — lucide audit shield.
-  { id: 'backtest',      label: 'Backtesting',              icon: <ShieldCheck size={12} aria-hidden="true" /> },
-  { id: 'about',         label: 'About',                    icon: 'ℹ️' },
+  { id: 'backtest',      icon: <ShieldCheck size={12} aria-hidden="true" /> },
+  { id: 'about',         icon: 'ℹ️' },
   // experimental: published but outside the validated reference account (Hito A) — IMD-43.
-  { id: 'cantillon',     label: 'Cantillon & Fiscal',       icon: '🏛️', experimental: true },
-  { id: 'reproduction',  label: 'Fiscal Redistribution',    icon: '🔄', experimental: true },
+  { id: 'cantillon',     icon: '🏛️', experimental: true },
+  { id: 'reproduction',  icon: '🔄', experimental: true },
 ]
 
 const DashboardContext = createContext(null)
 
-export function DashboardProvider({ children }) {
+export function DashboardProvider({ idioma = IDIOMAS[0], children }) {
   const [view, setView] = useState(VISTA_INICIAL)
   const [period, setPeriod] = useState('milei')
   const [mode, setMode] = useState('nominal') // 'nominal' | 'usd' (USD/ARS parity toggle)
@@ -38,12 +36,13 @@ export function DashboardProvider({ children }) {
 
   const value = useMemo(
     () => ({
+      idioma, t: COMUN[idioma],
       view, setView,
       period, setPeriod,
       mode, setMode,
       realTerm, setRealTerm,
     }),
-    [view, period, mode, realTerm],
+    [idioma, view, period, mode, realTerm],
   )
 
   return <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>

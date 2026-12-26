@@ -1,23 +1,26 @@
-import './globals.css'
+// Armazón común de los dos idiomas. Cada idioma tiene su propio layout raíz (app/(es) y app/en) para que
+// <html lang> y los metadatos lleguen correctos desde el servidor.
+import '@/app/globals.css'
 import { Toaster } from '@/components/ui/sonner'
 import { Providers } from '@/app/providers'
 import { DashboardProvider } from '@/lib/dashboard-context'
 import Navbar from '@/components/Navbar'
 import GlobalControls from '@/components/GlobalControls'
 import StudyChat from '@/components/StudyChat'
-import { BAJADA, INDEPENDENCIA, NOMBRE, SIGLA } from '@/lib/constants/marca'
+import { SIGLA } from '@/lib/constants/marca'
+import { COMUN } from '@/lib/textos/comun'
 
-export const metadata = {
-  title: `${SIGLA} · ${NOMBRE}`,
-  description: `${BAJADA}. Tablero abierto para aprender qué separa las cuentas publicadas del capital constante, el capital variable y la plusvalía. ${INDEPENDENCIA}`,
+export const metadatos = (idioma) => {
+  const t = COMUN[idioma]
+  return { title: `${SIGLA} · ${t.nombre}`, description: t.descripcion }
 }
 
-export default function RootLayout({ children }) {
+export default function Shell({ idioma, children }) {
   return (
-    <html lang="en" className="dark">
+    <html lang={COMUN[idioma].lang} className="dark">
       <body className="antialiased bg-background text-foreground">
         <Providers>
-          <DashboardProvider>
+          <DashboardProvider idioma={idioma}>
             <Navbar />
             <GlobalControls />
             {children}

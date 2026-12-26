@@ -7,7 +7,8 @@ import { Landmark, Radio } from 'lucide-react'
 import { DASHBOARD_VIEWS, useDashboard } from '@/lib/dashboard-context'
 import { RELEASE } from '@/lib/constants/testIds'
 import VistaLink from '@/components/VistaLink'
-import { NOMBRE, SIGLA } from '@/lib/constants/marca'
+import CambiarIdioma from '@/components/CambiarIdioma'
+import { SIGLA } from '@/lib/constants/marca'
 
 function useUtcClock() {
   const [tick, setTick] = useState('')
@@ -22,7 +23,7 @@ function useUtcClock() {
 }
 
 export default function Navbar() {
-  const { view } = useDashboard()
+  const { view, t } = useDashboard()
   const tick = useUtcClock()
 
   return (
@@ -33,20 +34,20 @@ export default function Navbar() {
           <div className="w-8 h-8 rounded-sm bg-amber-500/10 border border-amber-500/40 flex items-center justify-center glow-amber">
             <Landmark className="w-4 h-4 text-amber-400" />
           </div>
-          <div lang="es">
+          <div>
             <div className="flex items-center gap-2">
               <div className="text-xs font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
                 {SIGLA}
               </div>
             </div>
             <p className="hidden max-w-[170px] text-balance text-[10px] leading-tight text-muted-foreground sm:block">
-              {NOMBRE}
+              {t.nombre}
             </p>
           </div>
         </div>
 
         {/* Dashboard tabs */}
-        <nav aria-label="Secciones" className="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar">
+        <nav aria-label={t.secciones} className="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar">
           {DASHBOARD_VIEWS.map((v) => (
             <VistaLink
               key={v.id}
@@ -60,11 +61,11 @@ export default function Navbar() {
               }`}
             >
               <span className="mr-1.5">{v.icon}</span>
-              {v.label}
+              {t.vistas[v.id]}
               {v.experimental && (
                 <span
                   data-testid={`${RELEASE.experimentalBadge}-${v.id}`}
-                  title="Experimental: outside the validated reference account"
+                  title={t.experimental}
                   className="ml-1.5 px-1 py-px rounded-sm border border-violet-500/40 bg-violet-500/10 text-[8px] tracking-wider text-violet-300"
                 >
                   EXP
@@ -74,9 +75,11 @@ export default function Navbar() {
           ))}
         </nav>
 
+        <CambiarIdioma />
+
         {/* Session clock */}
         <div className="hidden 2xl:flex shrink-0 items-center gap-2 whitespace-nowrap text-[10px] font-mono">
-          <span className="text-muted-foreground">SESSION</span>
+          <span className="text-muted-foreground">{t.sesion.toUpperCase()}</span>
           <span className="text-slate-300 tabular">{tick}</span>
           <Radio className="w-3 h-3 text-emerald-400 blink" />
         </div>
