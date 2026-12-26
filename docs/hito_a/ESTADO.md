@@ -267,6 +267,8 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Los porcentajes de 2024-T1 están en `lib/constants/inicio.json`; un test los compara con el motor.
 - **Cuentas marxistas sin USD** (26-dic): con USD los montos de la CGI salían 1000 veces más grandes (factor de T ARS a B USD). Ahora quedan en pesos y
   la pantalla lo avisa. **Falta decidir** (Pablo y Cristian): qué tipo de cambio usar (oficial, MEP o blue) y promedio de cada trimestre o fijo.
+- **Menú «Experimental»** (26-dic, decisión de Cristian): Cantillon y fiscal y Redistribución fiscal salen de la fila principal y van en un
+  desplegable con su advertencia. Las direcciones no cambian.
 - **Dos idiomas, pasos 1 y 2** (26-dic): español en `/` e inglés en `/en`. Traducidos menú, Inicio (sin el recorrido), Acerca de, Cuentas marxistas y
   Controles; textos en `lib/textos/`. También el panel del tutor. Falta: recorrido y las dos experimentales. Términos: `docs/glosario_es_en.md`,
   **para que apruebe Pablo**.
