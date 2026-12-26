@@ -95,8 +95,10 @@ export default function AboutView() {
             and turnover), not annual flows.
           </p>
           <p>
-            Those decisions are documented and taken by the project&apos;s reviewers before anything is computed. Taxes and
-            the inflation tax are never added to surplus value: they redistribute value already produced.
+            Those decisions are documented and taken by the project&apos;s reviewers before anything is computed. The
+            agreed criterion counts taxes on products, such as VAT and export duties, once and net of subsidies, as part of
+            surplus value. It is not applied yet, so no figure here includes them. Income tax is not added: it is already
+            inside profits. How to treat the inflation tax is still under discussion.
           </p>
         </div>
       </section>
