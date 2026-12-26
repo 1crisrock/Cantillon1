@@ -51,7 +51,6 @@ function Texto({ children }) {
   })
 }
 
-const pct = (x) => (typeof x === 'number' ? `${(x * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })} %` : '—')
 const dec = (x) => (typeof x === 'number' ? `${x.toLocaleString('es-AR', { maximumFractionDigits: 1 })} %` : '—')
 
 // Lo que el tutor consultó, tal como lo devolvió el tablero: sirve para contrastar la respuesta.
@@ -65,11 +64,12 @@ function Consultas({ consultas }) {
       <div className="mt-2 space-y-3 border-l border-border/60 pl-3">
         {consultas.map((c, i) => {
           if (c.tipo === 'ficha') return <p key={i}>Ficha {c.id}{c.tema ? `: ${c.tema}` : ''}</p>
-          const cgi = c.datos?.cuenta_convencional?.por_trimestre || []
-          const eph = Object.fromEntries((c.datos?.mercado_de_trabajo?.por_trimestre || []).map((r) => [r.q, r]))
+          const partes = c.datos?.cuenta_convencional?.participaciones_pct
+          const cgi = partes?.por_trimestre || []
+          const eph = Object.fromEntries((c.datos?.mercado_de_trabajo?.por_trimestre || []).map((r) => [r.q.replace('-Q', '-T'), r]))
           return (
             <div key={i}>
-              <p className="mb-1">INDEC, período {c.periodo}{cgi.length ? '' : ': sin datos de la cuenta'}</p>
+              <p className="mb-1">INDEC, período {c.periodo}{cgi.length ? ` (${partes.periodo.desde} a ${partes.periodo.hasta})` : ': sin datos de la cuenta'}</p>
               {cgi.length > 0 && (
                 <div className="max-h-48 overflow-y-auto">
                   <table className="w-full tabular">
@@ -78,8 +78,12 @@ function Consultas({ consultas }) {
                       <th className="font-normal pr-2">Desempleo</th><th className="font-normal">Informalidad</th>
                     </tr></thead>
                     <tbody>{cgi.map((r) => (
-                      <tr key={r.q}><td className="pr-2">{r.q}</td><td className="pr-2">{pct(r.participacion_salarial)}</td>
-                        <td className="pr-2">{dec(eph[r.q]?.tasa_desempleo)}</td><td>{dec(eph[r.q]?.tasa_informalidad)}</td></tr>
+                      <tr key={r.trimestre}><td className="pr-2">{r.trimestre}</td><td className="pr-2">{dec(r.rta)}</td>
+                        <td className="pr-2">{dec(eph[r.trimestre]?.tasa_desempleo)}</td><td>{dec(eph[r.trimestre]?.tasa_informalidad)}</td></tr>
+                    ))}
+                    {partes?.por_anio.map((a) => (
+                      <tr key={a.anio} className="text-slate-300"><td className="pr-2">{a.anio}{a.completo ? '' : ' (parcial)'}</td>
+                        <td className="pr-2">{dec(a.rta)}</td><td /><td /></tr>
                     ))}</tbody>
                   </table>
                 </div>

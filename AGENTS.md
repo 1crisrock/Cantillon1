@@ -35,6 +35,7 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 - `data_loader.py` mirrors `route.js` normalization: API-first (`CANTILLON_API_URL`, default `localhost:3000/api`), falls back to parsing `lib/seedData.js`.
 - Engines: `cantillon_metrics.py` (App A: CMPI, FPI), `marxian_metrics.py` (App B: s/v, c/v, p'), `reproduction_metrics.py` (App C: dept I/II/III matrices, simple + expanded reproduction, Super-Sankey pipeline).
 - `cou_ingester.py` parses the frozen INDEC COU (Cuadros de Oferta y Utilización) workbook in `data/congelado/`. Provides actual economic flow data from Argentina's Supply and Use Tables for enhanced reproduction metrics.
+- `participaciones.py`: conventional shares of VAB in %, rounded, by quarter / year / period (ratio of sums). Consumers copy them; never recompute in JS.
 - `serve.py` is the CLI bridge: `python3 -m python.serve --app a|b|c|all --period <id> --mode nominal|usd [--accumulation-rate 0..1]` → single JSON doc on stdout.
 - `payloads.py` shapes engine output into `{charts, kpis, sankey, raw}` (Plotly arrays, Bloomberg-style KPI grid, Sankey matrices).
 - **API exposure**: `GET /api/python?app=a|b|c|all&period=milei&mode=nominal&accumulation_rate=0.5` (route in `app/api/python/[[...path]]/route.js`) spawns the bridge. `GET /api/python` (no selector) and `GET /api/python/health` return the info/health doc; path-style `/api/python/<id>` also works. Requires `python3` on PATH.

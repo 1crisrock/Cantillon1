@@ -42,7 +42,23 @@ test('datos: las seis categorías marxistas llegan como no disponibles y sin nú
   const d = recortarDatos(motor('milei'))
   assert.equal(d.no_disponible.length, 6)
   for (const x of d.no_disponible) assert.deepEqual(Object.keys(x), ['indicador', 'estado', 'requiere'])
-  assert.equal(d.cuenta_convencional.por_trimestre[0].rta, 155288666.44)
+  assert.equal(d.cuenta_convencional.montos_por_trimestre[0].rta, 155288666.44)
+})
+
+test('datos: los porcentajes llegan calculados, por trimestre, año y período, y sin proporciones de 0 a 1', () => {
+  const d = recortarDatos(motor('milei'))
+  const p = d.cuenta_convencional.participaciones_pct
+  assert.deepEqual(p.por_trimestre[0], { trimestre: '2024-T1', rta: 43.3, imb: 16.1, ebe: 41.5, oins: -0.9 })
+  assert.equal(p.por_anio.find((a) => a.anio === 2024).rta, 43.9) // cociente de sumas; el promedio simple da 43,8
+  assert.equal(p.periodo.ebe, 41.8)
+  assert.equal(p.periodo.desde, '2024-T1')
+  assert.ok(p.por_anio.some((a) => !a.completo))
+  assert.ok(!JSON.stringify(d.cuenta_convencional).includes('"participacion_salarial":0'))
+})
+
+test('instrucciones: copia los porcentajes y no calcula', () => {
+  const t = instrucciones()
+  for (const x of ['participaciones_pct', 'ni restas entre porcentajes', 'divide sumas']) assert.ok(t.includes(x), x)
 })
 
 test('datos: sin CGI ni EPH dice no disponible, y el proxy del ejército de reserva no pasa', () => {
