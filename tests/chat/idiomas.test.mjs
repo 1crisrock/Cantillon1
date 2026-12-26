@@ -5,6 +5,8 @@ import { COMUN } from '../../lib/textos/comun.js'
 import { TEXTOS_INICIO } from '../../lib/textos/inicio.js'
 import { TEXTOS_ABOUT } from '../../lib/textos/about.js'
 import { TEXTOS_CUENTAS } from '../../lib/textos/cuentas.js'
+import { TEXTOS_TUTOR } from '../../lib/textos/tutor.js'
+import { instrucciones, TERMINOS_EN } from '../../lib/chat/instrucciones.js'
 import { TEXTOS_CONTROLES } from '../../lib/textos/controles.js'
 import { celda, rotularKpi } from '../../lib/rotular-cuentas.js'
 import { numero, porcentaje, trimestre } from '../../lib/formato-numeros.js'
@@ -17,11 +19,11 @@ const hojas = (x, ruta = '') => (x && typeof x === 'object'
 // Iguales a propósito en los dos idiomas.
 const IGUALES = [/^\.periodos\./, /^\.desde\.all$/, /^\.estados\.experimental$/, /^\.fuentesLista\.\d+\.1$/, /^\.siglasLista\.\d+\.0$/, /^\.experimental$/,
   // Fórmulas y siglas del INDEC.
-  /^\.kpis\.\w+\.tip\.2$/, /^\.kpis\.(rate_of_surplus_value|organic_composition)\.formula$/, /^\.kpis\.conv_ebe_rta\.label$/, /^\.tabla\.tip\.2$/, /^\.estados\.ok$/, /^\.columnas\.0$/, /^\.filas\.cvs$/, /^\.origenes\.indec$/]
+  /^\.kpis\.\w+\.tip\.2$/, /^\.kpis\.(rate_of_surplus_value|organic_composition)\.formula$/, /^\.kpis\.conv_ebe_rta\.label$/, /^\.tabla\.tip\.2$/, /^\.estados\.ok$/, /^\.columnas\.0$/, /^\.filas\.cvs$/, /^\.origenes\.indec$/, /^\.consultas\.columnas\.1$/]
 // El recorrido todavía no se tradujo: el aviso existe solo en inglés.
 const SOLO_INGLES = ['.recorrido.soloEspanol', '.recorrido.abrir']
 
-for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES })) {
+for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES, TEXTOS_TUTOR })) {
   test(`idiomas: ${nombre} está completo y traducido`, () => {
     assert.deepEqual(Object.keys(textos), IDIOMAS)
     const [es, en] = [Object.fromEntries(hojas(textos.es)), Object.fromEntries(hojas(textos.en))]
@@ -44,13 +46,13 @@ test('idiomas: cada pestaña tiene nombre y dirección propios', () => {
 })
 
 test('idiomas: en inglés «surplus» no aparece solo (docs/glosario_es_en.md)', () => {
-  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES].flatMap((t) => hojas(t.en))) {
+  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES, TEXTOS_TUTOR].flatMap((t) => hojas(t.en))) {
     assert.ok(!/(?<!operating )surplus(?! value| population)/i.test(v), `${k}: ${v}`)
   }
 })
 
 test('idiomas: no quedan textos fijos en las pantallas traducidas', () => {
-  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView']) {
+  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView', 'StudyChat', 'PreguntarTutor']) {
     const sueltos = readFileSync(`components/${f}.jsx`, 'utf-8').match(/>[^<>{}=()]*[A-Za-zÁ-ú]{4,}[^<>{}=()]*<\//g)
     assert.equal(sueltos, null, f)
   }
@@ -84,4 +86,16 @@ test('cuentas: los números no cambian con el idioma, solo el formato', () => {
   const fila = p.matrix.rows[0]
   assert.deepEqual(p.matrix.columns.map((c) => celda(c, fila, 'es')).slice(-3), ['43,3 %', '41,5 %', '16,1 %'])
   assert.equal(numero(null, 'es'), '—'); assert.equal(porcentaje(undefined, 'en'), '—'); assert.equal(trimestre('2024-T1', 'en'), '2024-Q1')
+})
+
+test('tutor: los términos en inglés son los del glosario, y cada error de la API tiene texto', () => {
+  const glosario = readFileSync('docs/glosario_es_en.md', 'utf-8')
+  for (const [es, en] of Object.entries(TERMINOS_EN)) {
+    const fila = glosario.split('\n').find((l) => l.startsWith(`| ${es} |`) || l.startsWith(`| ${es} (`))
+    assert.ok(fila?.includes(` ${en} |`), `${es} = ${en}`)
+  }
+  const tipos = [...readFileSync('app/api/chat/route.js', 'utf-8').matchAll(/fallo\('(\w+)'/g)].map((m) => m[1]).concat('tiempo_agotado', 'modelo')
+  for (const t of tipos) assert.ok(TEXTOS_TUTOR.es.errores[t] && TEXTOS_TUTOR.en.errores[t], t)
+  assert.ok(instrucciones({ idioma: 'en' }).includes('respondé en inglés, el idioma de la pantalla'))
+  assert.ok(instrucciones().includes('respondé en español, el idioma de la pantalla'))
 })

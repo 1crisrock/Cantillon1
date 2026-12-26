@@ -268,7 +268,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Cuentas marxistas sin USD** (26-dic): con USD los montos de la CGI salían 1000 veces más grandes (factor de T ARS a B USD). Ahora quedan en pesos y
   la pantalla lo avisa. **Falta decidir** (Pablo y Cristian): qué tipo de cambio usar (oficial, MEP o blue) y promedio de cada trimestre o fijo.
 - **Dos idiomas, pasos 1 y 2** (26-dic): español en `/` e inglés en `/en`. Traducidos menú, Inicio (sin el recorrido), Acerca de, Cuentas marxistas y
-  Controles; textos en `lib/textos/`. Falta: recorrido y tutor (paso 3) y las dos experimentales. Términos: `docs/glosario_es_en.md`,
+  Controles; textos en `lib/textos/`. También el panel del tutor. Falta: recorrido y las dos experimentales. Términos: `docs/glosario_es_en.md`,
   **para que apruebe Pablo**.
 - **Recorrido por etapas** (26-dic, `components/Recorrido.jsx`): reemplaza al que empezaba por *El capital*. Tres etapas con pregunta, dato o ejemplo,
   explicación y ejercicio: reparto, trabajo pago y no pago, y por qué el EBE no es la plusvalía. Faltan tres: trabajo productivo, desempleo y

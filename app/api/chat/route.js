@@ -78,7 +78,7 @@ export async function POST(request) {
   const periodo = PUENTE.periods.includes(cuerpo.periodo) ? cuerpo.periodo : PUENTE.defaults.period
   try {
     const r = await conversar({
-      sistema: instrucciones({ pantalla: String(cuerpo.pantalla || ''), periodo }),
+      sistema: instrucciones({ pantalla: String(cuerpo.pantalla || ''), periodo, idioma: cuerpo.idioma === 'en' ? 'en' : 'es' }),
       mensajes,
       herramientas: HERRAMIENTAS,
       signal: AbortSignal.timeout(50000), // Firebase Hosting corta a los 60 s
