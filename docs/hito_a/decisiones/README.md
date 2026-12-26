@@ -59,6 +59,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | D1a | Reparto convencional del ingreso mixto | aprobada (a), 17-dic: salario equivalente; α como sensibilidad | [D1a](D1a_reparto_ingreso_mixto.md) | `00_contexto.md` |
 | D1b | Ingreso de productores independientes en la cuenta marxista | pendiente | — | `00_contexto.md` |
 | D2 | Trabajo productivo / improductivo | aprobada, 23-dic (sin implementar) | [D2](D2_trabajo_productivo.md) | `00_contexto.md`; IMD-14 |
+| D2b | Jefes y vigilancia: volver a S&T (cambia los puntos 1 y 3 de D2) | propuesta (b), 26-dic: aprobó Cristian, falta Pablo | [D2b](D2b_jefes_y_vigilancia.md) | ficha D2 |
 | D3 | Impuestos (OINS, IPN) e impuesto inflacionario | pendiente; IVA y retenciones resueltos en O2a | — | `00_contexto.md`; IMD-15 |
 | O2a | IVA y retenciones en la plusvalía (parte de D3) | aprobada (C), 23-dic (sin implementar) | [O2a](O2a_impuestos_productos_plusvalia.md) | `07_plan_feedback_pablo.md` |
 | D4 | Consumo de capital fijo | aprobada (b), 23-dic (sin implementar) | [D4](D4_consumo_capital_fijo.md) | `00_contexto.md`; IMD-23 |
