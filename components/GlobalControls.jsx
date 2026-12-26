@@ -6,7 +6,9 @@
 import { DASHBOARD_PERIODS, useDashboard } from '@/lib/dashboard-context'
 
 export default function GlobalControls() {
-  const { period, setPeriod, mode, setMode, realTerm, setRealTerm } = useDashboard()
+  const { view, period, setPeriod, mode, setMode, realTerm, setRealTerm } = useDashboard()
+  // Inicio y About son texto: los controles de período y moneda no les cambian nada.
+  if (view === 'inicio' || view === 'about') return null
 
   return (
     <div className="sticky top-12 z-40 border-b border-border/80 bg-background/85 backdrop-blur">

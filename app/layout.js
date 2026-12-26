@@ -7,8 +7,8 @@ import GlobalControls from '@/components/GlobalControls'
 import StudyChat from '@/components/StudyChat'
 
 export const metadata = {
-  title: 'Cantillon Tracker  Wealth Transfer Intelligence',
-  description: 'Institutional-grade dashboard tracking fiscal and monetary wealth transfer flows',
+  title: 'Cantillon Tracker: estudiar marxismo cuantitativo con datos de la Argentina',
+  description: 'Tablero abierto con cuentas del INDEC para aprender qué separa los datos publicados del capital constante, el capital variable y la plusvalía. Incluye fuentes, criterios y límites.',
 }
 
 export default function RootLayout({ children }) {

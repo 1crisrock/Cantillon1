@@ -1,0 +1,21 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { VISTA_INICIAL, VISTAS } from '../../lib/vistas.js'
+
+test('inicio: los porcentajes coinciden con el motor', () => {
+  const d = JSON.parse(readFileSync('lib/constants/inicio.json', 'utf-8'))
+  const { payload } = JSON.parse(execFileSync('python3', ['-m', 'python.serve', '--app', 'b', '--period', 'milei'],
+    { env: { ...process.env, CANTILLON_PREFER_API: '0' }, maxBuffer: 1 << 26 }))
+  const t = payload.raw.convencional.trimestral.find((q) => q.q === d.trimestre)
+  for (const [clave, campo] of [['asalariados', 'rta'], ['ingreso_mixto', 'imb'], ['excedente_bruto', 'ebe'], ['otros_impuestos_netos', 'oins']]) {
+    assert.equal(d[clave], Math.round((1000 * t[campo]) / t.vab) / 10, clave)
+  }
+})
+
+test('inicio: las pestañas del menú y los ids del servidor son los mismos', () => {
+  const menu = readFileSync('lib/dashboard-context.jsx', 'utf-8').split('DASHBOARD_VIEWS = [')[1].split('\n]')[0]
+  assert.deepEqual([...menu.matchAll(/\{ id: '(\w+)'/g)].map((m) => m[1]), VISTAS)
+  assert.ok(VISTAS.includes(VISTA_INICIAL))
+})

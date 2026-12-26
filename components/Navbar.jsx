@@ -1,13 +1,12 @@
 'use client'
 
-// Sticky top navbar with the three dashboard tabs (Cantillon / Marxian / Reproduction).
-// Writes the active tab to dashboard context + syncs it to the ?view= search param.
+// Sticky top navbar. Each tab is a real link (VistaLink) that also switches the view without reloading.
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { Landmark, Radio } from 'lucide-react'
 import { DASHBOARD_VIEWS, useDashboard } from '@/lib/dashboard-context'
 import { RELEASE } from '@/lib/constants/testIds'
+import VistaLink from '@/components/VistaLink'
 
 function useUtcClock() {
   const [tick, setTick] = useState('')
@@ -22,14 +21,8 @@ function useUtcClock() {
 }
 
 export default function Navbar() {
-  const { view, setView } = useDashboard()
-  const router = useRouter()
+  const { view } = useDashboard()
   const tick = useUtcClock()
-
-  const selectView = (id) => {
-    setView(id)
-    router.replace(id === 'cantillon' ? '/' : `/?view=${id}`, { scroll: false })
-  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-[#0a0e1a]/95 backdrop-blur">
@@ -41,9 +34,9 @@ export default function Navbar() {
           </div>
           <div className="hidden sm:block">
             <div className="flex items-center gap-2">
-              <h1 className="text-xs font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
+              <div className="text-xs font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
                 Cantillon Tracker
-              </h1>
+              </div>
               <span className="px-1.5 py-0.5 rounded-sm text-[9px] font-mono uppercase tracking-wider border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
                 Live
               </span>
@@ -55,13 +48,14 @@ export default function Navbar() {
         </div>
 
         {/* Dashboard tabs */}
-        <nav className="flex items-center gap-1">
+        <nav aria-label="Secciones" className="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar">
           {DASHBOARD_VIEWS.map((v) => (
-            <button
+            <VistaLink
               key={v.id}
+              vista={v.id}
               data-testid={`${RELEASE.navTab}-${v.id}`}
-              onClick={() => selectView(v.id)}
-              className={`relative inline-flex items-center px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-all border rounded-sm ${
+              aria-current={view === v.id ? 'page' : undefined}
+              className={`relative inline-flex shrink-0 whitespace-nowrap items-center px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider transition-all border rounded-sm ${
                 view === v.id
                   ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 glow-amber'
                   : 'text-slate-400 hover:text-slate-200 border-transparent'
@@ -78,12 +72,12 @@ export default function Navbar() {
                   EXP
                 </span>
               )}
-            </button>
+            </VistaLink>
           ))}
         </nav>
 
         {/* Session clock */}
-        <div className="hidden lg:flex items-center gap-2 text-[10px] font-mono">
+        <div className="hidden 2xl:flex shrink-0 items-center gap-2 whitespace-nowrap text-[10px] font-mono">
           <span className="text-muted-foreground">SESSION</span>
           <span className="text-slate-300 tabular">{tick}</span>
           <Radio className="w-3 h-3 text-emerald-400 blink" />
