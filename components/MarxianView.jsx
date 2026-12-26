@@ -1,203 +1,164 @@
 'use client'
 
-// Marxian Accounts dashboard tab (App B).
-// Live data from /api/python?app=b — re-fetches automatically when the global
-// controls change (policy period, USD/ARS parity, real-term slider).
+// «Cuentas marxistas» (App B). Los números salen de /api/python?app=b y se vuelven a pedir al cambiar los controles.
+// Los textos están en lib/textos/cuentas.js y se unen a los números en lib/rotular-cuentas.js.
 
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, AlertTriangle, Factory, Scale, Users } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
-import { KpiCard, useEnginePayload } from '@/components/PythonEngineView'
+import { TONE_CLASS, useEnginePayload } from '@/components/PythonEngineView'
 import InfoTip from '@/components/InfoTip'
-import { MARXIAN_KPI_TIPS, MARXIAN_PANEL_TIPS } from '@/lib/constants/engineTips'
 import { ConventionalTable, ReserveArmyChart } from '@/components/MarxianCharts'
-import { MARXIAN } from '@/lib/constants/testIds'
+import { ENGINE, MARXIAN } from '@/lib/constants/testIds'
+import { rellenar } from '@/lib/formato-numeros'
+import { rotularKpi, tip } from '@/lib/rotular-cuentas'
+import { TEXTOS_CUENTAS } from '@/lib/textos/cuentas'
 
-const CARD_TITLE = 'text-xs font-mono uppercase tracking-widest text-amber-300'
+const FUENTES = { cgi_imo: MARXIAN.sourceCgi, fiscal: MARXIAN.sourceFiscal }
+const ESTILO_ESTADO = {
+  no_disponible: 'border-slate-500/40 text-slate-300 bg-slate-500/10',
+  escenario: 'border-sky-500/40 text-sky-300 bg-sky-500/10',
+}
 
-// Card title with an optional "INFO ::" hover tooltip (dotted underline + ?).
-function TipTitle({ tip, children }) {
-  const title = (
-    <CardTitle className={`${CARD_TITLE} ${tip ? 'inline-flex items-center gap-1 cursor-help border-b border-dotted border-amber-500/30' : ''}`}>
-      {children}
-      {tip && <span className="text-[9px] text-amber-500/70">?</span>}
-    </CardTitle>
+function ConAyuda({ ayuda, t, children }) {
+  if (!ayuda) return children
+  return (
+    <InfoTip tip={ayuda} etiquetas={{ formula: t.formula, fuente: t.fuente }}>
+      <span className="cursor-help border-b border-dotted border-slate-500">{children} <span className="text-amber-500/80">?</span></span>
+    </InfoTip>
   )
-  return tip ? <InfoTip tip={tip}>{title}</InfoTip> : title
+}
+
+function Titulo({ icono: Icono, color, ayuda, t, bajada, children }) {
+  return (
+    <CardHeader className="pb-2">
+      <div className="flex items-center gap-2">
+        <Icono className={`h-4 w-4 shrink-0 ${color}`} aria-hidden="true" />
+        <CardTitle className="font-mono text-[14px] leading-snug tracking-wide text-amber-300">
+          <ConAyuda ayuda={ayuda} t={t}>{children}</ConAyuda>
+        </CardTitle>
+      </div>
+      <p className="text-[12px] text-slate-400">{bajada}</p>
+    </CardHeader>
+  )
+}
+
+function Tarjeta({ k, t }) {
+  return (
+    <Card data-testid={`${ENGINE.kpiCard}-${k.key}`} data-status={k.status || 'value'} className="relative overflow-hidden border-border bg-card/50">
+      <CardContent className="p-4">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-[13px] leading-snug text-slate-300"><ConAyuda ayuda={k.tip} t={t}>{k.label}</ConAyuda></h3>
+          {k.status === 'escenario' && (
+            <span data-testid={`${ENGINE.kpiStatus}-${k.key}`} className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] ${ESTILO_ESTADO.escenario}`}>{k.statusText}</span>
+          )}
+        </div>
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+          <span className={`tabular font-mono text-[22px] font-bold ${k.muted ? 'text-slate-400' : TONE_CLASS[k.tone] || 'text-slate-200'}`}>{k.value}</span>
+          {k.unit && <span className="text-[12px] text-slate-400">{k.unit}</span>}
+        </p>
+        <div className="mt-1.5 space-y-0.5 text-[12px] leading-snug text-slate-400">
+          {k.formula && <p>{k.formula}</p>}
+          {k.requires && <p>{k.requires}</p>}
+          {k.note && <p>{k.note}</p>}
+          {k.coverageText && <p data-testid={`${ENGINE.kpiCoverage}-${k.key}`} className="text-orange-300/90">{k.coverageText}</p>}
+        </div>
+      </CardContent>
+    </Card>
+  )
 }
 
 export default function MarxianView({ cuentas = null }) {
-  const { period, mode, realTerm } = useDashboard()
+  const { idioma, t: comun, period, mode, realTerm } = useDashboard()
+  const t = TEXTOS_CUENTAS[idioma]
 
-  // Source is chosen by the reader, never by data availability (H4): no 'auto'.
+  // La fuente la elige quien lee, nunca la disponibilidad de datos (H4).
   const [source, setSource] = useState('cgi_imo')
   const { data, isPending, isError, error, refetch } = useEnginePayload('b', { period, mode, realTerm, source, inicial: cuentas })
 
   const payload = data?.payload
-  const kpis = payload?.kpis || []
-  const matrix = payload?.matrix
-  const reserveArmy = payload?.reserveArmy || []
-  const sourceMode = payload?.raw?.source_mode || source
+  const fuente = payload?.raw?.source_mode || source
+  const convencional = payload?.matrix?.kind === 'convencional'
+  const conEph = Boolean(payload?.eph?.quarter_count)
 
   return (
     <div className="container mx-auto px-4 py-6">
-      {/* Header */}
-      <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.3em] text-amber-400/80">
-        Engine {data?.engine || 'app-b'} // {period} // {mode} // real-term {realTerm}%
-      </div>
-      <div className="flex items-center justify-between flex-wrap gap-2 mb-1">
-        <h1 className="text-xl font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
-          Marxian Value Accounts
-        </h1>
-        <div className="flex items-center gap-2">
-          <div data-testid={MARXIAN.sourceToggle} className="flex items-center rounded-sm border border-border overflow-hidden text-[9px] font-mono uppercase tracking-wider">
-            {[
-              { id: 'cgi_imo', label: 'INDEC CGI', testId: MARXIAN.sourceCgi },
-              { id: 'fiscal', label: 'Fiscal flows (reclassified)', testId: MARXIAN.sourceFiscal },
-            ].map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                data-testid={o.testId}
-                onClick={() => setSource(o.id)}
-                className={`px-2 py-0.5 ${source === o.id ? 'bg-amber-500/15 text-amber-300' : 'text-slate-500 hover:text-slate-300'}`}
-              >
-                {o.label}
+      <p className="mb-1 font-mono text-[12px] text-amber-400/90">{rellenar(t.antetitulo, { periodo: comun.periodos[period] })}</p>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-mono text-[24px] font-bold tracking-wide text-amber-300">{t.titulo}</h1>
+        <div className="flex flex-wrap items-center gap-2 text-[12px]">
+          <div data-testid={MARXIAN.sourceToggle} className="flex items-center overflow-hidden rounded-sm border border-border">
+            {Object.entries(FUENTES).map(([id, testId]) => (
+              <button key={id} type="button" data-testid={testId} aria-pressed={source === id} onClick={() => setSource(id)}
+                className={`px-2.5 py-1.5 ${source === id ? 'bg-amber-500/15 text-amber-300' : 'text-slate-400 hover:text-slate-200'}`}>
+                {t.fuentes[id]}
               </button>
             ))}
           </div>
-          <span data-testid={MARXIAN.sourceBadge} className={`text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-sm border ${
-            sourceMode === 'cgi_imo'
-              ? 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10'
-              : 'border-slate-500/40 text-slate-400 bg-slate-500/5'
-          }`}>
-            DATA: {sourceMode === 'cgi_imo' ? 'CGI-IMO (INDEC)' : 'FISCAL FLOWS RECLASSIFIED'}
+          <span data-testid={MARXIAN.sourceBadge} className={`rounded-sm border px-2 py-1 ${fuente === 'cgi_imo'
+            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' : 'border-slate-500/40 bg-slate-500/5 text-slate-300'}`}>
+            {rellenar(t.datos, { fuente: t.fuentes[fuente] })}
           </span>
-          <div className="flex items-center gap-1.5 text-[9px] font-mono text-slate-500">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 blink" />
-            {isPending ? 'ENGINE RUNNING' : 'ENGINE LIVE'}
-          </div>
         </div>
       </div>
-      <p className="mb-6 text-[11px] font-mono text-muted-foreground max-w-3xl">
-        Conventional account first: INDEC CGI aggregates as published, plus labeled references (intermediate
-        consumption does not exhaust c; gross operating surplus is not s). c, v, s, s′ = s/v, q = c/v and p′ show
-        «not available» until the Marxian transformation (decisions D1b–D6) is approved and built.
-      </p>
+      <p className="mb-6 max-w-3xl text-[14px] leading-relaxed text-slate-300">{t.intro}</p>
 
       {isPending && (
-        <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 py-12">
-          <Loader2 className="w-4 h-4 animate-spin text-amber-400" />
-          RUNNING ENGINE app-b · {period} · {mode} · RT {realTerm}%
-        </div>
+        <p role="status" className="flex items-center gap-2 py-12 text-[14px] text-slate-300">
+          <Loader2 className="h-4 w-4 animate-spin text-amber-400" aria-hidden="true" /> {t.calculando}
+        </p>
       )}
 
       {isError && (
-        <div className="rounded-sm border border-red-500/40 bg-red-500/5 p-4 my-4">
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-red-400">
-            <AlertTriangle className="w-4 h-4" /> Marxian engine failed
-          </div>
-          <div className="mt-1 text-[10px] font-mono text-red-300/70 break-all">{String(error?.message || error)}</div>
-          <button
-            onClick={refetch}
-            className="mt-3 px-3 py-1 text-[10px] font-mono uppercase tracking-wider rounded-sm border border-red-500/40 text-red-300 hover:bg-red-500/10 transition-colors"
-          >
-            Retry
-          </button>
+        <div role="alert" className="my-4 rounded-sm border border-red-500/40 bg-red-500/5 p-4">
+          <p className="flex items-center gap-2 text-[14px] text-red-300"><AlertTriangle className="h-4 w-4" aria-hidden="true" /> {t.fallo}</p>
+          <p className="mt-1 break-all font-mono text-[11px] text-red-300/80">{String(error?.message || error)}</p>
+          <button onClick={refetch} className="mt-3 rounded-sm border border-red-500/40 px-3 py-1.5 text-[13px] text-red-200 hover:bg-red-500/10">{t.reintentar}</button>
         </div>
       )}
 
       {!isPending && !isError && payload && (
         <>
           {payload.sin_conversion_usd && (
-            <p data-testid={MARXIAN.noUsdNote} role="status" className="mb-4 rounded-sm border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-[13px] text-amber-200">
-              Amounts are still in pesos: INDEC&apos;s account is not converted to dollars until an exchange-rate criterion is approved. Shares do not depend on the currency.
+            <p data-testid={MARXIAN.noUsdNote} role="status" className="mb-4 rounded-sm border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-[13px] text-amber-200">{t.sinUsd}</p>
+          )}
+          {fuente === 'cgi_imo' && payload.coverage && (
+            <p data-testid={MARXIAN.coverageNote} className="mb-4 rounded-sm border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-[13px] text-amber-200">
+              {rellenar(t.parcial, { x: payload.coverage.trimestres_cgi, y: payload.coverage.trimestres_periodo })}
             </p>
           )}
-          {/* KPI grid */}
-          {kpis.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">
-              {kpis.map((k) => <KpiCard key={k.key} k={k} tip={MARXIAN_KPI_TIPS[k.key]} />)}
-            </div>
-          )}
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-5">
-            {/* 1. Marxian categories — not available in Hito A */}
-            <Card className="bg-card/40 border-border">
-              <CardHeader className="pb-2">
-                <div className="flex items-center gap-2">
-                  <Factory className="w-4 h-4 text-cyan-400" />
-                  <TipTitle tip={MARXIAN_PANEL_TIPS.occ}>c / v / s · s′ · c/v · p′ — Not Available</TipTitle>
-                </div>
-                <div className="text-[9px] font-mono text-muted-foreground">
-                  Marxian categories are not residuals of the national accounts
-                </div>
-              </CardHeader>
-              <CardContent className="pt-0 text-[10px] font-mono text-slate-400 leading-relaxed space-y-2">
-                <p>c needs intermediate consumption plus fixed-capital consumption (D4, D5). v and s need the productive /
-                  unproductive labor split (D2) and the treatment of mixed income (D1b), taxes (D3) and wages (D6).
-                  The rate of profit needs advanced capital (capital stock and turnover), not annual flows.</p>
-                <p className="text-slate-500">Until those decisions are all approved and built, this tab shows the conventional
-                  account and labeled references only. Agreed so far: s will count taxes on products (VAT, export duties) once,
-                  net of subsidies. The inflation tax is still under discussion.</p>
+          <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+            {payload.kpis.map((k) => <Tarjeta key={k.key} k={rotularKpi(k, payload, idioma)} t={t} />)}
+          </div>
+
+          <div className="mb-5 grid grid-cols-1 gap-4 xl:grid-cols-[2fr_3fr]">
+            <Card className="min-w-0 border-border bg-card/40">
+              <Titulo icono={Factory} color="text-cyan-400" t={t} bajada={t.faltan.bajada}>{t.faltan.titulo}</Titulo>
+              <CardContent className="space-y-3 pt-0 text-[13px] leading-relaxed text-slate-300">
+                {t.faltan.parrafos.map((x) => <p key={x}>{x}</p>)}
               </CardContent>
             </Card>
 
-            {/* 2. Conventional account by quarter (INDEC CGI) */}
-            <Card className="bg-card/40 border-border">
-              <CardHeader className="pb-2">
-                <div className="flex items-center gap-2">
-                  <Scale className="w-4 h-4 text-amber-400" />
-                  <TipTitle tip={MARXIAN_PANEL_TIPS.exploitation}>
-                    {matrix?.kind === 'convencional' ? 'Conventional Account by Quarter · INDEC CGI' : 'Quarterly Series · Not Shown'}
-                  </TipTitle>
-                </div>
-                <div className="text-[9px] font-mono text-muted-foreground">
-                  {matrix?.kind === 'convencional'
-                    ? 'Observed values: compensation, mixed income, operating surplus, other net taxes, value added'
-                    : 'Fiscal flows are per-period snapshots; the modeled quarterly path is hidden (not observed data)'}
-                </div>
-              </CardHeader>
+            <Card className="min-w-0 border-border bg-card/40">
+              <Titulo icono={Scale} color="text-amber-400" t={t} ayuda={convencional ? tip(t.tabla.tip) : null}
+                bajada={fuente === 'fiscal' ? t.tabla.bajadaSin : t.tabla.bajada}>
+                {fuente === 'fiscal' ? t.tabla.tituloSin : t.tabla.titulo}
+              </Titulo>
               <CardContent className="pt-0">
-                <ConventionalTable matrix={matrix} />
+                {convencional ? <ConventionalTable matrix={payload.matrix} t={t.tabla} idioma={idioma} />
+                  : <p className="py-6 text-[13px] text-slate-300">{fuente === 'fiscal' ? t.tabla.sinSerie : t.tabla.sinDatos}</p>}
               </CardContent>
             </Card>
           </div>
 
-          {/* 3. Relative Surplus Population — Industrial Reserve Army */}
-          <Card className="bg-card/40 border-border mb-5">
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-red-400" />
-                  <TipTitle tip={MARXIAN_PANEL_TIPS.reserve_army}>Relative Surplus Population · Industrial Reserve Army</TipTitle>
-                </div>
-                <div className="text-[9px] font-mono text-muted-foreground">
-                  {payload?.eph?.quarter_count
-                    ? 'EPH-based · EIR / PEA · first quarter = 100'
-                    : 'PROXY index (not EPH) · 100 = series start · wage-pressure 0.6 · activity-slack 0.25 · inflation-lag 0.15'}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <ReserveArmyChart data={reserveArmy} />
-            </CardContent>
+          <Card className="mb-5 border-border bg-card/40">
+            <Titulo icono={Users} color="text-red-400" t={t} ayuda={tip(t.ejercito.tip)} bajada={conEph ? t.ejercito.conEph : t.ejercito.sinEph}>{t.ejercito.titulo}</Titulo>
+            <CardContent className="pt-0"><ReserveArmyChart data={payload.reserveArmy} t={t.ejercito} idioma={idioma} /></CardContent>
           </Card>
 
-          {sourceMode === 'cgi_imo' && payload?.coverage && (
-            <div data-testid={MARXIAN.coverageNote} className="rounded-sm border border-amber-500/30 bg-amber-500/5 px-3 py-2 mb-3 text-[9px] font-mono text-amber-300/90 leading-relaxed">
-              PARTIAL COVERAGE :: the INDEC CGI covers {payload.coverage.trimestres_cgi} of the {payload.coverage.trimestres_periodo} quarters
-              of this period (it starts in 2016-Q1). Levels and shares are averages of the covered quarters only.
-            </div>
-          )}
-
-          {/* Methodology note */}
-          <div className="rounded-sm border border-border/60 bg-black/20 px-3 py-2 text-[9px] font-mono text-slate-500 leading-relaxed">
-            {sourceMode === 'cgi_imo'
-              ? 'CONVENTIONAL ACCOUNT :: INDEC CGI (distribution 323.1). Period levels are the average of annualized quarters, never their sum. Intermediate consumption comes from the annual 2024 production account (VBP − VAB) and is a reference: it does not exhaust constant capital.'
-              : 'FISCAL FLOWS RECLASSIFIED :: budget flows grouped as «c / v / s» for comparison only. They redistribute value already produced and are not value categories; no ratios are computed on them and the modeled quarterly path is not shown.'}
-          </div>
+          <p className="rounded-sm border border-border/60 bg-black/20 px-3 py-2 text-[12px] leading-relaxed text-slate-400">{t.metodo[fuente]}</p>
         </>
       )}
     </div>

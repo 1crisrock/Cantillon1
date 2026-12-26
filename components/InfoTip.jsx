@@ -8,7 +8,7 @@
 
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 
-export default function InfoTip({ tip, title, body, formula, src, side = 'top', align = 'center', children }) {
+export default function InfoTip({ tip, title, body, formula, src, side = 'top', align = 'center', etiquetas = { formula: 'Formula', fuente: 'Source' }, children }) {
   const t = tip || (title || body ? { title, body, formula, src } : null)
   if (!t || (!t.body && !t.title)) return children
 
@@ -32,13 +32,13 @@ export default function InfoTip({ tip, title, body, formula, src, side = 'top', 
           {t.body && <p className="text-[11px] leading-relaxed text-slate-300 font-mono">{t.body}</p>}
           {t.formula && (
             <div className="pt-1.5 border-t border-border/40">
-              <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">Formula</div>
+              <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">{etiquetas.formula}</div>
               <p className="text-[10px] font-mono text-cyan-300/80">{t.formula}</p>
             </div>
           )}
           {t.src && (
             <div className="pt-1.5 border-t border-border/40">
-              <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">Source</div>
+              <div className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">{etiquetas.fuente}</div>
               <p className="text-[10px] font-mono text-cyan-400/70">{t.src}</p>
             </div>
           )}

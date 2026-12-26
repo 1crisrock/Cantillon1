@@ -29,8 +29,9 @@ export async function GET(request) {
     return json({ error: `Invalid quarter '${quarter}' (use YYYY-Qn, e.g. 2024-Q1)` }, 400)
   }
 
+  const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'es'
   const cwd = path.join(process.cwd())
-  const args = ['scripts/audit_2024q1.py', '--quarter', quarter]
+  const args = ['scripts/audit_2024q1.py', '--quarter', quarter, '--lang', lang]
 
   try {
     const { stdout } = await execFileAsync('python3', args, {

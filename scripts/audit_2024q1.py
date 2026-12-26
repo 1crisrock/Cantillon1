@@ -73,6 +73,41 @@ PCT_REL_TOL = 1e-6          # computed shares vs 53.1 % series
 BENCH_TOL = 1e-4            # EBE/RTA vs EBE_PCT/RTA_PCT
 
 
+# Textos del registro y de los controles. Mismas claves en los dos idiomas (test_audit_script.py).
+TEXTOS = {
+    "es": {
+        "log1": "[1/6] FUENTE PRIMARIA :: CGI-IMO 323.1 congelado (data/congelado/cgi_323_1.csv, SHA-256 verificado)",
+        "log2": "[2/6] FUENTE PRIMARIA :: {q} tal como lo publica la CGI — VAB={vab} RTA={rta} IMB={imb} OTROS_IMP={otros} EBE={ebe} M ARS",
+        "log3": "[3/6] CROSS-CHECK API :: VAB/RTA de la serie 323.1 y % del VAB (53.1), respuestas congeladas, {r} con el CSV — Δ rel ≤ {tol} → {ok}",
+        "coincide": "coinciden", "no_coincide": "NO coinciden",
+        "log3_sin": "[3/6] CROSS-CHECK API :: no disponible ({e}) — se marca WARN",
+        "log4": "[4/6] CIERRE CONTABLE  :: VAB = RTA + IMB + OTROS_IMP + EBE → residuo {res} M ARS ({pct} %) {ok}",
+        "log5": "[5/6] CUENTA CONVENCIONAL :: RTA/VAB = {a} · (RTA + {alfa}·IMB)/VAB = {b} (escenario α, no es capital variable) · EBE/RTA = {c} (referencia bruta, no es s/v)",
+        "log6": "[6/6] CATEGORÍAS MARXISTAS :: c, v, s, s/v, c/v y p′ NO DISPONIBLES — requieren D1b–D6 (trabajo productivo, impuestos, consumo de capital fijo) y capital adelantado",
+        "csv_row": "Fila {q} en CSV primario 323.1", "presente": "presente", "cinco": "{q} (5 variables)",
+        "api_vab": "VAB CSV == VAB serie API 323.1", "api_rta": "RTA CSV == RTA serie API 323.1",
+        "api_rta_pct": "RTA/VAB calculado == serie 53.1 RTA_PCT", "api_ebe_pct": "EBE/VAB calculado == serie 53.1 EBE_PCT",
+        "benchmark_ebe_rta": "EBE/RTA == EBE_PCT/RTA_PCT (series 53.1)",
+        "identity_closure": "VAB = RTA + IMB + OTROS_IMP + EBE ({q})", "residuo": "residuo ≤ 0,01 %",
+    },
+    "en": {
+        "log1": "[1/6] PRIMARY SOURCE :: frozen CGI-IMO 323.1 (data/congelado/cgi_323_1.csv, SHA-256 verified)",
+        "log2": "[2/6] PRIMARY SOURCE :: {q} as published in the income account — VAB={vab} RTA={rta} IMB={imb} OTROS_IMP={otros} EBE={ebe} M ARS",
+        "log3": "[3/6] CROSS-CHECK API :: VAB/RTA from series 323.1 and % of VAB (53.1), frozen responses, {r} the CSV — rel Δ ≤ {tol} → {ok}",
+        "coincide": "match", "no_coincide": "DO NOT match",
+        "log3_sin": "[3/6] CROSS-CHECK API :: not available ({e}) — marked WARN",
+        "log4": "[4/6] ACCOUNTING CLOSURE :: VAB = RTA + IMB + OTROS_IMP + EBE → residual {res} M ARS ({pct} %) {ok}",
+        "log5": "[5/6] CONVENTIONAL ACCOUNT :: RTA/VAB = {a} · (RTA + {alfa}·IMB)/VAB = {b} (α scenario, not variable capital) · EBE/RTA = {c} (gross benchmark, not s/v)",
+        "log6": "[6/6] MARXIAN CATEGORIES :: c, v, s, s/v, c/v and p′ NOT AVAILABLE — they require D1b–D6 (productive labor, taxes, consumption of fixed capital) and capital advanced",
+        "csv_row": "Row {q} in the primary CSV 323.1", "presente": "present", "cinco": "{q} (5 variables)",
+        "api_vab": "VAB in CSV == VAB in API series 323.1", "api_rta": "RTA in CSV == RTA in API series 323.1",
+        "api_rta_pct": "Computed RTA/VAB == series 53.1 RTA_PCT", "api_ebe_pct": "Computed EBE/VAB == series 53.1 EBE_PCT",
+        "benchmark_ebe_rta": "EBE/RTA == EBE_PCT/RTA_PCT (series 53.1)",
+        "identity_closure": "VAB = RTA + IMB + OTROS_IMP + EBE ({q})", "residuo": "residual ≤ 0.01 %",
+    },
+}
+
+
 class AuditError(RuntimeError):
     pass
 
@@ -175,7 +210,12 @@ def _rel_close(a: float, b: float, tol: float) -> bool:
     return abs(a - b) / scale <= tol
 
 
-def run_audit(quarter: str, alpha: float) -> dict:
+def run_audit(quarter: str, alpha: float, lang: str = "es") -> dict:
+    es = lang == "es"
+    t = {k: v.replace("{q}", quarter.replace("-Q", "-T") if es else quarter) for k, v in TEXTOS[lang].items()}
+
+    def loc(s: str) -> str:  # 1,234.56 -> 1.234,56 en español
+        return s.translate(str.maketrans(",.", ".,")) if es else s
     log: list[str] = []
     checks: list[dict] = []
 
@@ -191,19 +231,15 @@ def run_audit(quarter: str, alpha: float) -> dict:
         })
 
     def fmt(x: float) -> str:
-        return f"{x:,.2f}"
+        return loc(f"{x:,.2f}")
 
     # 1 — primary source -----------------------------------------------------
-    log.append(f"[1/6] FUENTE PRIMARIA :: CGI-IMO 323.1 congelado (data/congelado/cgi_323_1.csv, SHA-256 verificado)")
+    log.append(t["log1"])
     row = fetch_csv_row(quarter)
     vab, rta = row["VAB_pb"], row["RTA"]
     imb, otros_imp, ebe = row["IMB"], row["OTROS_IMP"], row["EBE"]
-    log.append(
-        f"[2/6] FUENTE PRIMARIA :: {quarter} tal como lo publica la CGI — "
-        f"VAB={fmt(vab)} RTA={fmt(rta)} IMB={fmt(imb)} OTROS_IMP={fmt(otros_imp)} EBE={fmt(ebe)} M ARS"
-    )
-    check("csv_row", f"Fila {quarter} en CSV primario 323.1", "presente",
-          f"{quarter} (5 variables)", True)
+    log.append(t["log2"].format(vab=fmt(vab), rta=fmt(rta), imb=fmt(imb), otros=fmt(otros_imp), ebe=fmt(ebe)))
+    check("csv_row", t["csv_row"], t["presente"], t["cinco"], True)
 
     # 2 — independent cross-check (series API) -------------------------------
     api: dict[str, float] = {}
@@ -215,50 +251,47 @@ def run_audit(quarter: str, alpha: float) -> dict:
     if api:
         vab_ok = "vab_api" in api and _rel_close(vab, api["vab_api"], SERIES_REL_TOL)
         rta_ok = "rta_api" in api and _rel_close(rta, api["rta_api"], SERIES_REL_TOL)
-        check("api_vab", "VAB CSV == VAB serie API 323.1",
+        check("api_vab", t["api_vab"],
               fmt(api.get("vab_api", float("nan"))), fmt(vab), vab_ok)
-        check("api_rta", "RTA CSV == RTA serie API 323.1",
+        check("api_rta", t["api_rta"],
               fmt(api.get("rta_api", float("nan"))), fmt(rta), rta_ok)
         rta_pct = rta / vab
         ebe_pct = ebe / vab
         rta_ok2 = "rta_pct_api" in api and _rel_close(rta_pct, api["rta_pct_api"], PCT_REL_TOL)
         ebe_ok2 = "ebe_pct_api" in api and _rel_close(ebe_pct, api["ebe_pct_api"], PCT_REL_TOL)
-        check("api_rta_pct", "RTA/VAB calculado == serie 53.1 RTA_PCT",
-              f"{api.get('rta_pct_api', float('nan')):.6f}", f"{rta_pct:.6f}", rta_ok2)
-        check("api_ebe_pct", "EBE/VAB calculado == serie 53.1 EBE_PCT",
-              f"{api.get('ebe_pct_api', float('nan')):.6f}", f"{ebe_pct:.6f}", ebe_ok2)
+        check("api_rta_pct", t["api_rta_pct"],
+              loc(f"{api.get('rta_pct_api', float('nan')):.6f}"), loc(f"{rta_pct:.6f}"), rta_ok2)
+        check("api_ebe_pct", t["api_ebe_pct"],
+              loc(f"{api.get('ebe_pct_api', float('nan')):.6f}"), loc(f"{ebe_pct:.6f}"), ebe_ok2)
         bench_api = (api["ebe_pct_api"] / api["rta_pct_api"]
                      if api.get("rta_pct_api") else float("nan"))
         bench_ok = "ebe_pct_api" in api and "rta_pct_api" in api and _rel_close(
             ebe / rta, bench_api, BENCH_TOL)
-        check("benchmark_ebe_rta", "EBE/RTA == EBE_PCT/RTA_PCT (series 53.1)",
-              f"{bench_api:.6f}", f"{ebe / rta:.6f}", bench_ok)
-        log.append(
-            f"[3/6] CROSS-CHECK API :: VAB/RTA de la serie 323.1 y % del VAB (53.1), respuestas congeladas, coinciden "
-            f"con el CSV — Δ rel ≤ {SERIES_REL_TOL:g} → OK"
-        )
+        check("benchmark_ebe_rta", t["benchmark_ebe_rta"],
+              loc(f"{bench_api:.6f}"), loc(f"{ebe / rta:.6f}"), bench_ok)
+        # Antes decía «coinciden → OK» siempre: ahora sigue el resultado de los controles.
+        coincide = all((vab_ok, rta_ok, rta_ok2, ebe_ok2, bench_ok))
+        log.append(t["log3"].format(r=t["coincide" if coincide else "no_coincide"], tol=f"{SERIES_REL_TOL:g}",
+                                    ok="OK" if coincide else "FAIL"))
     else:
-        for cid, label in (
-            ("api_vab", "VAB CSV == VAB serie API 323.1"),
-            ("api_rta", "RTA CSV == RTA serie API 323.1"),
-            ("api_rta_pct", "RTA/VAB calculado == serie 53.1 RTA_PCT"),
-            ("api_ebe_pct", "EBE/VAB calculado == serie 53.1 EBE_PCT"),
-            ("benchmark_ebe_rta", "EBE/RTA == EBE_PCT/RTA_PCT (series 53.1)"),
+        for cid in (
+            "api_vab",
+            "api_rta",
+            "api_rta_pct",
+            "api_ebe_pct",
+            "benchmark_ebe_rta",
         ):
-            check(cid, label, "—", "—", False, warn=True, detail=api_error)
-        log.append(f"[3/6] CROSS-CHECK API :: no disponible ({api_error}) — se marca WARN")
+            check(cid, t[cid], "—", "—", False, warn=True, detail=api_error)
+        log.append(t["log3_sin"].format(e=api_error))
 
     # 3 — accounting closure --------------------------------------------------
     closure = rta + imb + otros_imp + ebe
     residual = vab - closure
     residual_pct = abs(residual) / abs(vab) * 100.0 if vab else float("inf")
     closure_ok = residual_pct <= IDENTITY_PCT_TOL
-    check("identity_closure", f"VAB = RTA + IMB + OTROS_IMP + EBE ({quarter})",
-          "residuo ≤ 0.01 %", f"{residual_pct:.6f} %", closure_ok)
-    log.append(
-        f"[4/6] CIERRE CONTABLE  :: VAB = RTA + IMB + OTROS_IMP + EBE → residuo "
-        f"{fmt(residual)} M ARS ({residual_pct:.6f} %) {'OK' if closure_ok else 'FAIL'}"
-    )
+    check("identity_closure", t["identity_closure"], t["residuo"],
+          loc(f"{residual_pct:.6f} %"), closure_ok)
+    log.append(t["log4"].format(res=fmt(residual), pct=loc(f"{residual_pct:.6f}"), ok="OK" if closure_ok else "FAIL"))
 
     # 4 — capa convencional (feedback de Pablo, paso 5) ------------------------
     # c, v, s y sus cocientes no se calculan: c no es el residuo del VAB (H3/H17), v no es RTA + α·IMB y
@@ -266,15 +299,9 @@ def run_audit(quarter: str, alpha: float) -> dict:
     participacion_salarial = _ratio(rta, vab)
     participacion_ajustada = _ratio(rta + alpha * imb, vab)
     ebe_rta = _ratio(ebe, rta)
-    log.append(
-        f"[5/6] CUENTA CONVENCIONAL :: RTA/VAB = {_fmt4(participacion_salarial)} · "
-        f"(RTA + {alpha:.2f}·IMB)/VAB = {_fmt4(participacion_ajustada)} (escenario α, no es capital variable) · "
-        f"EBE/RTA = {_fmt4(ebe_rta)} (referencia bruta, no es s/v)"
-    )
-    log.append(
-        "[6/6] CATEGORÍAS MARXISTAS :: c, v, s, s/v, c/v y p′ NO DISPONIBLES — requieren D1b–D6 "
-        "(trabajo productivo, impuestos, consumo de capital fijo) y capital adelantado"
-    )
+    log.append(t["log5"].format(a=loc(_fmt4(participacion_salarial)), alfa=loc(f"{alpha:.2f}"),
+                                b=loc(_fmt4(participacion_ajustada)), c=loc(_fmt4(ebe_rta))))
+    log.append(t["log6"])
 
     status = "ok" if all(ck["status"] != "fail" for ck in checks) else "fail"
     return {
@@ -332,6 +359,7 @@ def main() -> None:
     parser.add_argument("--quarter", default="2024-Q1", help="quarter to audit (default 2024-Q1)")
     parser.add_argument("--alpha", type=float, default=0.5,
                         help="IMB share allocated to v, 0..1 (default 0.5)")
+    parser.add_argument("--lang", choices=sorted(TEXTOS), default="es", help="language of the log and check labels")
     args = parser.parse_args()
 
     quarter = args.quarter.strip().upper()
@@ -354,7 +382,7 @@ def main() -> None:
         return
 
     try:
-        result = run_audit(quarter, args.alpha)
+        result = run_audit(quarter, args.alpha, args.lang)
     except Exception as exc:  # noqa: BLE001 — always emit structured JSON on stdout
         _emit({
             "engine": "audit",
