@@ -7,6 +7,8 @@ import { recortarDatos } from '../../lib/chat/datos.js'
 import { FICHAS, leerFicha } from '../../lib/chat/fichas.js'
 import { conversar } from '../../lib/chat/gemini.js'
 import { instrucciones } from '../../lib/chat/instrucciones.js'
+import { PENDIENTES, QUE_FALTA } from '../../lib/chat/que_falta.js'
+import { tramos } from '../../lib/chat/formato.js'
 
 const motor = (p) => JSON.parse(execFileSync('python3', ['-m', 'python.serve', '--app', 'b', '--period', p],
   { env: { ...process.env, CANTILLON_PREFER_API: '0' }, maxBuffer: 1 << 26 }))
@@ -96,4 +98,25 @@ test('instrucciones y despliegue: reglas centrales presentes y fichas en la imag
   assert.ok(readFileSync('Dockerfile', 'utf-8').includes('COPY docs/hito_a/decisiones'))
   assert.ok(readFileSync('.dockerignore', 'utf-8').trim().endsWith('!docs/hito_a/decisiones'))
   assert.ok(existsSync('docs/chat_estudio.md'))
+})
+
+test('qué falta: las fichas pendientes coinciden con el índice de decisiones', () => {
+  const indice = readFileSync('docs/hito_a/decisiones/README.md', 'utf-8')
+  const estados = [...indice.matchAll(/^\| (D\d[ab]?) \| [^|]+ \| ([^|]+) \|/gm)].map((m) => [m[1], m[2].trim()])
+  assert.ok(estados.length >= 7)
+  assert.deepEqual(estados.filter(([, e]) => !e.startsWith('aprobada')).map(([id]) => id).sort(), PENDIENTES)
+  for (const id of PENDIENTES) assert.ok(QUE_FALTA.includes(id), id)
+})
+
+test('qué falta: llega a las instrucciones y no trae tasas', () => {
+  assert.ok(instrucciones().includes(QUE_FALTA))
+  assert.ok(!/\d\s?%/.test(QUE_FALTA))
+})
+
+test('formato: negrita y cursiva sin romper multiplicaciones', () => {
+  assert.deepEqual(tramos('de *El Capital*, **s / v** y `c`.'), [
+    { texto: 'de ', estilo: null }, { texto: 'El Capital', estilo: 'cursiva' }, { texto: ', ', estilo: null },
+    { texto: 's / v', estilo: 'negrita' }, { texto: ' y c.', estilo: null },
+  ])
+  for (const t of ['a * b * c', '2*3*4', 'un * suelto']) assert.deepEqual(tramos(t), [{ texto: t, estilo: null }])
 })
