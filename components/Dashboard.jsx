@@ -1,11 +1,12 @@
 'use client'
 
-// Contenedor que muestra la pestaña activa. Inicio y About son texto: se arman en el servidor, así los pueden
-// leer buscadores y asistentes sin ejecutar JavaScript. Las demás dibujan gráficos (d3/recharts) y esperan al navegador.
+// Contenedor que muestra la pestaña activa. Inicio, About y Marxian Accounts (si el servidor trajo sus datos) se arman
+// en el servidor, así los pueden leer buscadores y asistentes sin ejecutar JavaScript. Las demás esperan al navegador.
 // Import estático a propósito: los chunks de next/dynamic fallaban detrás del proxy de preview.
 
 import { useEffect, useState } from 'react'
 import { useDashboard } from '@/lib/dashboard-context'
+import { VISTAS_LEGIBLES } from '@/lib/vistas'
 import InicioView from '@/components/InicioView'
 import CantillonDashboard from '@/components/CantillonDashboard'
 import MarxianView from '@/components/MarxianView'
@@ -21,9 +22,7 @@ const VIEW_COMPONENTS = {
   backtest: BacktestingView,
   about: AboutView,
 }
-const EN_SERVIDOR = ['inicio', 'about']
-
-export default function Dashboard({ vistaInicial }) {
+export default function Dashboard({ vistaInicial, cuentas = null }) {
   const { view, setView } = useDashboard()
   const [mounted, setMounted] = useState(false)
 
@@ -34,11 +33,12 @@ export default function Dashboard({ vistaInicial }) {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const actual = mounted ? view : vistaInicial
+  const enServidor = VISTAS_LEGIBLES.includes(actual) && (actual !== 'marxian' || cuentas)
   const ActiveView = VIEW_COMPONENTS[actual] || InicioView
 
   return (
     <div className="min-h-screen bg-background text-foreground scanline relative">
-      {(mounted || EN_SERVIDOR.includes(actual)) && <ActiveView />}
+      {(mounted || enServidor) && <ActiveView {...(actual === 'marxian' ? { cuentas } : {})} />}
     </div>
   )
 }

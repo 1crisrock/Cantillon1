@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { VISTA_INICIAL, VISTAS } from '../../lib/vistas.js'
+import { rutaVista, VISTA_INICIAL, VISTAS, VISTAS_LEGIBLES } from '../../lib/vistas.js'
 
 test('inicio: los porcentajes coinciden con el motor', () => {
   const d = JSON.parse(readFileSync('lib/constants/inicio.json', 'utf-8'))
@@ -26,4 +26,11 @@ test('nombre: Inicio y About aclaran que no es el INDEC, y no queda el nombre vi
   for (const f of ['app/layout.js', 'app/page.js', 'components/Navbar.jsx', 'components/InicioView.jsx', 'components/AboutView.jsx']) {
     assert.ok(!/Cantillon Tracker/.test(readFileSync(f, 'utf-8')), f)
   }
+})
+
+test('buscadores: las pestañas legibles existen y las experimentales quedan afuera', () => {
+  assert.ok(VISTAS_LEGIBLES.every((v) => VISTAS.includes(v)))
+  for (const v of ['cantillon', 'reproduction']) assert.ok(!VISTAS_LEGIBLES.includes(v), v)
+  assert.equal(rutaVista('inicio'), '/')
+  assert.equal(rutaVista('marxian'), '/?view=marxian')
 })

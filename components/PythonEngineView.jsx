@@ -5,7 +5,7 @@
 // KPI grid plus a summary of available chart traces. Sankey/plot rendering
 // lands in a later UI pass.
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, AlertTriangle, GitBranch, BarChart3 } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
@@ -42,15 +42,20 @@ export async function fetchPayload(app, period, mode, realTerm = 100, accumulati
 // avoid react-query here because its client observers were left unsubscribed
 // after App-Router hydration (isPending stuck true even though the fetch
 // resolved 200). Refetches whenever any dependency in `deps` changes.
-export function useEnginePayload(app, { period, mode, realTerm = 100, accumulationRate = 0.5, source = null }) {
-  const [data, setData] = useState(null)
-  const [isPending, setIsPending] = useState(true)
+// `inicial`: answer already rendered by the server; used only if it matches the current controls.
+export function useEnginePayload(app, { period, mode, realTerm = 100, accumulationRate = 0.5, source = null, inicial = null }) {
+  const [servida] = useState(() => (inicial && inicial.period === period && inicial.mode === mode
+    && inicial.real_term === realTerm && inicial.source === source ? inicial : null))
+  const omitirPrimerPedido = useRef(Boolean(servida))
+  const [data, setData] = useState(servida)
+  const [isPending, setIsPending] = useState(!servida)
   const [error, setError] = useState(null)
   const [nonce, setNonce] = useState(0)
 
   const refetch = useCallback(() => setNonce((n) => n + 1), [])
 
   useEffect(() => {
+    if (omitirPrimerPedido.current) { omitirPrimerPedido.current = false; return undefined }
     let cancelled = false
     setIsPending(true)
     setError(null)
