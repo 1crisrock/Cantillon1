@@ -17,7 +17,7 @@ const hojas = (x, ruta = '') => (x && typeof x === 'object'
   ? Object.entries(x).flatMap(([k, v]) => hojas(v, `${ruta}.${k}`)) : [[ruta, x]])
 
 // Iguales a propósito en los dos idiomas.
-const IGUALES = [/^\.periodos\./, /^\.desde\.all$/, /^\.estados\.experimental$/, /^\.fuentesLista\.\d+\.1$/, /^\.siglasLista\.\d+\.0$/, /^\.experimental$/,
+const IGUALES = [/^\.periodos\./, /^\.desde\.all$/, /^\.estados\.experimental$/, /^\.fuentesLista\.\d+\.1$/, /^\.siglasLista\.\d+\.0$/, /^\.menuExperimental$/,
   // Fórmulas y siglas del INDEC.
   /^\.kpis\.\w+\.tip\.2$/, /^\.kpis\.(rate_of_surplus_value|organic_composition)\.formula$/, /^\.kpis\.conv_ebe_rta\.label$/, /^\.tabla\.tip\.2$/, /^\.estados\.ok$/, /^\.columnas\.0$/, /^\.filas\.cvs$/, /^\.origenes\.indec$/, /^\.consultas\.columnas\.1$/]
 // El recorrido todavía no se tradujo: el aviso existe solo en inglés.
