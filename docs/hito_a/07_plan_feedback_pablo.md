@@ -4,6 +4,9 @@ Fuente: «Devolución sobre velo keynesiano» (Google Doc de Pablo): cuatro obje
 propuesta en cinco puntos, especificación en nueve pasos y anexo sobre stock de capital.
 Estado al **16-dic-2026**, después de los PR #1–#13 (en `main`), #14 (fichas D1a, Q8, Q5; abierto) y #15 («no disponible»; abierto).
 
+> **Documento histórico.** Después de esa fecha se mergearon #14 y #15 y se aprobaron D1a, Q8 y Q5 (17-dic) y ST, O2a, D2 y D4 (23-dic).
+> El estado vigente está en `ESTADO.md` y `decisiones/README.md`.
+
 Estados: **Hecho** (en `main`) · **PR #15** (resuelto, falta merge) · **Parcial** · **Pendiente** (se puede hacer ya) ·
 **Bloqueado** (espera una decisión o dato de Pablo y Cristian) · **Diferido** (Pablo lo dejó para después).
 

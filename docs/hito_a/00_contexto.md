@@ -63,11 +63,11 @@ Las cifras de 2024-T1 se revisaron: VAB a precios básicos = 340,5 (CGI jul-2024
 
 | ID | Pregunta | Opción base | Estado |
 |---|---|---|---|
-| D1a | Reparto convencional del ingreso mixto | Salario equivalente por hora y por rama, con tope en el IMB de la rama | Propuesta |
+| D1a | Reparto convencional del ingreso mixto | Salario equivalente por hora y por rama, con tope en el IMB de la rama | Aprobada (17-dic-2026) |
 | D1b | Ingreso de productores independientes en la cuenta marxista | Separado de v y s hasta acordar | Pendiente |
-| D2 | Trabajo productivo/improductivo | Provisoria: Shaikh-Tonak, tabla por rama | Pendiente |
-| D3 | Impuestos (OINS, IPN) | Campos propios, puente precios básicos→mercado | Pendiente |
-| D4 | Consumo de capital fijo | Cuenta bruta | Diferida |
+| D2 | Trabajo productivo/improductivo | Shaikh-Tonak con dos apartamientos (jefes y software), tabla por rama en la ficha D2 | Aprobada (23-dic-2026), sin implementar |
+| D3 | Impuestos (OINS, IPN) | Campos propios, puente precios básicos→mercado | Pendiente; IVA y retenciones resueltos en la ficha O2a (23-dic-2026) |
+| D4 | Consumo de capital fijo | Se resta la depreciación de las ramas productivas; la cuenta convencional sigue bruta | Aprobada (23-dic-2026), sin implementar |
 | D5 | Actividades improductivas | Se registran, sin atribución automática | Pendiente |
 | D6 | Parte de la RTA que integra v | RTA de ramas productivas, convención explícita | Pendiente |
 
