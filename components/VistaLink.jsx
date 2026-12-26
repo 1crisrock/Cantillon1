@@ -5,9 +5,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useDashboard } from '@/lib/dashboard-context'
-import { VISTA_INICIAL } from '@/lib/vistas'
-
-export const rutaVista = (id) => (id === VISTA_INICIAL ? '/' : `/?view=${id}`)
+import { rutaVista } from '@/lib/vistas'
 
 export default function VistaLink({ vista, children, ...resto }) {
   const { setView } = useDashboard()

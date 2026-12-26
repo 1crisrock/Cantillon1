@@ -27,12 +27,12 @@ function TipTitle({ tip, children }) {
   return tip ? <InfoTip tip={tip}>{title}</InfoTip> : title
 }
 
-export default function MarxianView() {
+export default function MarxianView({ cuentas = null }) {
   const { period, mode, realTerm } = useDashboard()
 
   // Source is chosen by the reader, never by data availability (H4): no 'auto'.
   const [source, setSource] = useState('cgi_imo')
-  const { data, isPending, isError, error, refetch } = useEnginePayload('b', { period, mode, realTerm, source })
+  const { data, isPending, isError, error, refetch } = useEnginePayload('b', { period, mode, realTerm, source, inicial: cuentas })
 
   const payload = data?.payload
   const kpis = payload?.kpis || []
