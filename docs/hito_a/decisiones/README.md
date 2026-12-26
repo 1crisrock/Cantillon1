@@ -55,15 +55,17 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 ### Teóricas (criterio de aceptación: «D1a–D6 tienen ficha»)
 | ID | Tema | Estado | Ficha | Origen |
 |---|---|---|---|---|
+| ST | Base teórica: Shaikh y Tonak (1994) | aprobada (a), 23-dic | [ST](ST_base_teorica_shaikh_tonak.md) | `00_contexto.md` (D2) |
 | D1a | Reparto convencional del ingreso mixto | aprobada (a), 17-dic: salario equivalente; α como sensibilidad | [D1a](D1a_reparto_ingreso_mixto.md) | `00_contexto.md` |
 | D1b | Ingreso de productores independientes en la cuenta marxista | pendiente | — | `00_contexto.md` |
-| D2 | Trabajo productivo / improductivo | pendiente | — | `00_contexto.md` |
-| D3 | Impuestos (OINS, IPN) | pendiente | — | `00_contexto.md` |
-| D4 | Consumo de capital fijo | diferida | — | `00_contexto.md` |
+| D2 | Trabajo productivo / improductivo | aprobada, 23-dic (sin implementar) | [D2](D2_trabajo_productivo.md) | `00_contexto.md`; IMD-14 |
+| D3 | Impuestos (OINS, IPN) e impuesto inflacionario | pendiente; IVA y retenciones resueltos en O2a | — | `00_contexto.md`; IMD-15 |
+| O2a | IVA y retenciones en la plusvalía (parte de D3) | aprobada (C), 23-dic (sin implementar) | [O2a](O2a_impuestos_productos_plusvalia.md) | `07_plan_feedback_pablo.md` |
+| D4 | Consumo de capital fijo | aprobada (b), 23-dic (sin implementar) | [D4](D4_consumo_capital_fijo.md) | `00_contexto.md`; IMD-23 |
 | D5 | Actividades improductivas | pendiente | — | `00_contexto.md` |
 | D6 | Parte de la RTA que integra v | pendiente | — | `00_contexto.md` |
 
-Los estados de D1a–D6 se copiaron de `00_contexto.md` (23-oct-2026); esta tabla no los cambia.
+Los estados salen de cada ficha. ST, O2a, D2 y D4 son del Hito B: el contrato no cambia hasta que se implementen.
 
 ## Implementación
 | Ficha | Estado | Implementado en |
@@ -76,3 +78,4 @@ Los estados de D1a–D6 se copiaron de `00_contexto.md` (23-oct-2026); esta tabl
 | Q4, MN2 | aprobadas 2026-12-15 | `serie_cgi_10_26.xls` congelado; horas, puestos y aperturas M/N en el contrato (PR #11) |
 | PLA, NC, PM | aprobadas 2026-12-16 | contrato y `python/cuenta/tipos.py` (PR #12) |
 | EF | aprobada 2026-12-16 | contrato: `entre_fuentes` en base anual 2024 |
+| ST, O2a, D2, D4 | aprobadas 2026-12-23 | sin implementar (Hito B) |

@@ -1,6 +1,8 @@
 # Estado del Hito A
 
-**Última actualización:** 16-dic-2026, «no disponible» (feedback de Pablo, punto 3).
+**Última actualización:** 25-dic-2026, fichas ST, O2a, D2 y D4 (aprobadas el 23-dic) y planilla de referencia.
+
+**En una línea:** C6 espera la planilla de referencia de Pablo (IMD-7), que al 25-dic sigue sin valores.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -131,7 +133,7 @@
   Tests: 124 en `tests/cuenta`; 4 mutaciones verificadas.
 - **Resuelta el 16-dic (ficha EF, Pablo por WhatsApp):** `entre_fuentes` en base anual 2024 (VAB_P = promedio de los trimestres 2024 de la CGI).
   Aplicado: `controles.entre_fuentes` con `base: anual_2024` y `agregacion_temporal`; test de cierre (125 en `tests/cuenta`).
-- **Qué sigue bloqueando C6** (`02_plan_commits.md`): **D1a acordada** (sigue «propuesta», sin ficha aprobada), **la planilla de referencia
+- **(Al 16-dic; superado: desde el 17-dic solo falta la planilla)** Qué sigue bloqueando C6 (`02_plan_commits.md`): **D1a acordada** (sigue «propuesta», sin ficha aprobada), **la planilla de referencia
   de Pablo** (IMD-7; el agente no la genera) y **Q5** (contribuciones patronales por rama, D6). Q4 ya no bloquea.
   Pregunta original:
   VAB_P es anual 2024 y VAB es trimestral anualizado. La app (PR #2) ya lo compara como VAB_P 2024 = promedio de los cuatro trimestres 2024
@@ -229,6 +231,20 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   atribución (INDEC, datos.gob.ar, BCRA) y aviso de que no es asesoramiento. **Borrador para que lo revise Pablo**; al aceptar el
   Hito A, «under validation» pasa a «validated».
 
+## Decisiones del 23-dic-2026 (Hito B; solo fichas, sin código ni contrato)
+- **Aprobadas por Pablo y Cristian:** ST (base teórica Shaikh y Tonak), O2a (IVA y retenciones, una vez y netos de subsidios), D2 (trabajo
+  productivo, seis decisiones) y D4 (depreciación, cuatro decisiones). Fichas en `decisiones/`.
+- **No entran en C6 ni cambian el Hito A.** c, v, s y sus cocientes siguen `no_disponible`; `spec/` no se tocó.
+- **Sigue pendiente:** D1b, D3 (impuesto inflacionario; confirmar OINS), D5 y D6. D4 no trata la depreciación contenida en el IMB.
+- **Falta** reflejar D1a, O2a, D2 y D4 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).
+
+## Planilla de referencia (25-dic-2026; IMD-7)
+- Usa coma decimal y ocho decimales; la entrega son tres CSV (Observadas, D1a por rama, Indicadores) y una copia .xlsx. El prompt de C6 indica
+  cómo leerlos (PR #26, `b9c371d`).
+- **Para confirmar con Pablo:** si las filas `no_corresponde` cuentan como cubiertas; qué estado lleva el resultado con cobertura 100 % (la planilla
+  dice `escenario`, la ficha Q8 «siempre `parcial`»); tolerancias contra sus valores; y si se agregan EBE, OINS, VBP y VAB_P por rama y el
+  salario equivalente por puesto, que pide el paso 7 de la especificación.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),
@@ -254,7 +270,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
-Ninguna de D1a–D6 está cerrada. D1a es «propuesta». No se implementa nada que dependa de ellas.
+Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic). Pendientes: D1b, D3, D5 y D6. No se implementa nada que dependa de las pendientes.
 
 ## Preguntas abiertas
 Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
@@ -263,6 +279,5 @@ Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
 - **Parcial:** Q13 (coherente con revisión de vintage; confirmarlo requiere el archivo de jul-2024).
 - **Resueltas por decisión (14-dic-2026):** Q3 y VBP (fichas aprobadas).
 - **Resueltas por decisión (15-dic-2026):** Q9, Q10, Q12, MN, Q15.
-- **Sin datos:** Q4 (horas y puestos por rama).
-- **Datos que aporta Pablo:** Q5, Q8.
+- **Resueltas después:** Q4 (15-dic, `serie_cgi_10_26.xls`), Q5 y Q8 (17-dic).
 - **Sin tratar todavía:** Q11 (para C10).
