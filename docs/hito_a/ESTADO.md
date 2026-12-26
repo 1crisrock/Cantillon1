@@ -237,7 +237,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **No entran en C6 ni cambian el Hito A.** c, v, s y sus cocientes siguen `no_disponible`; `spec/` no se tocó.
 - **Sigue pendiente:** D1b, D3 (impuesto inflacionario; confirmar OINS), D5 y D6. D4 no trata la depreciación contenida en el IMB.
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
-  puntos 1 y 3 de D2. Sin código ni contrato.
+  puntos 1 y 3 de D2. Sin código ni contrato. Pablo aclaró (26-dic) que las exclusiones van solo para los asalariados.
 - **Falta** reflejar D1a, O2a, D2, D2b y D4 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).
 
 ## Planilla de referencia (25-dic-2026; IMD-7)
@@ -253,7 +253,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Encendido el 25-dic** con código de acceso (PR #28, `370060b`); primera prueba de Cristian con Gemini real, bien. Guía: `docs/chat_estudio.md`.
   Tests: `yarn test:chat`. Tarea: IMD-48.
 - **Porcentajes calculados en Python** (26-dic, `python/participaciones.py`): el tutor copia las participaciones por trimestre, año y período. Años y
-  período son cociente de sumas, el criterio de `bloque_convencional`. No toca `marxian_metrics.py`, el contrato ni los golden.
+  período son cociente de sumas, el criterio de `bloque_convencional`; **Pablo lo confirmó el 26-dic**. No toca `marxian_metrics.py`, el contrato ni los golden.
 - **Falta:** pasar las preguntas de control y que Pablo revise las respuestas antes de abrirlo al público.
 - Textos de About, Marxian Accounts y la ayuda de s alineados con la ficha O2a: decían que los impuestos nunca se suman a la plusvalía.
 
@@ -303,6 +303,10 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
      (asalariados registrados, no registrados y no asalariados) → contradice Q4 «sin datos»; y **M y N abiertas en pública/privada para todas las variables** → opción (a) de MN.
    - `sh_oferta_demanda_09_26.xls`, cuadro 12 (VAB idéntico al CSV en 42 trimestres): PIB pm y tres filas de impuestos sobre productos cuya suma = PIB − VAB
      (2024-T1: IPN 73,4 billones) → fuente de PIB_PM e IPN (IMD-2). Qué filas forman el IPN lo deciden Pablo y Cristian.
+
+## Moneda en Cuentas marxistas (26-dic-2026)
+Sin botón de dólares para el lanzamiento: la pantalla va siempre en pesos (Pablo y Cristian). Vuelve cuando se defina qué tipo de cambio usar.
+Las pestañas experimentales lo conservan. La API sigue aceptando `mode=usd` y avisa con `sin_conversion_usd`.
 
 ## Logo (26-dic-2026)
 Bandera roja de tres barras con c, v y s, elegida por Cristian; **falta que la vea Pablo**. Encabezado, ícono de la pestaña y del celular, e imagen para

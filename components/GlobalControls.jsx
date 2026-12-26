@@ -40,31 +40,33 @@ export default function GlobalControls() {
           </div>
         </div>
 
-        {/* USD/ARS parity toggle */}
-        <div className="flex items-center gap-2">
-          <div>
-            <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
-              {t.moneda}
-            </div>
-            <div className="flex items-center gap-1 bg-card border border-border rounded-sm p-1">
-              {['nominal', 'usd'].map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setMode(m)}
-                  className={`px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-all rounded-sm border ${
-                    mode === m
-                      ? m === 'usd'
-                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 text-glow-up'
-                        : 'bg-amber-500/15 text-amber-300 border-amber-500/40 glow-amber'
-                      : 'text-slate-400 hover:text-slate-200 border-transparent'
-                  }`}
-                >
-                  {m === 'usd' ? 'USD' : 'ARS'}
-                </button>
-              ))}
+        {/* USD/ARS parity toggle: Cuentas marxistas va siempre en pesos */}
+        {view !== 'marxian' && (
+          <div className="flex items-center gap-2">
+            <div>
+              <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
+                {t.moneda}
+              </div>
+              <div className="flex items-center gap-1 bg-card border border-border rounded-sm p-1">
+                {['nominal', 'usd'].map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setMode(m)}
+                    className={`px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-all rounded-sm border ${
+                      mode === m
+                        ? m === 'usd'
+                          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 text-glow-up'
+                          : 'bg-amber-500/15 text-amber-300 border-amber-500/40 glow-amber'
+                        : 'text-slate-400 hover:text-slate-200 border-transparent'
+                    }`}
+                  >
+                    {m === 'usd' ? 'USD' : 'ARS'}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Real-term slider */}
         <div className="flex items-center gap-3 min-w-[220px]">
