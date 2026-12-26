@@ -219,7 +219,8 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
         kpi("reserve_army",
             "EIR index (EPH, first quarter = 100)" if ra_es_eph else "Reserve Army proxy index (wage/GDP/CPI — not EPH)",
             ra_latest, "idx", TONE_NEUTRAL,
-            "EIR / PEA normalized to the first quarter" if ra_es_eph else "proxy: wage-pressure 0.6 · activity-slack 0.25 · inflation-lag 0.15"),
+            "EIR / PEA normalized to the first quarter" if ra_es_eph else "proxy: wage-pressure 0.6 · activity-slack 0.25 · inflation-lag 0.15",
+            note=f"latest quarter: {reserve_army[-1]['q']}" if ra_es_eph and reserve_army else None),
     ]
     # c, v, s: en modo CGI no existen (no_disponible, con lo que requieren); en modo fiscal son grupos de flujos.
     req_cvs = dec.get("requiere") or {}
@@ -284,34 +285,39 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     eph = report.get("eph")
     if eph and eph.get("quarter_count", 0) > 0:
         desglose = eph.get("Desglose_EIR", {})
+        # Las tasas son promedios de los trimestres con EPH; el desglose del EIR es solo del último (eph_processor).
+        con_eph = [r["q"] for r in reserve_army if r.get("eph_raw")]
+        promedio = f"average, {con_eph[0]} to {con_eph[-1]} ({len(con_eph)} quarters)" if con_eph else None
+        ultimo = f"{con_eph[-1]} only (latest quarter)" if con_eph else None
         kpis.extend([
             kpi("eph_status", "EPH Data", "Available", "",
                 TONE_GREEN, f"INDEC EPH ({eph.get('quarter_count', 0)} quarters)"),
             kpi("eph_desempleo", "Unemployment Rate (EPH)", eph.get("Tasa_Desempleo_pct", 0), "%",
                 TONE_RED if (eph.get("Tasa_Desempleo_pct", 0) or 0) > 10 else TONE_AMBER,
-                "Tasa de Desempleo — INDEC EPH"),
+                "Tasa de Desempleo — INDEC EPH", note=promedio),
             kpi("eph_informalidad", "Informal Employment (EPH)", eph.get("Tasa_Informalidad_Asalariada_pct", 0), "%",
                 TONE_RED if (eph.get("Tasa_Informalidad_Asalariada_pct", 0) or 0) > 40 else TONE_AMBER,
-                "Tasa de Informalidad — asalariados sin descuento jubilatorio"),
+                "Tasa de Informalidad — asalariados sin descuento jubilatorio", note=promedio),
             kpi("eph_precarizacion", "Precarization Rate (EPH)", eph.get("Tasa_Precarizacion_General_pct", 0), "%",
                 TONE_AMBER,
-                "Informales + cuentapropia precaria / ocupados totales"),
+                "Informales + cuentapropia precaria / ocupados totales", note=promedio),
             kpi("eph_eir_pea", "EIR / PEA Ratio (EPH)", eph.get("EIR_sobre_PEA_pct", 0), "%",
                 TONE_RED if (eph.get("EIR_sobre_PEA_pct", 0) or 0) > 20 else TONE_AMBER,
-                "Población sobrante relativa / PEA — Ejército Industrial de Reserva"),
+                "Población sobrante relativa / PEA — Ejército Industrial de Reserva", note=promedio),
             kpi("eph_eir_flotante", "EIR Flotante (EPH)",
                 desglose.get("Flotante_pct_del_EIR", 0), "%",
-                TONE_NEUTRAL, "Desocupados ≤ 1 año + subocupados + asalariados informales"),
+                TONE_NEUTRAL, "Desocupados ≤ 1 año + subocupados + asalariados informales", note=ultimo),
             kpi("eph_eir_latente", "EIR Latente (EPH)",
                 desglose.get("Latente_pct_del_EIR", 0), "%",
-                TONE_NEUTRAL, "Desalentados + trabajadores familiares sin remuneración"),
+                TONE_NEUTRAL, "Desalentados + trabajadores familiares sin remuneración", note=ultimo),
             kpi("eph_eir_estancado", "EIR Estancado (EPH)",
                 desglose.get("Estancado_pct_del_EIR", 0), "%",
-                TONE_AMBER, "Desocupados que buscan hace más de 1 año"),
+                TONE_AMBER, "Desocupados que buscan hace más de 1 año", note=ultimo),
         ])
 
     # Tabla trimestral: la capa convencional observada (CGI). La serie c/v/s modelada ya no se muestra (H6).
     if conv:
+        partes = {p["trimestre"].replace("-T", "-Q"): p for p in participaciones(conv["trimestral"])["por_trimestre"]}
         matrix = {
             "kind": "convencional",
             "columns": [
@@ -322,12 +328,18 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
                 {"key": "oins", "label": "OINS", "scale": True},
                 {"key": "vab", "label": "VAB", "scale": True},
                 {"key": "participacion_salarial", "label": "RTA/VAB", "pct": True},
+                # Ya vienen en % (python/participaciones.py): la tabla no multiplica ni divide.
+                {"key": "ebe_pct", "label": "EBE/VAB", "en_pct": True},
+                {"key": "imb_pct", "label": "IMB/VAB", "en_pct": True},
             ],
             "unit": unit,
-            "nota": "INDEC CGI as published (annualized quarterly values). c, v, s not available until Hito B.",
+            "nota": "INDEC CGI as published (annualized quarterly values). c, v, s not available until Hito B. "
+                    "Current pesos, not seasonally adjusted: compare shares, not amounts, and against the same quarter "
+                    "of the previous year.",
             "rows": [
                 {**r, **{k: (round(r[k] * scale, 2) if r.get(k) is not None else None)
-                         for k in ("rta", "imb", "ebe", "oins", "vab")}}
+                         for k in ("rta", "imb", "ebe", "oins", "vab")},
+                 "ebe_pct": partes[r["q"]]["ebe"], "imb_pct": partes[r["q"]]["imb"]}
                 for r in conv["trimestral"]
             ],
         }

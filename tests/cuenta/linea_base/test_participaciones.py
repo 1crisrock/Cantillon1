@@ -43,3 +43,21 @@ def test_faltante_es_none_nunca_cero():
 def test_sin_trimestres_es_error():
     with pytest.raises(ValueError):
         participaciones([])
+
+
+def test_marxian_accounts_rotula_periodos_y_partes():
+    """La tabla trae EBE/VAB e IMB/VAB en %, y cada tarjeta de la EPH dice a qué trimestres corresponde:
+    las tasas son promedios; el desglose del EIR es solo del último trimestre."""
+    import json
+    import pathlib
+
+    from python import serve
+    p = serve.app_b("milei", "nominal")[0]
+    fila = next(r for r in p["matrix"]["rows"] if r["q"] == "2024-Q1")
+    assert (fila["ebe_pct"], fila["imb_pct"]) == (41.5, 16.1)      # 148.798 y 57.544 sobre 358.465
+    kp = {k["key"]: k for k in p["kpis"]}
+    assert kp["eph_desempleo"]["note"].startswith("average, 2024-Q1 to ")
+    ultimo = p["reserveArmy"][-1]
+    assert kp["eph_eir_flotante"]["note"] == f"{ultimo['q']} only (latest quarter)"
+    congelado = json.loads((pathlib.Path(serve.__file__).parents[1] / "data/congelado/eph_aggregated.json").read_text(encoding="utf-8"))
+    assert kp["eph_eir_flotante"]["value"] == congelado["quarters"][ultimo["q"]]["Desglose_EIR"]["Flotante_pct_del_EIR"]

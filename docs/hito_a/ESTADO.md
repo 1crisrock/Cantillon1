@@ -262,6 +262,8 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Marxian Accounts también llega escrita** (26-dic), con los controles por defecto: `lib/motor.js` corre el motor en el servidor y guarda la
   respuesta en memoria. Si falla, la pestaña pide los datos desde el navegador. `robots.txt` y `sitemap.xml` ofrecen Inicio, Marxian Accounts y
   About, no las experimentales. Dirección principal: `https://imdec.ai4x.work` (IMD-45).
+- **Marxian Accounts, lectura comparable** (26-dic): la tabla suma EBE/VAB e IMB/VAB y avisa que son pesos corrientes sin desestacionalizar. Cada
+  tarjeta de la EPH dice sus trimestres: las tasas son promedios; flotante, latente y estancado son solo del último trimestre.
 - Los porcentajes de 2024-T1 están en `lib/constants/inicio.json`; un test los compara con el motor.
 - **Para revisar con Pablo:** las lecturas sugeridas (los dos tomos de *El capital*) y las definiciones cortas de c, v y s.
 - **Nombre:** IMDEC, Instituto Marxista de Estadísticas y Censos (acordado por Pablo y Cristian). Está en `lib/constants/marca.js`. Inicio y About
