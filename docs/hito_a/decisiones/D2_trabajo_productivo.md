@@ -1,6 +1,6 @@
 # D2 — Trabajo productivo e improductivo
 
-- **Estado:** aprobada
+- **Estado:** aprobada; puntos 1 y 3 reemplazados por [D2b](D2b_jefes_vigilancia_almacenaje.md) (2026-12-26)
 - **Fecha:** 2026-12-23
 - **Decidieron:** Pablo, Cristian
 - **Aprobación registrada:** Pablo (2026-12-23, medio sin registrar) · Cristian (2026-12-23)
