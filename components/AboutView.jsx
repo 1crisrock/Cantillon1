@@ -5,6 +5,7 @@
 // comes from. Draft to be reviewed by Pablo before the public release.
 
 import { ABOUT } from '@/lib/constants/testIds'
+import { NOMBRE, SIGLA } from '@/lib/constants/marca'
 
 const H2 = 'text-[11px] font-mono uppercase tracking-[0.25em] text-amber-400 mb-2'
 const P = 'text-[12px] font-mono text-slate-300 leading-relaxed'
@@ -53,7 +54,9 @@ export default function AboutView() {
         <div className="text-[10px] font-mono tracking-[0.3em] uppercase text-amber-400/80 mb-1">About // Methodology</div>
         <h1 className="text-2xl font-mono font-bold tracking-wider text-amber-300">What this dashboard is, and what it is not</h1>
         <p className={`${P} mt-3`}>
-          An open dashboard that builds Argentina&apos;s national accounts step by step, starting from INDEC data as
+          {SIGLA}, <span lang="es">{NOMBRE}</span> (Marxist Institute of Statistics and Censuses), is an independent
+          project with no relation to INDEC, Argentina&apos;s official statistics institute, or to any government agency. It is
+          an open dashboard that builds Argentina&apos;s national accounts step by step, starting from INDEC data as
           published. The first step is a conventional reference account for 2024-Q1, reproducible from frozen files.
           Marxian value categories come later, once the decisions that define them are approved. Until then they are
           shown as <span className="text-slate-100">not available</span>, never as a number.

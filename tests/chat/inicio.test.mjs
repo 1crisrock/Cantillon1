@@ -19,3 +19,11 @@ test('inicio: las pestañas del menú y los ids del servidor son los mismos', ()
   assert.deepEqual([...menu.matchAll(/\{ id: '(\w+)'/g)].map((m) => m[1]), VISTAS)
   assert.ok(VISTAS.includes(VISTA_INICIAL))
 })
+
+test('nombre: Inicio y About aclaran que no es el INDEC, y no queda el nombre viejo en pantalla', () => {
+  assert.ok(readFileSync('components/InicioView.jsx', 'utf-8').includes('{INDEPENDENCIA}'))
+  assert.ok(readFileSync('components/AboutView.jsx', 'utf-8').includes('no relation to INDEC'))
+  for (const f of ['app/layout.js', 'app/page.js', 'components/Navbar.jsx', 'components/InicioView.jsx', 'components/AboutView.jsx']) {
+    assert.ok(!/Cantillon Tracker/.test(readFileSync(f, 'utf-8')), f)
+  }
+})

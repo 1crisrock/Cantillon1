@@ -7,6 +7,7 @@ import { Landmark, Radio } from 'lucide-react'
 import { DASHBOARD_VIEWS, useDashboard } from '@/lib/dashboard-context'
 import { RELEASE } from '@/lib/constants/testIds'
 import VistaLink from '@/components/VistaLink'
+import { NOMBRE, SIGLA } from '@/lib/constants/marca'
 
 function useUtcClock() {
   const [tick, setTick] = useState('')
@@ -32,17 +33,14 @@ export default function Navbar() {
           <div className="w-8 h-8 rounded-sm bg-amber-500/10 border border-amber-500/40 flex items-center justify-center glow-amber">
             <Landmark className="w-4 h-4 text-amber-400" />
           </div>
-          <div className="hidden sm:block">
+          <div lang="es">
             <div className="flex items-center gap-2">
               <div className="text-xs font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
-                Cantillon Tracker
+                {SIGLA}
               </div>
-              <span className="px-1.5 py-0.5 rounded-sm text-[9px] font-mono uppercase tracking-wider border bg-emerald-500/10 text-emerald-400 border-emerald-500/30">
-                Live
-              </span>
             </div>
-            <p className="text-[9px] font-mono text-muted-foreground uppercase tracking-wider">
-              Wealth Transfer Intelligence
+            <p className="hidden max-w-[170px] text-balance text-[10px] leading-tight text-muted-foreground sm:block">
+              {NOMBRE}
             </p>
           </div>
         </div>

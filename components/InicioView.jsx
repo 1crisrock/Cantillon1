@@ -4,6 +4,7 @@
 import VistaLink from '@/components/VistaLink'
 import { INICIO } from '@/lib/constants/testIds'
 import DATOS from '@/lib/constants/inicio.json'
+import { INDEPENDENCIA, NOMBRE } from '@/lib/constants/marca'
 
 const FICHAS = 'https://github.com/1crisrock/Cantillon1/tree/main/docs/hito_a/decisiones'
 const pct = (n) => `${Math.abs(n).toFixed(1).replace('.', ',')} %`
@@ -34,6 +35,7 @@ export default function InicioView() {
   return (
     <main data-testid={INICIO.page} lang="es-AR" className="mx-auto max-w-[1168px] px-6 pb-20 leading-relaxed text-slate-100">
       <section className="pb-14 pt-14 sm:pt-[72px]">
+        <p className="mb-4 text-[17px] font-medium text-amber-300">{NOMBRE}</p>
         <h1 className="max-w-[860px] text-balance text-[clamp(34px,5vw,56px)] font-bold leading-[1.08] tracking-tight">
           Estudiar marxismo cuantitativo con datos de la Argentina
         </h1>
@@ -41,6 +43,7 @@ export default function InicioView() {
           El INDEC publica salarios, excedente y valor agregado. La teoría pregunta por el capital constante, el capital
           variable y la plusvalía. Esta app sirve para aprender qué separa una cosa de la otra.
         </p>
+        <p className="mt-3 max-w-[660px] text-[15px] text-slate-400">{INDEPENDENCIA}</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a data-testid={INICIO.startLink} href="#recorrido"
             className="inline-flex min-h-[48px] items-center rounded bg-amber-400 px-6 text-[16px] font-semibold text-[#120d02] hover:bg-amber-300">
@@ -154,8 +157,8 @@ export default function InicioView() {
       </section>
 
       <footer className="mt-16 border-t border-slate-800 pt-6 text-[14px] text-slate-400">
-        Investigación independiente con datos públicos del INDEC. No es estadística oficial ni asesoramiento. Los cálculos y
-        los errores son de este proyecto.
+        Investigación con datos públicos del INDEC. No es estadística oficial ni asesoramiento. Los cálculos y los errores son
+        de este proyecto.
       </footer>
     </main>
   )

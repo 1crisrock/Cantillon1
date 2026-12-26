@@ -5,10 +5,11 @@ import { DashboardProvider } from '@/lib/dashboard-context'
 import Navbar from '@/components/Navbar'
 import GlobalControls from '@/components/GlobalControls'
 import StudyChat from '@/components/StudyChat'
+import { BAJADA, INDEPENDENCIA, NOMBRE, SIGLA } from '@/lib/constants/marca'
 
 export const metadata = {
-  title: 'Cantillon Tracker: estudiar marxismo cuantitativo con datos de la Argentina',
-  description: 'Tablero abierto con cuentas del INDEC para aprender qué separa los datos publicados del capital constante, el capital variable y la plusvalía. Incluye fuentes, criterios y límites.',
+  title: `${SIGLA} · ${NOMBRE}`,
+  description: `${BAJADA}. Tablero abierto para aprender qué separa las cuentas publicadas del capital constante, el capital variable y la plusvalía. ${INDEPENDENCIA}`,
 }
 
 export default function RootLayout({ children }) {

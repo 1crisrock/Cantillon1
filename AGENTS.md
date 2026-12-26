@@ -1,6 +1,6 @@
 # Cantillon1 — Agent Guide
 
-"Cantillon Tracker – Wealth Transfer Intelligence": a dark-themed Next.js dashboard visualizing Argentina's fiscal/monetary wealth-transfer flows across four administrations (Kirchner 2003–15, Macri 2015–19, Fernandez 2019–23, Milei 2023–26).
+Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/constants/marca.js`; independent project, not related to INDEC, and the UI must say so). Formerly "Cantillon Tracker"; technical names (repo, Cloud Run service, DB) keep `cantillon`. A dark-themed Next.js dashboard visualizing Argentina's fiscal/monetary wealth-transfer flows across four administrations (Kirchner 2003–15, Macri 2015–19, Fernandez 2019–23, Milei 2023–26).
 
 ## Commands
 

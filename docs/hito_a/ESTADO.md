@@ -258,7 +258,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   Cantillon & Fiscal, que es experimental. Las dos pestañas experimentales pasan al final del menú.
 - Inicio y About llegan como texto en el HTML (`app/page.js` elige la vista en el servidor), para buscadores, asistentes y uso sin JavaScript.
 - Los porcentajes de 2024-T1 están en `lib/constants/inicio.json`; un test los compara con el motor.
-- **Para revisar con Pablo:** las lecturas sugeridas (los dos tomos de *El capital*) y las definiciones cortas de c, v y s. El nombre de la app, sin decidir.
+- **Para revisar con Pablo:** las lecturas sugeridas (los dos tomos de *El capital*) y las definiciones cortas de c, v y s.
+- **Nombre:** IMDEC, Instituto Marxista de Estadísticas y Censos (acordado por Pablo y Cristian). Está en `lib/constants/marca.js`. Inicio y About
+  aclaran que no tiene relación con el INDEC. Los nombres técnicos (repo, servicio, dominio) no cambian.
 
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
