@@ -1,6 +1,7 @@
 // Pantalla de inicio, en español. Los porcentajes salen de lib/constants/inicio.json y un test los compara con el
 // motor. No usa hooks ni datos en vivo: se arma completa en el servidor.
 
+import Recorrido from '@/components/Recorrido'
 import VistaLink from '@/components/VistaLink'
 import { INICIO } from '@/lib/constants/testIds'
 import DATOS from '@/lib/constants/inicio.json'
@@ -21,15 +22,6 @@ const CATEGORIAS = [
 ]
 const ENLACE = 'text-amber-400 underline underline-offset-4 hover:text-amber-200'
 const TITULO = 'text-[28px] sm:text-[30px] leading-tight tracking-tight font-bold'
-
-function Paso({ titulo, children }) {
-  return (
-    <li className="flex flex-wrap gap-x-8 gap-y-2 border-t border-slate-800 py-6 last:border-b">
-      <h3 className="flex-[1_1_260px] text-[19px] font-semibold">{titulo}</h3>
-      <div className="flex-[2_1_300px] space-y-2.5 text-[16px] text-slate-300 lg:flex-[2_1_460px]">{children}</div>
-    </li>
-  )
-}
 
 export default function InicioView() {
   return (
@@ -96,34 +88,8 @@ export default function InicioView() {
       </section>
 
       <section id="recorrido" aria-labelledby="inicio-recorrido" className="scroll-mt-16 pt-[72px]">
-        <h2 id="inicio-recorrido" className={TITULO}>Un recorrido para empezar</h2>
-        <ol className="mt-7">
-          <Paso titulo="1. Leé primero">
-            <p>La app acompaña a los textos, no los reemplaza. Tres puntos de partida:</p>
-            <ul className="list-disc space-y-1.5 pl-5">
-              <li>Marx, <em>El capital</em>, tomo I: plusvalía y ejército industrial de reserva.</li>
-              <li>Marx, <em>El capital</em>, tomo III, sección tercera: la tasa de ganancia.</li>
-              <li>Shaikh y Tonak, <em lang="en">Measuring the Wealth of Nations</em> (1994): la base teórica de este proyecto.</li>
-            </ul>
-          </Paso>
-          <Paso titulo="2. Mirá las cuentas">
-            <p>¿Qué parte del valor agregado va a los asalariados? ¿Cómo cambió desde 2016? ¿Cuánta gente forma el ejército de reserva?</p>
-            <p><VistaLink vista="marxian" data-testid={INICIO.tourAccountsLink} className={ENLACE}>Abrir Marxian Accounts</VistaLink></p>
-          </Paso>
-          <Paso titulo="3. Preguntate qué falta">
-            <p>Cada indicador «no disponible» dice qué necesita. Entender por qué falta ya es estudiar el método.</p>
-          </Paso>
-          <Paso titulo="4. Contrastá">
-            <p>
-              Backtesting revisa un trimestre contra sus controles y About detalla cada fuente. El tutor, en prueba con el
-              equipo, responde dudas y muestra qué consultó.
-            </p>
-            <p className="flex flex-wrap gap-x-6 gap-y-2">
-              <VistaLink vista="backtest" data-testid={INICIO.tourBacktestLink} className={ENLACE}>Abrir Backtesting</VistaLink>
-              <VistaLink vista="about" data-testid={INICIO.aboutLink} className={ENLACE}>Abrir About</VistaLink>
-            </p>
-          </Paso>
-        </ol>
+        <h2 id="inicio-recorrido" className={TITULO}>Empezá de a poco</h2>
+        <Recorrido />
       </section>
 
       <section aria-labelledby="inicio-alcance" className="pt-[72px]">

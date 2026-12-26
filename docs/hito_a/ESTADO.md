@@ -265,7 +265,10 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Marxian Accounts, lectura comparable** (26-dic): la tabla suma EBE/VAB e IMB/VAB y avisa que son pesos corrientes sin desestacionalizar. Cada
   tarjeta de la EPH dice sus trimestres: las tasas son promedios; flotante, latente y estancado son solo del último trimestre.
 - Los porcentajes de 2024-T1 están en `lib/constants/inicio.json`; un test los compara con el motor.
-- **Para revisar con Pablo:** las lecturas sugeridas (los dos tomos de *El capital*) y las definiciones cortas de c, v y s.
+- **Recorrido por etapas** (26-dic, `components/Recorrido.jsx`): reemplaza al que empezaba por *El capital*. Tres etapas con pregunta, dato o ejemplo,
+  explicación y ejercicio: reparto, trabajo pago y no pago, y por qué el EBE no es la plusvalía. Faltan tres: trabajo productivo, desempleo y
+  tasa de ganancia. Los ejemplos inventados están rotulados.
+- **Para revisar con Pablo:** las explicaciones y la lectura del recorrido, y las definiciones cortas de c, v y s.
 - **Nombre:** IMDEC, Instituto Marxista de Estadísticas y Censos (acordado por Pablo y Cristian). Está en `lib/constants/marca.js`. Inicio y About
   aclaran que no tiene relación con el INDEC. Los nombres técnicos (repo, servicio, dominio) no cambian.
 
