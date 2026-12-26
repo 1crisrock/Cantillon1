@@ -154,3 +154,8 @@ test('datos: la EPH separa el promedio del período de lo que es solo del últim
   assert.ok('Desglose_EIR' in m.solo_ultimo_trimestre && 'PEA_poblacion' in m.solo_ultimo_trimestre)
   assert.equal(m.trimestres, m.por_trimestre.length)
 })
+
+test('tutor: precisiones que falló en inglés el 26-dic', () => {
+  const t = instrucciones({ idioma: 'en' })
+  for (const x of ['asalariados registrados y a los no registrados', 'No ofrezcas EBE / RTA por tu cuenta', 'este proyecto los incluye (D2)']) assert.ok(t.includes(x), x)
+})
