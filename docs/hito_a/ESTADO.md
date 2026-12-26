@@ -245,6 +245,12 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   dice `escenario`, la ficha Q8 «siempre `parcial`»); tolerancias contra sus valores; y si se agregan EBE, OINS, VBP y VAB_P por rama y el
   salario equivalente por puesto, que pide el paso 7 de la especificación.
 
+## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
+- Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.
+- Lee los datos publicados y las fichas; no calcula y no estima c, v, s ni sus cocientes. No cambia el contrato ni el motor.
+- Apagado hasta configurar `CHAT_ACCESS_CODE`. Guía: `docs/chat_estudio.md`. Tests: `yarn test:chat`.
+- **Falta:** encenderlo, probarlo con Gemini real y que Pablo revise las respuestas antes de abrirlo.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),

@@ -4,6 +4,7 @@ import { Providers } from '@/app/providers'
 import { DashboardProvider } from '@/lib/dashboard-context'
 import Navbar from '@/components/Navbar'
 import GlobalControls from '@/components/GlobalControls'
+import StudyChat from '@/components/StudyChat'
 
 export const metadata = {
   title: 'Cantillon Tracker  Wealth Transfer Intelligence',
@@ -19,6 +20,7 @@ export default function RootLayout({ children }) {
             <Navbar />
             <GlobalControls />
             {children}
+            <StudyChat />
           </DashboardProvider>
         </Providers>
         <Toaster theme="dark" position="bottom-right" />
