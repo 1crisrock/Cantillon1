@@ -110,6 +110,11 @@ export default function MarxianView({ cuentas = null }) {
 
       {!isPending && !isError && payload && (
         <>
+          {payload.sin_conversion_usd && (
+            <p data-testid={MARXIAN.noUsdNote} role="status" className="mb-4 rounded-sm border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-[13px] text-amber-200">
+              Amounts are still in pesos: INDEC&apos;s account is not converted to dollars until an exchange-rate criterion is approved. Shares do not depend on the currency.
+            </p>
+          )}
           {/* KPI grid */}
           {kpis.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-5">

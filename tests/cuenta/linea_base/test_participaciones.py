@@ -61,3 +61,14 @@ def test_marxian_accounts_rotula_periodos_y_partes():
     assert kp["eph_eir_flotante"]["note"] == f"{ultimo['q']} only (latest quarter)"
     congelado = json.loads((pathlib.Path(serve.__file__).parents[1] / "data/congelado/eph_aggregated.json").read_text(encoding="utf-8"))
     assert kp["eph_eir_flotante"]["value"] == congelado["quarters"][ultimo["q"]]["Desglose_EIR"]["Flotante_pct_del_EIR"]
+
+
+def test_cuenta_indec_no_se_convierte_a_dolares():
+    """El factor de USD (T ARS a B USD) aplicado a la CGI daba 1000 veces de más: con USD los montos quedan en pesos y se avisa."""
+    from python import serve
+    ars, usd = (serve.app_b("milei", m)[0] for m in ("nominal", "usd"))
+    assert usd["sin_conversion_usd"] is True and "sin_conversion_usd" not in ars
+    kp = [{k["key"]: (k["value"], k["unit"]) for k in p["kpis"]} for p in (ars, usd)]
+    assert kp[0] == kp[1]
+    assert kp[1]["conv_rta"][1] == "B ARS (INDEC)"
+    assert usd["matrix"]["rows"] == ars["matrix"]["rows"] and usd["matrix"]["unit"] == ars["matrix"]["unit"]
