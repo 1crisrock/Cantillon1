@@ -3,12 +3,13 @@
 // Sticky top navbar. Each tab is a real link (VistaLink) that also switches the view without reloading.
 
 import { useEffect, useState } from 'react'
-import { ChevronDown, FlaskConical, Landmark, Radio } from 'lucide-react'
+import { ChevronDown, FlaskConical, Radio } from 'lucide-react'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { DASHBOARD_VIEWS, useDashboard } from '@/lib/dashboard-context'
 import { RELEASE } from '@/lib/constants/testIds'
 import VistaLink from '@/components/VistaLink'
 import CambiarIdioma from '@/components/CambiarIdioma'
+import Simbolo from '@/components/Simbolo'
 import { SIGLA } from '@/lib/constants/marca'
 
 function useUtcClock() {
@@ -63,12 +64,10 @@ export default function Navbar() {
       <div className="container mx-auto px-4 h-12 flex items-center justify-between gap-4">
         {/* Brand */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="w-8 h-8 rounded-sm bg-amber-500/10 border border-amber-500/40 flex items-center justify-center glow-amber">
-            <Landmark className="w-4 h-4 text-amber-400" />
-          </div>
+          <Simbolo className="h-8 w-8 text-slate-100" />
           <div>
             <div className="flex items-center gap-2">
-              <div className="text-xs font-mono font-bold tracking-widest text-amber-300 uppercase text-glow">
+              <div className="text-sm font-mono font-bold tracking-widest text-slate-100 uppercase">
                 {SIGLA}
               </div>
             </div>
