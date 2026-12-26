@@ -39,7 +39,7 @@
 
 Las siglas quedan en español en los dos idiomas (son las del INDEC) y se explican en «Acerca de».
 
-## Para decidir con Pablo
+## Decidido (Cristian, 26-dic-2026)
 - Nombre en inglés: *Marxist Institute of Statistics and Censuses*.
-- Etiquetas de períodos: «Kirchner» para 2003-2015, porque incluye a Néstor Kirchner y a Cristina Fernández; antes decía solo «Cristina Kirchner».
-  ¿Se mantiene «Massa/Fernández» o pasa a «Fernández», que fue el presidente?
+- Períodos con el nombre de la presidencia: «Kirchner» para 2003-2015 (Néstor Kirchner y Cristina Fernández) y «Fernández» para 2019-2023
+  (Alberto Fernández; antes decía «Massa/Fernández»). «Acerca de» lo explica.
