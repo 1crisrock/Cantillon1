@@ -236,7 +236,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   productivo, seis decisiones) y D4 (depreciación, cuatro decisiones). Fichas en `decisiones/`.
 - **No entran en C6 ni cambian el Hito A.** c, v, s y sus cocientes siguen `no_disponible`; `spec/` no se tocó.
 - **Sigue pendiente:** D1b, D3 (impuesto inflacionario; confirmar OINS), D5 y D6. D4 no trata la depreciación contenida en el IMB.
-- **Falta** reflejar D1a, O2a, D2 y D4 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).
+- **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
+  puntos 1 y 3 de D2. Sin código ni contrato.
+- **Falta** reflejar D1a, O2a, D2, D2b y D4 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).
 
 ## Planilla de referencia (25-dic-2026; IMD-7)
 - Usa coma decimal y ocho decimales; la entrega son tres CSV (Observadas, D1a por rama, Indicadores) y una copia .xlsx. El prompt de C6 indica
@@ -304,7 +306,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
-Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic). Pendientes: D1b, D3, D5 y D6. No se implementa nada que dependa de las pendientes.
+Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic) y D2b (26-dic). Pendientes: D1b, D3, D5 y D6. No se implementa nada que dependa de las pendientes.
 
 ## Preguntas abiertas
 Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
