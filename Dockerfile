@@ -40,6 +40,8 @@ COPY scripts ./scripts
 COPY data ./data
 COPY spec ./spec
 COPY lib ./lib
+# Fichas de decisión que lee el chat de estudio
+COPY docs/hito_a/decisiones ./docs/hito_a/decisiones
 
 RUN useradd --create-home --uid 10001 app && chown -R app /app
 USER app
