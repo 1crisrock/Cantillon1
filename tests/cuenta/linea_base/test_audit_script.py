@@ -135,3 +135,22 @@ def test_t15b_estado_de_cada_metrica_viene_en_el_payload(monkeypatch):
             assert r["metrics"][k] is not None, k
     assert e["participacion_ajustada_alpha"] == "escenario"
     assert {e[k] for k in ("c", "v", "s", "s_v", "c_v", "p_prime")} == {"no_disponible"}
+
+
+def test_registro_en_dos_idiomas():
+    """El idioma cambia los textos, no los números ni los estados; y el paso 3 dice FAIL si un control no coincide."""
+    import scripts.audit_2024q1 as aud
+    assert aud.TEXTOS["es"].keys() == aud.TEXTOS["en"].keys()
+    es, en = aud.run_audit("2024-Q1", 0.5), aud.run_audit("2024-Q1", 0.5, "en")
+    assert es["metrics"] == en["metrics"] and es["estados"] == en["estados"] and es["status"] == en["status"] == "ok"
+    assert [c["status"] for c in es["checks"]] == [c["status"] for c in en["checks"]]
+    assert all(a != b for a, b in zip(es["log"], en["log"]))
+    assert not any("{" in linea for linea in es["log"] + en["log"])
+
+
+def test_registro_no_dice_ok_si_no_coincide(monkeypatch):
+    import scripts.audit_2024q1 as aud
+    real = aud.fetch_crosscheck
+    monkeypatch.setattr(aud, "fetch_crosscheck", lambda q: {**real(q), "rta_api": 1.0})
+    r = aud.run_audit("2024-Q1", 0.5)
+    assert r["status"] == "fail" and r["log"][2].endswith("FAIL") and "NO coinciden" in r["log"][2]

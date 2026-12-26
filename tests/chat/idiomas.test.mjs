@@ -4,17 +4,24 @@ import { readFileSync } from 'node:fs'
 import { COMUN } from '../../lib/textos/comun.js'
 import { TEXTOS_INICIO } from '../../lib/textos/inicio.js'
 import { TEXTOS_ABOUT } from '../../lib/textos/about.js'
+import { TEXTOS_CUENTAS } from '../../lib/textos/cuentas.js'
+import { TEXTOS_CONTROLES } from '../../lib/textos/controles.js'
+import { celda, rotularKpi } from '../../lib/rotular-cuentas.js'
+import { numero, porcentaje, trimestre } from '../../lib/formato-numeros.js'
+import { execFileSync } from 'node:child_process'
 import { IDIOMAS, rutaVista, VISTAS } from '../../lib/vistas.js'
 
 const hojas = (x, ruta = '') => (x && typeof x === 'object'
   ? Object.entries(x).flatMap(([k, v]) => hojas(v, `${ruta}.${k}`)) : [[ruta, x]])
 
 // Iguales a propósito en los dos idiomas.
-const IGUALES = [/^\.periodos\./, /^\.desde\.all$/, /^\.estados\.experimental$/, /^\.fuentesLista\.\d+\.1$/, /^\.siglasLista\.\d+\.0$/, /^\.experimental$/]
+const IGUALES = [/^\.periodos\./, /^\.desde\.all$/, /^\.estados\.experimental$/, /^\.fuentesLista\.\d+\.1$/, /^\.siglasLista\.\d+\.0$/, /^\.experimental$/,
+  // Fórmulas y siglas del INDEC.
+  /^\.kpis\.\w+\.tip\.2$/, /^\.kpis\.(rate_of_surplus_value|organic_composition)\.formula$/, /^\.kpis\.conv_ebe_rta\.label$/, /^\.tabla\.tip\.2$/, /^\.estados\.ok$/, /^\.columnas\.0$/, /^\.filas\.cvs$/, /^\.origenes\.indec$/]
 // El recorrido todavía no se tradujo: el aviso existe solo en inglés.
 const SOLO_INGLES = ['.recorrido.soloEspanol', '.recorrido.abrir']
 
-for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT })) {
+for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES })) {
   test(`idiomas: ${nombre} está completo y traducido`, () => {
     assert.deepEqual(Object.keys(textos), IDIOMAS)
     const [es, en] = [Object.fromEntries(hojas(textos.es)), Object.fromEntries(hojas(textos.en))]
@@ -37,14 +44,44 @@ test('idiomas: cada pestaña tiene nombre y dirección propios', () => {
 })
 
 test('idiomas: en inglés «surplus» no aparece solo (docs/glosario_es_en.md)', () => {
-  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT].flatMap((t) => hojas(t.en))) {
-    assert.ok(!/(?<!operating )surplus(?! value)/i.test(v), `${k}: ${v}`)
+  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CONTROLES].flatMap((t) => hojas(t.en))) {
+    assert.ok(!/(?<!operating )surplus(?! value| population)/i.test(v), `${k}: ${v}`)
   }
 })
 
 test('idiomas: no quedan textos fijos en las pantallas traducidas', () => {
-  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard']) {
+  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView']) {
     const sueltos = readFileSync(`components/${f}.jsx`, 'utf-8').match(/>[^<>{}=()]*[A-Za-zÁ-ú]{4,}[^<>{}=()]*<\//g)
     assert.equal(sueltos, null, f)
   }
+})
+
+const motor = (...args) => JSON.parse(execFileSync('python3', ['-m', 'python.serve', '--app', 'b', ...args],
+  { env: { ...process.env, CANTILLON_PREFER_API: '0' }, maxBuffer: 1 << 26 })).payload
+
+test('cuentas: todo indicador que emite el motor tiene texto en los dos idiomas, sin marcadores sueltos', () => {
+  for (const periodo of ['milei', 'fernandez', 'macri', 'kirchner', 'all']) {
+    for (const extra of [[], ['--source', 'fiscal'], ['--source', 'fiscal', '--mode', 'usd', '--real-term', '40'], ['--mode', 'usd']]) {
+      const p = motor('--period', periodo, ...extra)
+      for (const i of IDIOMAS) {
+        for (const k of p.kpis.map((x) => rotularKpi(x, p, i))) {
+          const textos = [k.label, k.value, k.unit, k.formula, k.note, k.requires, k.coverageText].filter(Boolean).join(' | ')
+          assert.ok(!/undefined|null|NaN|[{}]/.test(textos), `${periodo} ${i} ${k.key}: ${textos}`)
+        }
+      }
+    }
+  }
+})
+
+test('cuentas: los números no cambian con el idioma, solo el formato', () => {
+  const p = motor('--period', 'milei')
+  const k = (clave, i) => rotularKpi(p.kpis.find((x) => x.key === clave), p, i)
+  assert.deepEqual([k('conv_part_sal', 'es').value, k('conv_part_sal', 'en').value], ['44,89 %', '44.89%'])
+  assert.deepEqual([k('conv_rta', 'es').value, k('conv_rta', 'en').value], ['298.783,83', '298,783.83'])
+  assert.deepEqual([k('c', 'es').value, k('c', 'en').value], ['No disponible', 'Not available'])
+  assert.match(k('eph_desempleo', 'en').note, /2024-Q1 to 2026-Q1 \(9 quarters\)/)
+  assert.match(k('eph_eir_flotante', 'es').note, /^Solo 2026-T1/)
+  const fila = p.matrix.rows[0]
+  assert.deepEqual(p.matrix.columns.map((c) => celda(c, fila, 'es')).slice(-3), ['43,3 %', '41,5 %', '16,1 %'])
+  assert.equal(numero(null, 'es'), '—'); assert.equal(porcentaje(undefined, 'en'), '—'); assert.equal(trimestre('2024-T1', 'en'), '2024-Q1')
 })

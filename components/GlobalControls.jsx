@@ -7,19 +7,19 @@ import { DASHBOARD_PERIODS, useDashboard } from '@/lib/dashboard-context'
 
 export default function GlobalControls() {
   const { t, view, period, setPeriod, mode, setMode, realTerm, setRealTerm } = useDashboard()
-  // Inicio y About son texto: los controles de período y moneda no les cambian nada.
-  if (view === 'inicio' || view === 'about') return null
+  // En estas pestañas el período, la moneda y el ajuste no cambian nada. Controles tiene su propio selector de trimestre.
+  if (['inicio', 'about', 'backtest'].includes(view)) return null
 
   return (
     <div className="sticky top-12 z-40 border-b border-border/80 bg-background/85 backdrop-blur">
       <div className="container mx-auto px-4 py-2.5 flex items-center justify-between gap-4 flex-wrap">
         {/* Policy Period Selector */}
         <div className="flex items-center gap-3">
-          <div className="shrink-0">
+          <div>
             <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
               {t.periodo}
             </div>
-            <div className="flex items-center gap-1 bg-card border border-border rounded-sm p-1">
+            <div className="flex flex-wrap items-center gap-1 bg-card border border-border rounded-sm p-1">
               {DASHBOARD_PERIODS.map((id) => (
                 <button
                   key={id}
