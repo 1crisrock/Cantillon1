@@ -96,6 +96,13 @@ export default function AboutView() {
         </p>
       </section>
 
+      <section data-testid={ABOUT.privacy}>
+        <h2 className={H2}>{t.privacidad}</h2>
+        <div className={`${P} space-y-2`}>
+          {t.privacidadParrafos.map((x) => <p key={x}>{x}</p>)}
+        </div>
+      </section>
+
       <section data-testid={ABOUT.disclaimer} className="rounded-sm border border-border/60 bg-black/20 px-4 py-3">
         <h2 className={H2}>{t.aviso}</h2>
         <p className={P}>
