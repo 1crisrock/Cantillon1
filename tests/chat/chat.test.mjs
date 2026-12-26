@@ -8,7 +8,7 @@ import { FICHAS, leerFicha } from '../../lib/chat/fichas.js'
 import { conversar } from '../../lib/chat/gemini.js'
 import { instrucciones } from '../../lib/chat/instrucciones.js'
 import { PENDIENTES, QUE_FALTA } from '../../lib/chat/que_falta.js'
-import { tramos } from '../../lib/chat/formato.js'
+import { textoPlano, tramos } from '../../lib/chat/formato.js'
 
 const motor = (p) => JSON.parse(execFileSync('python3', ['-m', 'python.serve', '--app', 'b', '--period', p],
   { env: { ...process.env, CANTILLON_PREFER_API: '0' }, maxBuffer: 1 << 26 }))
@@ -135,4 +135,22 @@ test('formato: negrita y cursiva sin romper multiplicaciones', () => {
     { texto: 's / v', estilo: 'negrita' }, { texto: ' y c.', estilo: null },
   ])
   for (const t of ['a * b * c', '2*3*4', 'un * suelto']) assert.deepEqual(tramos(t), [{ texto: t, estilo: null }])
+})
+
+test('formato: saca el LaTeX suelto y no toca los montos', () => {
+  const plano = (t) => tramos(t).map((x) => x.texto).join('')
+  assert.equal(plano('la plusvalía ($s$) y ($s / C$), no $c$.'), 'la plusvalía (s) y (s / C), no c.')
+  for (const t of ['entre $155 y $200', 'US$ 5 y US$ 10', '$ 3 billones']) assert.equal(plano(t), t)
+})
+
+test('copiar: texto común, con listas y párrafos, sin marcas', () => {
+  assert.equal(textoPlano('## Título\n\nEl **EBE** no es *plusvalía* ($s$).\n\n* Uno: `x`\n* **Dos**\n1. Tres\n'),
+    'Título\n\nEl EBE no es plusvalía (s).\n\n- Uno: x\n- Dos\n1. Tres')
+})
+
+test('datos: la EPH separa el promedio del período de lo que es solo del último trimestre', () => {
+  const m = recortarDatos(motor('milei')).mercado_de_trabajo
+  assert.ok('Tasa_Desempleo_pct' in m.promedio_del_periodo && !('Desglose_EIR' in m.promedio_del_periodo))
+  assert.ok('Desglose_EIR' in m.solo_ultimo_trimestre && 'PEA_poblacion' in m.solo_ultimo_trimestre)
+  assert.equal(m.trimestres, m.por_trimestre.length)
 })
