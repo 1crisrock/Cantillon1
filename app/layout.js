@@ -5,10 +5,11 @@ import { DashboardProvider } from '@/lib/dashboard-context'
 import Navbar from '@/components/Navbar'
 import GlobalControls from '@/components/GlobalControls'
 import StudyChat from '@/components/StudyChat'
+import { BAJADA, INDEPENDENCIA, NOMBRE, SIGLA } from '@/lib/constants/marca'
 
 export const metadata = {
-  title: 'Cantillon Tracker  Wealth Transfer Intelligence',
-  description: 'Institutional-grade dashboard tracking fiscal and monetary wealth transfer flows',
+  title: `${SIGLA} · ${NOMBRE}`,
+  description: `${BAJADA}. Tablero abierto para aprender qué separa las cuentas publicadas del capital constante, el capital variable y la plusvalía. ${INDEPENDENCIA}`,
 }
 
 export default function RootLayout({ children }) {

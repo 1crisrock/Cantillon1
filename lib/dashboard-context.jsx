@@ -6,6 +6,7 @@
 
 import { createContext, useContext, useMemo, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
+import { VISTA_INICIAL } from '@/lib/vistas'
 
 export const DASHBOARD_PERIODS = [
   { id: 'milei',     label: 'Milei',              sub: 'Dec 2023 - 2026' },
@@ -15,20 +16,22 @@ export const DASHBOARD_PERIODS = [
   { id: 'all',       label: 'Composite',          sub: 'Full 2003-2026' },
 ]
 
+// Orden: primero lo que está en validación, al final lo experimental. Los ids viven en lib/vistas.js.
 export const DASHBOARD_VIEWS = [
-  // experimental: published but outside the validated reference account (Hito A) — IMD-43.
-  { id: 'cantillon',     label: 'Cantillon & Fiscal',       icon: '🏛️', experimental: true },
+  { id: 'inicio',        label: 'Inicio',                   icon: '📖' },
   { id: 'marxian',       label: 'Marxian Accounts',         icon: '🛠️' },
-  { id: 'reproduction',  label: 'Fiscal Redistribution',  icon: '🔄', experimental: true },
   // Icon is a React element (Navbar renders v.icon verbatim) — lucide audit shield.
   { id: 'backtest',      label: 'Backtesting',              icon: <ShieldCheck size={12} aria-hidden="true" /> },
   { id: 'about',         label: 'About',                    icon: 'ℹ️' },
+  // experimental: published but outside the validated reference account (Hito A) — IMD-43.
+  { id: 'cantillon',     label: 'Cantillon & Fiscal',       icon: '🏛️', experimental: true },
+  { id: 'reproduction',  label: 'Fiscal Redistribution',    icon: '🔄', experimental: true },
 ]
 
 const DashboardContext = createContext(null)
 
 export function DashboardProvider({ children }) {
-  const [view, setView] = useState('cantillon')
+  const [view, setView] = useState(VISTA_INICIAL)
   const [period, setPeriod] = useState('milei')
   const [mode, setMode] = useState('nominal') // 'nominal' | 'usd' (USD/ARS parity toggle)
   const [realTerm, setRealTerm] = useState(100) // 0..100 real-term normalization %

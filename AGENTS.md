@@ -1,6 +1,6 @@
 # Cantillon1 — Agent Guide
 
-"Cantillon Tracker – Wealth Transfer Intelligence": a dark-themed Next.js dashboard visualizing Argentina's fiscal/monetary wealth-transfer flows across four administrations (Kirchner 2003–15, Macri 2015–19, Fernandez 2019–23, Milei 2023–26).
+Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/constants/marca.js`; independent project, not related to INDEC, and the UI must say so). Formerly "Cantillon Tracker"; technical names (repo, Cloud Run service, DB) keep `cantillon`. A dark-themed Next.js dashboard visualizing Argentina's fiscal/monetary wealth-transfer flows across four administrations (Kirchner 2003–15, Macri 2015–19, Fernandez 2019–23, Milei 2023–26).
 
 ## Commands
 
@@ -20,6 +20,7 @@
 
 - **Dashboard shell (3 tabs)**: `app/layout.js` renders a sticky `components/Navbar.jsx` (Cantillon & Fiscal / Marxian Accounts / Integrated Reproduction tabs) + a global `components/GlobalControls.jsx` control panel (policy period selector, USD/ARS parity toggle, real-term slider) above `app/page.js`, which switches views from `lib/dashboard-context.jsx`.
 - **Tab views**: `components/CantillonDashboard.jsx` (App A, the main fiscal/monetary dashboard), `components/MarxianView.jsx` (App B) and `components/ReproductionView.jsx` (App C, full render pass: Super-Sankey via `components/SuperSankey.jsx`, dept flow matrix, c/v/s value categories, simple + expanded reproduction panels, pipeline edge list; local accumulation-rate slider refetches `fetchPayload` with `accumulation_rate`). `components/PythonEngineView.jsx` is the shared KPI/loading/error scaffold (`fetchPayload`, `KpiCard`).
+- **Start page**: `components/InicioView.jsx` (Spanish) is the default view at `/`; `app/page.js` picks the view on the server from `?view=` so Inicio and About ship as HTML text. View ids: `lib/vistas.js`. Tab links: `components/VistaLink.jsx`.
 - **Routing**: tab state lives in the global dashboard context; view is mirrored in the `?view=` search param (the three tabs are not separate routes).
 - **Path aliases**: `@/components/*`, `@/lib/*`, `@/app/*` (see `jsconfig.json`).
 - **Naming**: components PascalCase; files kebab-case; keep JS/JSX everywhere.

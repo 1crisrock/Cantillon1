@@ -253,6 +253,15 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Falta:** pasar las preguntas de control y que Pablo revise las respuestas antes de abrirlo al público.
 - Textos de About, Marxian Accounts y la ayuda de s alineados con la ficha O2a: decían que los impuestos nunca se suman a la plusvalía.
 
+## Pantalla de inicio (25-dic-2026)
+- La app abre en «Inicio», en español (`components/InicioView.jsx`): qué se puede estudiar, un recorrido y los límites. Antes abría en
+  Cantillon & Fiscal, que es experimental. Las dos pestañas experimentales pasan al final del menú.
+- Inicio y About llegan como texto en el HTML (`app/page.js` elige la vista en el servidor), para buscadores, asistentes y uso sin JavaScript.
+- Los porcentajes de 2024-T1 están en `lib/constants/inicio.json`; un test los compara con el motor.
+- **Para revisar con Pablo:** las lecturas sugeridas (los dos tomos de *El capital*) y las definiciones cortas de c, v y s.
+- **Nombre:** IMDEC, Instituto Marxista de Estadísticas y Censos (acordado por Pablo y Cristian). Está en `lib/constants/marca.js`. Inicio y About
+  aclaran que no tiene relación con el INDEC. Los nombres técnicos (repo, servicio, dominio) no cambian.
+
 ## Pendiente, en este orden
 1. **Sesión 1: cerrada** (Q3, Q9, Q10, Q12, VBP y MN aprobadas; Q4 sin datos).
 2. **C4 hecho** (sin Q4, aprobado por Pablo). `scripts/congelar_fuentes.py`, `data/congelado/manifest.json`, CSV 323.1 (hash de la ficha Q3),
