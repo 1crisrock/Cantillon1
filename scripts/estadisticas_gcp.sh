@@ -44,28 +44,41 @@ contador imdec_visitas visita "Pestañas abiertas en la app, sin IP" vista idiom
 contador imdec_tutor tutor "Preguntas al tutor, sin su contenido" idioma
 echo "2) Contadores listos."
 
-if [ -n "$(g monitoring dashboards list --filter="displayName='$PANEL'" --format='value(name)')" ]; then
-  echo "3) El panel ya existía."
-else
-  python3 - "$PANEL" > "$TMP/panel.json" <<'PY'
+ID="$(g monitoring dashboards list --format=json | python3 -c 'import json, sys
+print(next((d["name"] for d in json.load(sys.stdin) if d.get("displayName") == sys.argv[1]), ""))' "$PANEL")"
+ETAG=""
+[ -n "$ID" ] && ETAG="$(g monitoring dashboards describe "$ID" --format='value(etag)')"
+python3 - "$PANEL" "$ETAG" > "$TMP/panel.json" <<'PY'
 import json, sys
+# 60 s es el mínimo: la consola junta más tiempo por barra cuando el período elegido es más largo. Con barras de un día
+# fijas, el panel salía vacío en la ventana de una hora con la que abre Google.
 def grafico(titulo, metrica, grupo=None, filtro=""):
-    agg = {"alignmentPeriod": "86400s", "perSeriesAligner": "ALIGN_DELTA", "crossSeriesReducer": "REDUCE_SUM"}
+    agg = {"alignmentPeriod": "60s", "perSeriesAligner": "ALIGN_DELTA", "crossSeriesReducer": "REDUCE_SUM"}
     if grupo:
         agg["groupByFields"] = [f'metric.label."{grupo}"']
     f = f'metric.type="logging.googleapis.com/user/{metrica}" resource.type="cloud_run_revision"{filtro}'
-    return {"title": titulo, "xyChart": {"dataSets": [{"plotType": "STACKED_BAR", "targetAxis": "Y1", "minAlignmentPeriod": "86400s",
-            "timeSeriesQuery": {"timeSeriesFilter": {"filter": f, "aggregation": agg}}}], "yAxis": {"scale": "LINEAR"}}}
+    serie = {"plotType": "STACKED_BAR", "targetAxis": "Y1", "minAlignmentPeriod": "60s",
+             "timeSeriesQuery": {"timeSeriesFilter": {"filter": f, "aggregation": agg}}}
+    if grupo:
+        serie["legendTemplate"] = "${metric.labels.%s}" % grupo
+    return {"title": titulo, "xyChart": {"dataSets": [serie], "yAxis": {"scale": "LINEAR"}}}
 entrada = ' metric.label."entrada"="si"'
-w = [grafico("Visitas por día", "imdec_visitas", filtro=entrada),
-     grafico("Pestañas abiertas por día", "imdec_visitas", "vista"),
+w = [grafico("Visitas", "imdec_visitas", filtro=entrada),
+     grafico("Pestañas abiertas", "imdec_visitas", "vista"),
      grafico("Desde dónde llegan", "imdec_visitas", "origen", entrada),
      grafico("Celular o computadora", "imdec_visitas", "dispositivo", entrada),
      grafico("Idioma", "imdec_visitas", "idioma", entrada),
      grafico("Preguntas al tutor", "imdec_tutor", "idioma")]
-print(json.dumps({"displayName": sys.argv[1], "gridLayout": {"columns": "2", "widgets": w}}, ensure_ascii=False))
+panel = {"displayName": sys.argv[1], "gridLayout": {"columns": "2", "widgets": w}}
+if sys.argv[2]:
+    panel["etag"] = sys.argv[2]
+print(json.dumps(panel, ensure_ascii=False))
 PY
-  g monitoring dashboards create --config-from-file="$TMP/panel.json" >/dev/null
+if [ -n "$ID" ]; then
+  g monitoring dashboards update "$ID" --config-from-file="$TMP/panel.json" >/dev/null
+  echo "3) Panel actualizado."
+else
+  ID="$(g monitoring dashboards create --config-from-file="$TMP/panel.json" --format='value(name)')"
   echo "3) Panel creado."
 fi
-echo "Listo: https://console.cloud.google.com/monitoring/dashboards?project=$PROJECT"
+echo "Listo: https://console.cloud.google.com/monitoring/dashboards/builder/${ID##*/};duration=P7D?project=$PROJECT"
