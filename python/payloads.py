@@ -170,9 +170,9 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     if source_mode == "cgi_imo":
         # CGI-IMO values are in M ARS; scale to B ARS for display
         scale = 1.0 / 1000.0  # M ARS → B ARS
-        unit = "B ARS (INDEC)" if mode != "usd" else "B USD (INDEC)"
-        if mode == "usd":
-            scale = data_loader.USD_FACTOR / 1000.0  # M ARS → B USD
+        # Sin conversión a dólares: USD_FACTOR es de T ARS a B USD y acá daba montos 1000 veces más grandes. Además
+        # es un tipo de cambio fijo, que no sirve para pesos corrientes de trimestres distintos. Falta decidir cuál usar.
+        unit = "B ARS (INDEC)"
     elif mode == "usd":
         scale = 1.0 + (data_loader.USD_FACTOR - 1.0) * (real_term / 100.0)
         unit = "B USD" if real_term >= 100 else f"B USD (RT {real_term:.0f}%)"
@@ -351,6 +351,8 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
     salida = {"charts": charts, "kpis": kpis, "matrix": matrix,
               "reserveArmy": reserve_army, "sankey": sankey, "raw": report, "coverage": cobertura,
               "eph": report.get("eph")}
+    if source_mode == "cgi_imo" and mode == "usd":
+        salida["sin_conversion_usd"] = True  # la pantalla avisa que los montos siguen en pesos
     if conv:
         salida["participaciones"] = participaciones(conv["trimestral"])
     return salida
