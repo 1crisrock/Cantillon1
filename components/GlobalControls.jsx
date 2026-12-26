@@ -6,7 +6,7 @@
 import { DASHBOARD_PERIODS, useDashboard } from '@/lib/dashboard-context'
 
 export default function GlobalControls() {
-  const { view, period, setPeriod, mode, setMode, realTerm, setRealTerm } = useDashboard()
+  const { t, view, period, setPeriod, mode, setMode, realTerm, setRealTerm } = useDashboard()
   // Inicio y About son texto: los controles de período y moneda no les cambian nada.
   if (view === 'inicio' || view === 'about') return null
 
@@ -17,23 +17,23 @@ export default function GlobalControls() {
         <div className="flex items-center gap-3">
           <div className="shrink-0">
             <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
-              Policy Period
+              {t.periodo}
             </div>
             <div className="flex items-center gap-1 bg-card border border-border rounded-sm p-1">
-              {DASHBOARD_PERIODS.map((p) => (
+              {DASHBOARD_PERIODS.map((id) => (
                 <button
-                  key={p.id}
-                  onClick={() => setPeriod(p.id)}
+                  key={id}
+                  onClick={() => setPeriod(id)}
                   className={`relative px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-all rounded-sm ${
-                    period === p.id
+                    period === id
                       ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40 glow-amber'
                       : 'text-slate-400 hover:text-slate-200 border border-transparent'
                   }`}
                 >
                   <span className="hidden xl:inline text-[9px] text-muted-foreground normal-case mr-1">
-                    {p.sub.split(' - ')[0]}
+                    {t.desde[id]}
                   </span>
-                  {p.label}
+                  {t.periodos[id]}
                 </button>
               ))}
             </div>
@@ -44,7 +44,7 @@ export default function GlobalControls() {
         <div className="flex items-center gap-2">
           <div>
             <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1">
-              USD/ARS Parity
+              {t.moneda}
             </div>
             <div className="flex items-center gap-1 bg-card border border-border rounded-sm p-1">
               {['nominal', 'usd'].map((m) => (
@@ -71,7 +71,7 @@ export default function GlobalControls() {
           <div className="flex-1">
             <div className="flex items-center justify-between mb-1">
               <span className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">
-                Real-Term Normalization
+                {t.real}
               </span>
               <span className="text-[10px] font-mono text-cyan-300 tabular">{realTerm}%</span>
             </div>
@@ -83,7 +83,7 @@ export default function GlobalControls() {
               value={realTerm}
               onChange={(e) => setRealTerm(Number(e.target.value))}
               className="w-full accent-cyan-400 cursor-pointer"
-              aria-label="Real-term normalization"
+              aria-label={t.real}
             />
           </div>
         </div>

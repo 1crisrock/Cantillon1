@@ -265,6 +265,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Marxian Accounts, lectura comparable** (26-dic): la tabla suma EBE/VAB e IMB/VAB y avisa que son pesos corrientes sin desestacionalizar. Cada
   tarjeta de la EPH dice sus trimestres: las tasas son promedios; flotante, latente y estancado son solo del último trimestre.
 - Los porcentajes de 2024-T1 están en `lib/constants/inicio.json`; un test los compara con el motor.
+- **Dos idiomas, paso 1** (26-dic): español en `/` e inglés en `/en`. Traducidos menú, controles, Inicio (sin el recorrido) y Acerca de; textos en
+  `lib/textos/`. Falta: Cuentas marxistas y Controles (paso 2), recorrido y tutor (paso 3), experimentales. Términos: `docs/glosario_es_en.md`,
+  **para que apruebe Pablo**.
 - **Recorrido por etapas** (26-dic, `components/Recorrido.jsx`): reemplaza al que empezaba por *El capital*. Tres etapas con pregunta, dato o ejemplo,
   explicación y ejercicio: reparto, trabajo pago y no pago, y por qué el EBE no es la plusvalía. Faltan tres: trabajo productivo, desempleo y
   tasa de ganancia. Los ejemplos inventados están rotulados.

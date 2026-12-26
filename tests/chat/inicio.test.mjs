@@ -2,7 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { rutaVista, VISTA_INICIAL, VISTAS, VISTAS_LEGIBLES } from '../../lib/vistas.js'
+import { COMUN } from '../../lib/textos/comun.js'
+import { TEXTOS_ABOUT } from '../../lib/textos/about.js'
+import { IDIOMAS, rutaVista, VISTA_INICIAL, VISTAS, VISTAS_LEGIBLES } from '../../lib/vistas.js'
 
 test('inicio: los porcentajes coinciden con el motor', () => {
   const d = JSON.parse(readFileSync('lib/constants/inicio.json', 'utf-8'))
@@ -21,9 +23,9 @@ test('inicio: las pestañas del menú y los ids del servidor son los mismos', ()
 })
 
 test('nombre: Inicio y About aclaran que no es el INDEC, y no queda el nombre viejo en pantalla', () => {
-  assert.ok(readFileSync('components/InicioView.jsx', 'utf-8').includes('{INDEPENDENCIA}'))
-  assert.ok(readFileSync('components/AboutView.jsx', 'utf-8').includes('no relation to INDEC'))
-  for (const f of ['app/layout.js', 'app/page.js', 'components/Navbar.jsx', 'components/InicioView.jsx', 'components/AboutView.jsx']) {
+  assert.ok(readFileSync('components/InicioView.jsx', 'utf-8').includes('{comun.independencia}'))
+  for (const i of IDIOMAS) assert.match(COMUN[i].independencia + TEXTOS_ABOUT[i].intro, i === 'es' ? /sin relación con el INDEC.*sin relación con el INDEC/ : /no relation to INDEC.*no relation to INDEC/)
+  for (const f of ['components/Shell.jsx', 'components/Pagina.jsx', 'lib/textos/comun.js', 'lib/textos/inicio.js', 'lib/textos/about.js', 'components/Navbar.jsx', 'components/InicioView.jsx', 'components/AboutView.jsx']) {
     assert.ok(!/Cantillon Tracker/.test(readFileSync(f, 'utf-8')), f)
   }
 })

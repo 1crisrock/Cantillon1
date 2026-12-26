@@ -4,6 +4,7 @@
 
 import PreguntarTutor from '@/components/PreguntarTutor'
 import VistaLink from '@/components/VistaLink'
+import { useDashboard } from '@/lib/dashboard-context'
 import { INICIO } from '@/lib/constants/testIds'
 import DATOS from '@/lib/constants/inicio.json'
 
@@ -133,6 +134,7 @@ function Etapa({ numero, etapa, abierta }) {
 }
 
 export default function Recorrido() {
+  const { t } = useDashboard()
   return (
     <>
       <p className="mt-3 max-w-[660px] text-[17px] text-slate-300">
@@ -145,9 +147,9 @@ export default function Recorrido() {
         <p className="text-slate-100">Con estas tres etapas ya podés leer un dato del INDEC con criterio.</p>
         <p>
           Para seguir, mirá cómo cambió el reparto en{' '}
-          <VistaLink vista="marxian" data-testid={INICIO.tourAccountsLink} className={ENLACE}>Marxian Accounts</VistaLink>, cómo se controla un trimestre en{' '}
-          <VistaLink vista="backtest" data-testid={INICIO.tourBacktestLink} className={ENLACE}>Backtesting</VistaLink> y de dónde sale cada dato en{' '}
-          <VistaLink vista="about" data-testid={INICIO.aboutLink} className={ENLACE}>About</VistaLink>.
+          <VistaLink vista="marxian" data-testid={INICIO.tourAccountsLink} className={ENLACE}>{t.vistas.marxian}</VistaLink>, cómo se controla un trimestre en{' '}
+          <VistaLink vista="backtest" data-testid={INICIO.tourBacktestLink} className={ENLACE}>{t.vistas.backtest}</VistaLink> y de dónde sale cada dato en{' '}
+          <VistaLink vista="about" data-testid={INICIO.aboutLink} className={ENLACE}>{t.vistas.about}</VistaLink>.
         </p>
         <p className="text-slate-400">En preparación: {PROXIMAS.join(' ')}</p>
       </div>

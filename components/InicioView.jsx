@@ -1,63 +1,63 @@
-// Pantalla de inicio, en español. Los porcentajes salen de lib/constants/inicio.json y un test los compara con el
-// motor. No usa hooks ni datos en vivo: se arma completa en el servidor.
+'use client'
+
+// Pantalla de inicio. Textos en lib/textos/inicio.js. Los porcentajes salen de lib/constants/inicio.json y un test los compara con el
+// motor. No usa datos en vivo: llega completa desde el servidor.
 
 import Recorrido from '@/components/Recorrido'
 import VistaLink from '@/components/VistaLink'
 import { INICIO } from '@/lib/constants/testIds'
 import DATOS from '@/lib/constants/inicio.json'
-import { INDEPENDENCIA, NOMBRE } from '@/lib/constants/marca'
+import { useDashboard } from '@/lib/dashboard-context'
+import { TEXTOS_INICIO } from '@/lib/textos/inicio'
+import { IDIOMAS, rutaVista } from '@/lib/vistas'
 
 const FICHAS = 'https://github.com/1crisrock/Cantillon1/tree/main/docs/hito_a/decisiones'
-const pct = (n) => `${Math.abs(n).toFixed(1).replace('.', ',')} %`
-
-const PARTES = [
-  { valor: DATOS.asalariados, nombre: 'Asalariados', color: '#ffb020' },
-  { valor: DATOS.ingreso_mixto, nombre: 'Ingreso mixto, sobre todo de cuentapropistas', color: '#8f671c' },
-  { valor: DATOS.excedente_bruto, nombre: 'Excedente bruto', color: '#2a86ae' },
-]
-const CATEGORIAS = [
-  ['Capital constante, c', 'Insumos y desgaste de las máquinas. Los insumos quedan fuera del valor agregado; el desgaste está dentro del excedente bruto.'],
-  ['Capital variable, v', 'Salarios del trabajo productivo. No son todos los salarios.'],
-  ['Plusvalía, s', 'Trabajo no pagado. No es lo mismo que el excedente que publica el INDEC.'],
-]
+const COLORES = { asalariados: '#ffb020', ingreso_mixto: '#8f671c', excedente_bruto: '#2a86ae' }
 const ENLACE = 'text-amber-400 underline underline-offset-4 hover:text-amber-200'
 const TITULO = 'text-[28px] sm:text-[30px] leading-tight tracking-tight font-bold'
 
 export default function InicioView() {
+  const { idioma, t: comun } = useDashboard()
+  const t = TEXTOS_INICIO[idioma]
+  const c = t.comparacion
+  const enEspanol = idioma === IDIOMAS[0]
+  const pct = (n) => (enEspanol ? `${Math.abs(n).toFixed(1).replace('.', ',')} %` : `${Math.abs(n).toFixed(1)}%`)
+  const partes = Object.keys(COLORES).map((k) => ({ valor: DATOS[k], nombre: c.partes[k], color: COLORES[k] }))
   return (
-    <main data-testid={INICIO.page} lang="es-AR" className="mx-auto max-w-[1168px] px-6 pb-20 leading-relaxed text-slate-100">
+    <main data-testid={INICIO.page} className="mx-auto max-w-[1168px] px-6 pb-20 leading-relaxed text-slate-100">
       <section className="pb-14 pt-14 sm:pt-[72px]">
-        <p className="mb-4 text-[17px] font-medium text-amber-300">{NOMBRE}</p>
+        <p className="mb-4 text-[17px] font-medium text-amber-300">{comun.nombre}</p>
         <h1 className="max-w-[860px] text-balance text-[clamp(34px,5vw,56px)] font-bold leading-[1.08] tracking-tight">
-          Estudiar marxismo cuantitativo con datos de la Argentina
+          {t.titulo}
         </h1>
         <p className="mt-6 max-w-[660px] text-[19px] text-slate-300">
-          El INDEC publica salarios, excedente y valor agregado. La teoría pregunta por el capital constante, el capital
-          variable y la plusvalía. Esta app sirve para aprender qué separa una cosa de la otra.
+          {t.bajada}
         </p>
-        <p className="mt-3 max-w-[660px] text-[15px] text-slate-400">{INDEPENDENCIA}</p>
+        <p className="mt-3 max-w-[660px] text-[15px] text-slate-400">{comun.independencia}</p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <a data-testid={INICIO.startLink} href="#recorrido"
-            className="inline-flex min-h-[48px] items-center rounded bg-amber-400 px-6 text-[16px] font-semibold text-[#120d02] hover:bg-amber-300">
-            Empezar el recorrido
-          </a>
+          {enEspanol && (
+            <a data-testid={INICIO.startLink} href="#recorrido"
+              className="inline-flex min-h-[48px] items-center rounded bg-amber-400 px-6 text-[16px] font-semibold text-[#120d02] hover:bg-amber-300">
+              {t.empezar}
+            </a>
+          )}
           <VistaLink vista="marxian" data-testid={INICIO.accountsLink}
             className="inline-flex min-h-[48px] items-center rounded border border-amber-700/70 px-6 text-[16px] font-medium text-amber-300 hover:bg-amber-500/10">
-            Ir a las cuentas
+            {t.irCuentas}
           </VistaLink>
         </div>
       </section>
 
       <section aria-labelledby="inicio-cuentas" className="rounded-md border border-slate-800 bg-[#0e131c] p-5 sm:p-8">
-        <h2 id="inicio-cuentas" className="text-[24px] font-semibold leading-snug">El mismo trimestre, visto de dos maneras</h2>
-        <p className="mt-1 text-[15px] text-slate-400">Argentina, primer trimestre de 2024</p>
+        <h2 id="inicio-cuentas" className="text-[24px] font-semibold leading-snug">{c.titulo}</h2>
+        <p className="mt-1 text-[15px] text-slate-400">{c.cuando}</p>
 
-        <h3 className="mb-2.5 mt-7 text-[16px] font-semibold">Lo que publica el INDEC: cómo se reparte el valor agregado</h3>
-        <div role="img" aria-label={PARTES.map((p) => `${p.nombre}: ${pct(p.valor)}`).join('; ')} className="flex h-14 gap-[3px]">
-          {PARTES.map((p) => <div key={p.nombre} style={{ flex: `${p.valor} 1 0`, background: p.color }} />)}
+        <h3 className="mb-2.5 mt-7 text-[16px] font-semibold">{c.publicado}</h3>
+        <div role="img" aria-label={partes.map((p) => `${p.nombre}: ${pct(p.valor)}`).join('; ')} className="flex h-14 gap-[3px]">
+          {partes.map((p) => <div key={p.nombre} style={{ flex: `${p.valor} 1 0`, background: p.color }} />)}
         </div>
         <dl data-testid={INICIO.shares} className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-5 gap-y-3.5">
-          {PARTES.map((p) => (
+          {partes.map((p) => (
             <div key={p.nombre} className="relative flex flex-col-reverse justify-end pl-6">
               <dt className="text-[15px] text-slate-300">{p.nombre}</dt>
               <dd className="text-[24px] font-bold leading-tight">
@@ -68,13 +68,12 @@ export default function InicioView() {
           ))}
         </dl>
         <p className="mt-4 text-[14px] text-slate-400">
-          Los otros impuestos a la producción, netos de subsidios, restan {pct(DATOS.otros_impuestos_netos)}. Fuente: INDEC,
-          cuenta de generación del ingreso.
+          {c.resto.replace('{x}', pct(DATOS.otros_impuestos_netos))}
         </p>
 
-        <h3 className="mb-2.5 mt-8 text-[16px] font-semibold">Lo que pregunta la teoría: todavía no disponible</h3>
+        <h3 className="mb-2.5 mt-8 text-[16px] font-semibold">{c.teoria}</h3>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
-          {CATEGORIAS.map(([nombre, texto]) => (
+          {c.categorias.map(([nombre, texto]) => (
             <div key={nombre} className="rounded border border-dashed border-slate-500 p-4">
               <h4 className="text-[17px] font-semibold">{nombre}</h4>
               <p className="mt-1.5 text-[15px] text-slate-300">{texto}</p>
@@ -82,49 +81,47 @@ export default function InicioView() {
           ))}
         </div>
         <p className="mt-5 max-w-[760px] text-[16px] text-slate-200">
-          Los porcentajes de arriba no se pueden leer como v y s. Pasar de una fila a la otra exige decisiones teóricas,
-          que se <a href={FICHAS} target="_blank" rel="noopener noreferrer" className={ENLACE}>documentan una por una</a> antes de calcular.
+          {c.aviso[0]}<a href={FICHAS} target="_blank" rel="noopener noreferrer" className={ENLACE}>{c.aviso[1]}</a>{c.aviso[2]}
         </p>
       </section>
 
       <section id="recorrido" aria-labelledby="inicio-recorrido" className="scroll-mt-16 pt-[72px]">
-        <h2 id="inicio-recorrido" className={TITULO}>Empezá de a poco</h2>
-        <Recorrido />
+        <h2 id="inicio-recorrido" className={TITULO}>{t.recorrido.titulo}</h2>
+        {enEspanol ? <Recorrido /> : (
+          <div className="mt-3 max-w-[660px] space-y-4 text-[17px] text-slate-300">
+            <p>{t.recorrido.soloEspanol}</p>
+            <a href={`${rutaVista('inicio', 'es')}#recorrido`} hrefLang="es" className={ENLACE}>{t.recorrido.abrir}</a>
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="inicio-alcance" className="pt-[72px]">
-        <h2 id="inicio-alcance" className={TITULO}>Hasta dónde llega hoy</h2>
+        <h2 id="inicio-alcance" className={TITULO}>{t.alcance.titulo}</h2>
         <div className="mt-6 grid gap-x-12 gap-y-8 sm:grid-cols-2">
           <div>
-            <h3 className="text-[18px] font-semibold text-amber-300">Podés estudiar</h3>
+            <h3 className="text-[18px] font-semibold text-amber-300">{t.alcance.si}</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-[16px] text-slate-200">
-              <li>El reparto del ingreso por trimestre, desde 2016.</li>
-              <li>Desempleo, informalidad y ejército de reserva, desde 2024.</li>
-              <li>Los criterios que propone la teoría para pasar de un dato a una categoría.</li>
+              {t.alcance.siLista.map((x) => <li key={x}>{x}</li>)}
             </ul>
           </div>
           <div>
-            <h3 className="text-[18px] font-semibold text-slate-300">Todavía no</h3>
+            <h3 className="text-[18px] font-semibold text-slate-300">{t.alcance.no}</h3>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-[16px] text-slate-200">
-              <li>La tasa de plusvalía y la tasa de ganancia de la Argentina.</li>
-              <li>Resultados por industria o por empresa.</li>
-              <li>Comparaciones con otros países.</li>
+              {t.alcance.noLista.map((x) => <li key={x}>{x}</li>)}
             </ul>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="inicio-experimental" className="mt-16 rounded-md border border-violet-900 bg-[#15121f] p-6 sm:px-7">
-        <h2 id="inicio-experimental" className="text-[19px] font-semibold text-violet-200">Pestañas experimentales</h2>
+        <h2 id="inicio-experimental" className="text-[19px] font-semibold text-violet-200">{t.experimental.titulo}</h2>
         <p className="mt-2 max-w-[780px] text-[16px] text-slate-300">
-          Cantillon &amp; Fiscal y Fiscal Redistribution son exploratorias. La primera mezcla series observadas con otras
-          modeladas; la segunda reagrupa flujos fiscales, que no son categorías de valor. No las uses para citar resultados.
+          {t.experimental.texto.replace('{a}', comun.vistas.cantillon).replace('{b}', comun.vistas.reproduction)}
         </p>
       </section>
 
       <footer className="mt-16 border-t border-slate-800 pt-6 text-[14px] text-slate-400">
-        Investigación con datos públicos del INDEC. No es estadística oficial ni asesoramiento. Los cálculos y los errores son
-        de este proyecto.
+        {t.pie}
       </footer>
     </main>
   )
