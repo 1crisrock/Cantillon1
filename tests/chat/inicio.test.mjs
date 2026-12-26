@@ -34,3 +34,13 @@ test('buscadores: las pestañas legibles existen y las experimentales quedan afu
   assert.equal(rutaVista('inicio'), '/')
   assert.equal(rutaVista('marxian'), '/?view=marxian')
 })
+
+test('recorrido: datos del motor, ejemplos rotulados y ejercicios bien resueltos', () => {
+  const t = readFileSync('components/Recorrido.jsx', 'utf-8')
+  assert.ok(t.includes("import DATOS from '@/lib/constants/inicio.json'"))
+  assert.ok(!/4[13],[35]/.test(t), 'los porcentajes del INDEC no se escriben a mano')
+  assert.ok(t.includes('números inventados'))
+  assert.ok(t.includes('En el criterio de este proyecto, sale de la plusvalía')) // el IVA es O2a, no Shaikh y Tonak
+  assert.equal((100 * 3) / 5, 60); assert.equal((100 * (9 - 5)) / 5, 80)
+  for (const x of ['3 / 5, o sea 60 %', '4 / 5, o sea 80 %']) assert.ok(t.includes(x), x)
+})

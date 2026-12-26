@@ -134,6 +134,14 @@ export default function StudyChat() {
     fetch('/api/chat').then((r) => r.json()).then((d) => setHabilitado(Boolean(d.habilitado))).catch(() => {})
     return () => pedido.current?.abort()
   }, [])
+  // Inicio puede abrir el panel con una pregunta escrita (PreguntarTutor); la envía la persona.
+  useEffect(() => {
+    if (!habilitado) return undefined
+    const abrir = (e) => { setAbierto(true); setTexto(String(e.detail || '')) }
+    document.documentElement.dataset.tutor = ''
+    window.addEventListener('tutor:preguntar', abrir)
+    return () => { delete document.documentElement.dataset.tutor; window.removeEventListener('tutor:preguntar', abrir) }
+  }, [habilitado])
   useEffect(() => { fin.current?.scrollIntoView({ block: 'end' }) }, [mensajes, esperando, error])
 
   async function enviar(contenido) {
