@@ -246,6 +246,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   `spec/cuenta_marxista_2023.yaml`. **Requiere revisión manual.** La plusvalía se calcula por dos fórmulas; si no coinciden, no hay resultado. Un segundo
   cálculo de v, hecho por otro agente sin ver el motor, se compara con una tolerancia de 2 % fijada antes de conocerlo.
 - **Chequeos** (antes «Controles») reúne las validaciones y lo que falta. No muestra montos: c, v, s y sus cocientes siguen `no_disponible`.
+- **LV, aprobada por Pablo y Cristian** (26-dic): resuelve las siete dudas de lectura del segundo cálculo. Coincide con lo que ya hace el motor.
 - **Falta para publicar c, v y s:** la revisión humana de 2023 (IMD-18), que Pablo y Cristian acuerden que esa revisión alcanza, y revisar las
   `convenciones` y la lista `abiertas` del contrato de 2023.
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
