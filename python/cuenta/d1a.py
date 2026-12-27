@@ -17,7 +17,7 @@ from .traza import Traza
 class Cobertura:
     """Peso, en el VAB, de las ramas calculadas. Ficha Q8: el total sale siempre `parcial`, sin umbral."""
     ratio: Decimal | None
-    ratio_no_corresponde: Decimal | None   # parte de `ratio` que son ramas sin ingreso mixto («///»)
+    ratio_no_corresponde: Decimal | None   # parte de `ratio` sin ingreso mixto («///»): ramas y aperturas (ficha COB)
     calculadas: tuple[str, ...]
     pendientes: dict[str, str]             # rama -> motivo
     estado: str = "parcial"
@@ -63,7 +63,8 @@ def imb_trabajo(rta: dict, ha: dict, hna: dict, imb: dict, vab: dict, ramas: lis
         if not js:
             return Decimal(0)
         return cociente(sumar_ramas([vab[j] for j in js]), sumar_ramas([vab[j] for j in ramas])).monto
-    nc = [j for j in buenas if out[j].motivo == NO_CORRESPONDE]
+    # En M y N solo la parte pública es «///»: se mira cada apertura, no la rama entera.
+    nc = [x for j in buenas for x in aperturas.get(j, [j]) if out[x].motivo == NO_CORRESPONDE]
     return out, Cobertura(peso(buenas), peso(nc), tuple(buenas), pendientes)
 
 

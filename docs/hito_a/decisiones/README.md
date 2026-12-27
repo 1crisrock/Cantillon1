@@ -73,6 +73,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | DR | Excedente que se queda cada rama, 2023 | aprobada, 27-dic | [DR](DR_excedente_por_rama.md) | fichas PC y PUB |
 | MT | La cuenta de 2023 con otros métodos: Maito e Iñigo Carrera | aprobada, 27-dic | [MT](MT_otros_metodos_2023.md) | fichas PUB y DR |
 | TG | La tasa de ganancia de la industria en 2023, como rango | aprobada, 27-dic | [TG](TG_tasa_ganancia_industria_2023.md) | fichas PUB, MT y D4 |
+| COB | Cobertura de las ramas sin ingreso mixto y tolerancias contra la planilla 2024-T1 | aprobada (a), 27-dic | [COB](COB_cobertura_y_tolerancias_planilla.md) | fichas Q8 y NC; IMD-7 |
 | E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
 Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.

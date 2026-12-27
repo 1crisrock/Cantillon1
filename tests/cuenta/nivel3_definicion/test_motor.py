@@ -64,8 +64,10 @@ def test_d1a_no_corresponde_es_cero_estructural_marcado():
 def test_d1a_ensenanza_se_calcula_por_apertura():
     # Con el total de M: 200/100 × 40 = 80, tope 60 → 60. Por apertura: privada 50/50 × 40 = 40; pública no corresponde.
     filas = {"M": (200, 100, 40, 60, 100), "M_publica": (150, 50, "///", "///", 60), "M_privada": (50, 50, 40, 60, 40)}
-    v, _ = _d1a(filas, {"M": ["M_publica", "M_privada"]}, ["M"])
+    v, cob = _d1a(filas, {"M": ["M_publica", "M_privada"]}, ["M"])
     assert v["M"].monto == 40 and v[None].monto == 40
+    # Ficha COB: la parte pública cuenta como cubierta y su peso (60 de 100) se informa aparte.
+    assert (cob.ratio, cob.ratio_no_corresponde) == (1, Decimal("0.6"))
 
 
 def test_d1a_con_los_datos_reales():
@@ -76,6 +78,9 @@ def test_d1a_con_los_datos_reales():
     assert v["IMB_trabajo"][None].monto == sum(v["IMB_trabajo"][r].monto for r in RAMAS)
     i = CUENTA.indicadores["participacion_laboral_ajustada"]
     assert i["estado"] == "parcial" and i["tipo"] == "escenario" and Decimal(i["cobertura"]["ratio_vab"]) == 1
+    vab = v["VAB_mo"]
+    sin_ingreso_mixto = sum(vab[r].monto for r in ("L", "P", "M_publica", "N_publica")) / vab[None].monto
+    assert abs(Decimal(i["cobertura"]["de_la_cual_no_corresponde"]) - sin_ingreso_mixto) < Decimal("1e-12")
 
 
 # -- indicadores -------------------------------------------------------------------------------------
