@@ -144,8 +144,8 @@ def _impuestos(contrato: dict) -> float:
     return fsum(_celda(hoja, codigos.index(c), j) for c in contrato["impuestos_productos"])
 
 
-def depreciacion(contrato: dict, cou: Cou, toda_la_maquinaria: bool = False) -> dict[str, float]:
-    """Depreciación productiva a precios corrientes (ficha D4), por componente. `toda_la_maquinaria`: extremo del rango que pide D4."""
+def _desgaste(contrato: dict) -> tuple[dict[str, float], dict, dict]:
+    """Depreciación de todo el país por activo, a precios corrientes (ficha D4), con las tablas de stock (cuadros 10 y 9)."""
     anio = contrato["periodo"]
     tabla = json.loads((CONGELADO / "stock_capital_cuadros_9_10.json").read_text(encoding="utf-8"))
     if tabla["fuente_sha256"] != _manifiesto()[contrato["fuentes"]["stock"]]["sha256"]:
@@ -161,17 +161,33 @@ def depreciacion(contrato: dict, cou: Cou, toda_la_maquinaria: bool = False) -> 
         inv_corr = fsum(_celda(corr, r, j) for r in d["inversion"])
         variacion = sum(k[x][str(anio)] - k[x][str(anio - 1)] for x in d["stock"])
         dep[activo] = (inv - variacion) * inv_corr / inv
+    return dep, k, c9
 
+
+def _maquinaria(dep: dict, c9: dict) -> tuple[float, float]:
+    """(maquinaria agropecuaria, resto de la maquinaria y transporte)."""
+    agro = {o: c9["otra_maquinaria_29_agropecuaria"][o] / (c9["otra_maquinaria"][o] + c9["tic"][o]) for o in ("nacional", "importado")}
+    del_agro = dep["maquinaria_nacional"] * agro["nacional"] + dep["maquinaria_importada"] * agro["importado"]
+    return del_agro, dep["maquinaria_nacional"] + dep["maquinaria_importada"] + dep["transporte_nacional"] + dep["transporte_importado"] - del_agro
+
+
+def _vab_con_maquinaria(contrato: dict, cou: Cou) -> float:
+    """Valor agregado entre el que se reparte la maquinaria sin apertura: todo menos la vivienda propia y el agro."""
+    todas = [r for x in contrato["ramas_cou"].values() for r in x]
+    return cou.suma("VAB", todas) - cou.suma("VAB", ["701 A"]) - cou.suma("VAB", contrato["ramas_cou"]["A"])
+
+
+def depreciacion(contrato: dict, cou: Cou, toda_la_maquinaria: bool = False) -> dict[str, float]:
+    """Depreciación productiva a precios corrientes (ficha D4), por componente. `toda_la_maquinaria`: extremo del rango que pide D4."""
+    anio = contrato["periodo"]
+    dep, k, c9 = _desgaste(contrato)
     ramas, prod = contrato["ramas_cou"], contrato["productivas"]
     letras = [x[0] for x in prod["letras"]]                                              # M_privada → M
     sw = parte_de_letra(contrato, cou, "SW")
     edificios = (fsum(c9[f"edif_privada_{x}"]["total"] for x in letras) + sw * c9["edif_privada_K"]["total"]) / c9["edif_privada"]["total"]
     construcciones = k["viviendas"][str(anio)] + k["estructuras"][str(anio)]
-    agro = {o: c9["otra_maquinaria_29_agropecuaria"][o] / (c9["otra_maquinaria"][o] + c9["tic"][o]) for o in ("nacional", "importado")}
-    dep_agro = dep["maquinaria_nacional"] * agro["nacional"] + dep["maquinaria_importada"] * agro["importado"]
-    resto = dep["maquinaria_nacional"] + dep["maquinaria_importada"] + dep["transporte_nacional"] + dep["transporte_importado"] - dep_agro
-    vab_agro, todas = cou.suma("VAB", ramas["A"]), [r for x in ramas.values() for r in x]
-    parte = (cou.suma("VAB", ramas_productivas(contrato)) - vab_agro) / (cou.suma("VAB", todas) - cou.suma("VAB", ["701 A"]) - vab_agro)
+    dep_agro, resto = _maquinaria(dep, c9)
+    parte = (cou.suma("VAB", ramas_productivas(contrato)) - cou.suma("VAB", ramas["A"])) / _vab_con_maquinaria(contrato, cou)
     return {
         "edificios": dep["construcciones"] * k["edif_privada"][str(anio)] / construcciones * edificios,
         "infraestructura_empresas": dep["construcciones"] * k["infra_empresas"][str(anio)] / construcciones,
@@ -327,6 +343,36 @@ def excedente_por_rama(cuenta: CuentaMarxista, contrato: dict | None = None) -> 
     e, y = fsum(vab[r] - v[r] for r in chicas), fsum(v[r] for r in chicas)
     filas.sort(key=lambda f: -sum(f["por_peso_de_v"]))
     return filas + [{"id": "otras", "excedente": (e, e), "por_peso_de_v": (e / y, e / y)}]
+
+
+def desgaste_industria(contrato: dict, cou: Cou) -> float:
+    """Capital fijo consumido por la industria, con el criterio de `depreciacion`: edificios por su apertura y maquinaria según el valor agregado."""
+    anio = str(contrato["periodo"])
+    dep, k, c9 = _desgaste(contrato)
+    edificios = dep["construcciones"] * k["edif_privada"][anio] / (k["viviendas"][anio] + k["estructuras"][anio])
+    vab = cou.suma("VAB", contrato["ramas_cou"]["D"])
+    return edificios * c9["edif_privada_D"]["total"] / c9["edif_privada"]["total"] + _maquinaria(dep, c9)[1] * vab / _vab_con_maquinaria(contrato, cou)
+
+
+def otros_metodos(cuenta: CuentaMarxista, contrato: dict | None = None) -> dict[str, dict[str, tuple[float, float]]]:
+    """Ficha MT: (v, s) del país y de la industria según tres métodos. Un ámbito que el método no cubre no aparece.
+
+    En la industria, los tres restan el mismo desgaste. Es lo que la rama se queda, no la plusvalía que produce (ficha DR).
+    """
+    k = contrato or cargar()
+    cgi, cou = Cgi(k), Cou(k)
+    vab, rta, oins = cgi("VAB", "D"), cgi("RTA", "D"), cgi("OINS", "D")
+    neto = vab - desgaste_industria(k, cou)
+    v_ind = cuenta.v_ramas["D"]["asalariados"] + cuenta.v_ramas["D"]["cuentapropistas"]
+    por_puesto = rta / (cgi("PA_reg", "D") + cgi("PA_noreg", "D"))
+    v_todos = rta + por_puesto * cgi("PNA", "D")              # un salario medio por cada puesto no asalariado
+    salarios = fsum(cgi("RTA", x) for x in k["ramas_cou"])
+    excedente = fsum(cgi(h, x) for h in ("EBE", "IMB") for x in k["ramas_cou"])
+    return {
+        "shaikh_tonak": {"pais": (cuenta.v, cuenta.s), "industria": (v_ind, neto - v_ind)},
+        "maito": {"pais": (salarios, excedente - fsum(_desgaste(k)[0].values())), "industria": (rta, neto - oins - rta)},
+        "inigo_carrera": {"industria": (v_todos, neto - v_todos)},
+    }
 
 
 def sensibilidades(cuenta: CuentaMarxista, contrato: dict | None = None) -> dict[str, tuple[float, float]]:

@@ -83,6 +83,12 @@ excedente_por_rama:   # ficha DR: valor agregado menos v, por cada peso de v. No
   casos_minimos: 400                    # asalariados en la EPH 2023; las demás van juntas en «otras»
   agro_proporcion_produccion: [0.45, 0.85]   # supuesto para el rango: la EPH no cubre el trabajo rural
 
+otros_metodos:   # ficha MT: cálculos propios según cada método, con los mismos datos. No son cifras de esos autores.
+  shaikh_tonak: {pais: "v y s de este contrato", industria: "VAB - desgaste - v"}
+  maito: {pais: "v = RTA; s = EBE + IMB - desgaste de todo el país, con viviendas", industria: "v = RTA; s = VAB - OINS - RTA - desgaste"}
+  inigo_carrera: {industria: "v = RTA + salario medio por puesto asalariado x puestos no asalariados; s = VAB - desgaste - v"}
+  desgaste_industria: "el mismo en los tres: edificios por su apertura y maquinaria según el valor agregado"
+
 controles:
   ramas_cou_cgi: {tolerancia: 1, tipo: millones}
   produccion_cou: {tolerancia: 1, tipo: millones}

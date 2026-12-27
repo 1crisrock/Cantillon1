@@ -197,3 +197,34 @@ def test_excedente_por_rama(contrato, cuenta):
     assert sin_agro + agro == pytest.approx(cou.suma("VAB", m.ramas_productivas(contrato)) - v)            # las partes suman el total
     assert filas["A"]["excedente"][0] < agro < filas["A"]["excedente"][1]
     assert all(set(f) == {"id", "excedente", "por_peso_de_v"} for f in filas.values())                     # nada llamado «tasa»
+
+
+def test_otros_metodos(contrato, cuenta):
+    # Ficha MT.
+    x, cgi, cou = m.otros_metodos(cuenta, contrato), m.Cgi(contrato), m.Cou(contrato)
+    assert x["shaikh_tonak"]["pais"] == (cuenta.v, cuenta.s)
+    assert set(x["inigo_carrera"]) == {"industria"}                                                        # el método no cubre todo el país
+    letras, desgaste = contrato["ramas_cou"], sum(m._desgaste(contrato)[0].values())
+    v, s = x["maito"]["pais"]
+    # Por resta desde el producto, como en el anexo de Maito: VAB menos salarios, desgaste e impuestos netos a la producción.
+    assert v + s == pytest.approx(sum(cgi("VAB", r) - cgi("OINS", r) for r in letras) - desgaste, abs=1)
+    # En la industria, el mismo valor agregado neto en los tres; Maito además resta los impuestos netos a la producción.
+    neto = cgi("VAB", "D") - m.desgaste_industria(contrato, cou)
+    assert sum(x["shaikh_tonak"]["industria"]) == pytest.approx(neto) == pytest.approx(sum(x["inigo_carrera"]["industria"]))
+    assert sum(x["maito"]["industria"]) == pytest.approx(neto - cgi("OINS", "D"))
+    assert x["shaikh_tonak"]["industria"][0] < x["maito"]["industria"][0] < x["inigo_carrera"]["industria"][0]
+
+
+def test_inigo_carrera_reproduce_el_cociente_publicado(contrato, cuenta):
+    # Caligaris y otros (2025), cuadro 2, p. 39, industria 2023: VAB 101.712, capital fijo consumido 14.961, salarios 45.419, plusvalor 41.331.
+    # Con su proporción de desgaste, los datos congelados tienen que dar casi lo mismo: prueba la regla de los salarios.
+    v = m.otros_metodos(cuenta, contrato)["inigo_carrera"]["industria"][0]
+    s = m.Cgi(contrato)("VAB", "D") * (1 - 14961 / 101712) - v
+    assert s / v == pytest.approx(41331 / 45419, abs=0.02)
+
+
+def test_metodos_publicados_sin_ambitos_inventados(cuenta):
+    filas = {f["id"]: f for f in publicacion.publicar()["metodos"]}
+    assert list(filas) == ["shaikh_tonak", "maito", "inigo_carrera"]
+    assert "pais" not in filas["inigo_carrera"]                                                            # ausente: ni 0 ni estimado
+    assert filas["shaikh_tonak"]["pais"] == publicacion.publicar()["tasa_plusvalia_pct"]

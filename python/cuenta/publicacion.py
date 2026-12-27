@@ -40,6 +40,8 @@ def publicar() -> dict:
         "renglones": [{"id": x, "billones": round(y / BILLON, 1), "pct_s": round(100 * y / cuenta.s)}
                       for x, y in sorted(cuenta.renglones.items(), key=lambda i: -i[1])],
         "ramas": [_rama(x) for x in marxista.excedente_por_rama(cuenta, contrato)],                      # ficha DR
+        "metodos": [{"id": x, **{a: _tasa(*vs) for a, vs in y.items()}}                                    # ficha MT
+                    for x, y in marxista.otros_metodos(cuenta, contrato).items()],
         "variantes": [{"id": x, "tasa_plusvalia_pct": _tasa(v, s)} for x, (v, s) in variantes.items()],
     }
 
