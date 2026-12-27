@@ -64,12 +64,12 @@ Las cifras de 2024-T1 se revisaron: VAB a precios básicos = 340,5 (CGI jul-2024
 | ID | Pregunta | Opción base | Estado |
 |---|---|---|---|
 | D1a | Reparto convencional del ingreso mixto | Salario equivalente por hora y por rama, con tope en el IMB de la rama | Aprobada (17-dic-2026) |
-| D1b | Ingreso de productores independientes en la cuenta marxista | Separado de v y s hasta acordar | Pendiente |
+| D1b | Ingreso de productores independientes en la cuenta marxista | Salario equivalente con tope a v, resto a s; renglón propio como sensibilidad | Aprobada (26-dic-2026), sin implementar |
 | D2 | Trabajo productivo/improductivo | Shaikh-Tonak, con software incluido (se aparta) y almacenaje afuera (criterio propio); tabla por rama en D2, personal de producción en D2b | Aprobadas (D2, 23-dic; D2b, 26-dic-2026), sin implementar |
-| D3 | Impuestos (OINS, IPN) | Campos propios, puente precios básicos→mercado | Pendiente; IVA y retenciones resueltos en la ficha O2a (23-dic-2026) |
+| D3 | Impuestos (OINS, IPN) | OINS dentro de s, a la vista; impuesto inflacionario afuera; IVA y retenciones en O2a | Aprobada (26-dic-2026), sin implementar |
 | D4 | Consumo de capital fijo | Se resta la depreciación de las ramas productivas; la cuenta convencional sigue bruta | Aprobada (23-dic-2026), sin implementar |
-| D5 | Actividades improductivas | Se registran, sin atribución automática | Pendiente |
-| D6 | Parte de la RTA que integra v | RTA de ramas productivas, convención explícita | Pendiente |
+| D5 | Actividades improductivas | Salarios improductivos dentro de s, con la apertura a la vista | Aprobada (26-dic-2026), sin implementar |
+| D6 | Parte de la RTA que integra v | Remuneración total del personal de producción, con contribuciones patronales | Aprobada (26-dic-2026), sin implementar |
 
 ### Regla de D1a
 Para cada rama j con horas válidas e ingreso mixto no negativo: `salario_equivalente = (RTA / HA) × HNA`;
