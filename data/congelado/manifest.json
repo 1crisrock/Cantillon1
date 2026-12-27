@@ -1,5 +1,16 @@
 {
   "fuentes": {
+    "capital_industria": {
+      "archivo": "anexo_aci.xlsx",
+      "bytes": 42795,
+      "fecha_descarga": "2026-12-27",
+      "fecha_publicacion": "2022-03",
+      "ficha": "TG",
+      "last_modified_http": null,
+      "publicacion": "CEP XXI, Documento de Trabajo N° 11 (Kejsefman y Maito, 2022), anexo de datos",
+      "sha256": "0aff5b42388c189621855eba68a2d57468785ad74fbe8d76651962e86c9184fb",
+      "url": "https://www.argentina.gob.ar/sites/default/files/2021/09/anexo_aci.xlsx"
+    },
     "cgi_imo": {
       "archivo": "cgi_323_1.csv",
       "bytes": 75474,
@@ -144,6 +155,6 @@
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/productividad_stock_capital_10_26.pdf"
     }
   },
-  "generado": "2026-12-27T02:20:54+00:00",
+  "generado": "2026-12-27T17:18:42+00:00",
   "nota": "Generado por scripts/congelar_fuentes.py (C4). No editar a mano: el motor verifica cada SHA-256."
 }

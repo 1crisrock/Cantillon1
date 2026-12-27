@@ -11,6 +11,7 @@ fuentes:            # claves de data/congelado/manifest.json; el motor verifica 
   oferta_demanda: oferta_demanda
   produccion: produccion
   stock: stock_capital
+  capital_industria: capital_industria
   eph: [eph_2023_t1, eph_2023_t2, eph_2023_t3, eph_2023_t4]
 
 # Letra de la CGI -> ramas del COU. El control `ramas_cou_cgi` exige el mismo valor agregado en cada letra.
@@ -88,6 +89,12 @@ otros_metodos:   # ficha MT: cálculos propios según cada método, con los mism
   maito: {pais: "v = RTA; s = EBE + IMB - desgaste de todo el país, con viviendas", industria: "v = RTA; s = VAB - OINS - RTA - desgaste"}
   inigo_carrera: {industria: "v = RTA + salario medio por puesto asalariado x puestos no asalariados; s = VAB - desgaste - v"}
   desgaste_industria: "el mismo en los tres: edificios por su apertura y maquinaria según el valor agregado"
+
+ganancia_industria:   # ficha TG: ganancia (método de Iñigo Carrera) / (capital fijo + insumos y salarios adelantados). Solo se publica el rango.
+  ultimo_dato: 2020   # stock neto de Kejsefman y Maito (2022), a precios de 2004; se lleva al año con producción / uso de la capacidad
+  capital_de_empresas: [edif_privada, infra_empresas, otra_nacional, otra_importada, transporte_nacional, transporte_importado]   # precio medio
+  extremos: "todo a precio de equipos o todo a precio de construcciones: la serie no los separa"
+  rotacion: 6.6       # vueltas por año; Iñigo Carrera (2007), citado por Caligaris y otros (2025), p. 34. No hay un dato de 2023
 
 controles:
   ramas_cou_cgi: {tolerancia: 1, tipo: millones}
