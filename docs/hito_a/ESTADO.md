@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 27-dic-2026, C10 hecho: un solo cálculo de la cuenta convencional en toda la app.
+**Última actualización:** 27-dic-2026, C11 hecho: el Hito A está listo para que lo acepten Pablo y Cristian (IMD-12).
 
 **En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7) y conectado a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
 
@@ -311,7 +311,14 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Tests invertidos: T01 y T03 (H3, H2), T11 (H9), T12 (H7, H8). `test_nivel_4_la_misma_cuenta_en_las_dos_pantallas` compara Chequeos y Cuentas
   marxistas en los 42 trimestres. Los golden de T14 solo pierden los campos retirados y cambia una nota de texto. Se quitaron dos tests de
   `tests/test_cou.py` que fallaban con `unittest` porque probaban código retirado.
-- **Queda C11:** pruebas automáticas en GitHub, informe con los 9 criterios y documento de diferencias con la línea base.
+
+## C11, cierre (27-dic-2026)
+- **Pruebas en GitHub** en cada PR y en `main`: `.github/workflows/pruebas.yml` (SHA-256 de las fuentes, pytest, unittest, `test:chat` y build).
+- **Informe:** `test_reports/hito_a.md`, con los nueve criterios y las pruebas que los respaldan. Un test controla que esas pruebas existan.
+- **Diferencias con la línea base:** `08_diferencias_linea_base.md`, con los 24 hallazgos de la auditoría y lo que no se corrigió.
+- `AGENTS.md`: se quitó el bloque de reglas repetido y se corrigió la parte de tests. Las reglas no cambiaron.
+- **Falta la sesión 3 (IMD-12).** Decisiones para ese día: tolerancias de `carga_cgi` y `agregacion`, corrección de la ficha D1a (9 ramas, no 10),
+  estado del contrato, especificación v0.2 y aceptación.
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.

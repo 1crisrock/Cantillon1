@@ -19,6 +19,8 @@ el trabajo sin depender de ninguna conversación previa.
 | 6 | `04_preguntas_abiertas.md` | Lo que hay que resolver con datos o con Pablo antes de seguir |
 | 7 | `05_prompts.md` | **Un prompt por commit (C0–C11)**, listos para pegar en el agente |
 | 8 | `07_plan_feedback_pablo.md` | Cobertura punto por punto de la devolución de Pablo (objeciones, propuesta, 9 pasos, stock de capital) y secuencia |
+| 9 | `08_diferencias_linea_base.md` | Qué cambió desde la auditoría y por qué; lo que no se corrigió |
+| 10 | `../../test_reports/hito_a.md` | **Informe de cierre**: los 9 criterios con sus pruebas y lo que se decide en la sesión 3 |
 | – | `decisiones/` | Fichas de decisión (Q y D1a–D6): índice en `decisiones/README.md`, formato en `_plantilla.md` |
 | – | `contrato_cuenta_referencia_2024T1.yaml` | Borrador del contrato de datos → `spec/` |
 | – | `tests_linea_base/*.py` | Tests ejecutables de la línea base → `tests/cuenta/linea_base/` |

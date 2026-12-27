@@ -6,7 +6,9 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 
 - `yarn dev` — dev server (host 0.0.0.0:3000, memory cap 512MB, 2s webpack polling for containerized dev)
 - `yarn build` / `yarn start` — production
-- **No lint or test scripts.** Testing is agent-driven (see "Testing").
+- `yarn test:cuenta` — account tests (pytest, `tests/cuenta`)
+- `yarn test:chat` — tutor, texts and languages (`node --test`; needs Python)
+- No lint script.
 
 ## Tech Stack
 
@@ -33,7 +35,7 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 
 ## Python metric engines (`python/`)
 
-- **Python package with one external dependency**: `xlrd>=2.0.1` (for Excel parsing). Install: `pip install -r requirements.txt`.
+- **External dependencies** in `requirements.txt`: `xlrd` and `openpyxl` (Excel), `pandas` (EPH), `pyyaml` (contracts), `pytest`. Install: `pip install -r requirements.txt`.
 - `data_loader.py` mirrors `route.js` normalization: API-first (`CANTILLON_API_URL`, default `localhost:3000/api`), falls back to parsing `lib/seedData.js`.
 - Engines: `cantillon_metrics.py` (App A: CMPI, FPI), `marxian_metrics.py` (App B: conventional account by period, read from the `python/cuenta` engine, plus the reserve army), `reproduction_metrics.py` (App C: fiscal flows by sector group), `fiscal_reclasificado.py` (group tables; an unknown flow is an error).
 - `cou_ingester.py` parses the frozen INDEC COU (Cuadros de Oferta y Utilización) workbook in `data/congelado/`. Provides actual economic flow data from Argentina's Supply and Use Tables for enhanced reproduction metrics.
@@ -47,7 +49,6 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 - `next.config.js`: `output: 'standalone'`, images unoptimized, `serverExternalPackages: ['mongodb']`; headers: no framing by other sites (`frame-ancestors 'self'`), read-only CORS (GET), `nosniff`.
 - Mongo: `MONGO_URL` env, DB `cantillon`, collections `autosync_cache`, `bcra_cache`, `snapshots`.
 - Deploy: Google Cloud Run (`Dockerfile`, Node + Python in one container), continuous deploy from `main` via Cloud Build (`cloudbuild.yaml`); Firebase Hosting in front (`deploy/firebase/`). Guide: `docs/despliegue_cloud_run.md`. Write endpoints (POST) need `ADMIN_TOKEN`.
-- Python dependencies: `requirements.txt` contains `xlrd>=2.0.1` for COU Excel parsing.
 
 ## COU Data Integration
 
@@ -71,55 +72,12 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 
 ## Testing
 
-- **No in-repo JS test framework.** Protocol documented in `test_result.md`:
+- **CI:** `.github/workflows/pruebas.yml` runs on every PR: source SHA-256, pytest, unittest, `test:chat` and build.
+- UI protocol documented in `test_result.md`:
   - Backend (API) tests first; frontend tests only with explicit user permission.
   - Uses an external "qabot" e2e matcher against the `data-testid` registry; screenshots go in `.screenshots/`.
   - Validate UI at 1920×1000. HoverCard tooltips must not clip — verify overflow per panel.
-- **Hito A:** a partir del Hito A existe `yarn test:cuenta` (pytest).
 - `memory/` is agent scratch space (do not commit `test_credentials.md`).
-
-# Bloque para AGENTS.md
-
-Pegar al final de `AGENTS.md`. Además, **reemplazar** en la sección de testing la frase que dice que
-no hay scripts de test ni lint: a partir del Hito A existe `yarn test:cuenta` (pytest).
-
----
-
-## Hito A — cuenta de referencia 2024-T1 (reglas obligatorias)
-
-Antes de tocar código, leé `docs/hito_a/README.md` y los archivos que enumera.
-
-### Reglas económicas (no negociables)
-1. Ninguna fórmula económica fuera de `spec/cuenta_referencia_2024T1.yaml` y del motor `python/cuenta/`.
-2. Un indicador no disponible devuelve `None` con estado `no_disponible`. **Nunca 0**, nunca un valor estimado.
-3. Prohibido en datos económicos: `.get(x, 0)`, `except Exception: pass`, fallbacks silenciosos,
-   proporciones fijas (p. ej. 60/40) y defaults que clasifiquen en silencio (p. ej. «todo lo desconocido va al Dept III»).
-4. `c` jamás se calcula como `VAB − v − s` ni a partir de la distribución del VAB.
-5. No mezclar magnitudes anualizadas con trimestrales, unidades, versiones o ramas superpuestas.
-6. Las decisiones D1a–D6 las toman Pablo y Cristian. **No se implementan ni se "completan" por iniciativa del agente.**
-7. Si falta una regla, un dato o una versión de fuente: **parar y avisar**. No inventar.
-
-### Reglas de proceso
-8. Un commit por tarea (C0–C11 en `docs/hito_a/02_plan_commits.md`). No mezclar tareas.
-9. Correr `yarn test:cuenta` antes de cada commit. No hacer commit con tests en rojo.
-10. No modificar `tests/cuenta/referencia/` (valores de referencia independientes). No ajustar un valor esperado
-    para que un test pase: si un test falla, se corrige el código o se documenta la decisión que lo invierte.
-11. Cada test de `tests/cuenta/linea_base/` que se invierta debe citar en el mensaje de commit el hallazgo (Hn) y la decisión que lo justifica.
-12. Calcular solo en Python. No duplicar lógica en `lib/` ni en `route.js`.
-13. Todo `data-testid` nuevo se registra en `lib/constants/testIds/`.
-14. Las fuentes de la cuenta viven en `data/congelado/` con SHA-256; el motor no descarga nada.
-
-### Qué puede delegarse y qué no
-- Delegable (con revisión): parsers de fuentes, esquema/validador del contrato, estructura de tests, CI, componentes de UI.
-- Revisión manual obligatoria: `python/cuenta/operaciones.py`, el contrato YAML, tests de nivel 3 y negativos,
-  cualquier diff en `marxian_metrics.py` y `reproduction_metrics.py`.
-- No delegable: qué variable alimenta a cuál, valores de referencia, tolerancias.
-# Bloque para AGENTS.md
-
-Pegar al final de `AGENTS.md`. Además, **reemplazar** en la sección de testing la frase que dice que
-no hay scripts de test ni lint: a partir del Hito A existe `yarn test:cuenta` (pytest).
-
----
 
 ## Hito A — cuenta de referencia 2024-T1 (reglas obligatorias)
 

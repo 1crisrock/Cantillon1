@@ -1,0 +1,52 @@
+# Corre en cada PR y en cada cambio de main (C11). No despliega: de eso se encarga Cloud Build (cloudbuild.yaml).
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cuenta:
+    name: Cuenta y fuentes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"      # la de la imagen de producción (Debian bookworm)
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Los archivos congelados coinciden con su SHA-256
+        run: python3 scripts/congelar_fuentes.py
+      - name: Tests de la cuenta (niveles 1 a 4)
+        run: python3 -m pytest
+      - name: Tests de COU, EPH y vista fiscal
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+
+  app:
+    name: App y textos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+      - uses: actions/setup-python@v5  # test:chat corre los motores
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: yarn install --frozen-lockfile
+      - run: yarn test:chat
+      - run: yarn build
