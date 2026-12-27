@@ -1,7 +1,7 @@
 """Motor de la cuenta de referencia (C6): ejecuta el contrato, sin fórmulas propias.
 
-SIN VALIDAR: coincide con la planilla de referencia de Pablo, pero falta que Pablo y Cristian lo den por validado (IMD-7). Hasta entonces ningún módulo de la app
-lo importa (lo controla un test) y sus resultados no se publican.
+VALIDADO para 2024-T1 contra la planilla de referencia de Pablo (ficha VAL, IMD-7). Todavía no está conectado: ningún módulo de la app
+lo importa (lo controla un test) y publicar sus resultados es otra tarea. No alcanza a c, v y s de 2023 (`marxista.py`).
 
 Orden: contrato válido → fuentes con su SHA-256 → variables observadas → controles → derivadas → D1a → indicadores.
 """
@@ -18,7 +18,7 @@ from .operaciones import OPERACIONES
 from .tipos import Estado, Periodo, Valor
 from .traza import Traza
 
-VALIDACION = {"estado": "sin_validar", "motivo": "coincide con la planilla de referencia; falta la decisión de Pablo y Cristian (IMD-7)"}
+VALIDACION = {"estado": "validado", "periodo": "2024-T1", "motivo": "coincide con la planilla de referencia (ficha VAL, IMD-7)"}
 ALPHAS = (Decimal("0"), Decimal("0.5"), Decimal("1"))
 # El contrato no fija tolerancia para `agregacion`. Se usa la de test_c4 (1e-6 relativo). A CONFIRMAR por Pablo y Cristian.
 TOLERANCIA_AGREGACION = {"tipo": "relativa_pct", "valor": "0.0001"}

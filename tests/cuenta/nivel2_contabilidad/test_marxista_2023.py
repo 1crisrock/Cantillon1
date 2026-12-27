@@ -136,7 +136,9 @@ def test_segundo_calculo_se_reproduce(tmp_path, contrato):
 def test_chequeos_no_publica_montos(cuenta):
     salida = subprocess.run([sys.executable, "-m", "python.cuenta.chequeos"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
     doc = json.loads(salida)
-    assert doc["estado"] == "ok" and doc["validacion"] == "sin_validar" and doc["pendientes"]
+    assert doc["estado"] == "ok" and doc["validacion"] == "sin_validar"
+    # La ficha VAL valida la cuenta convencional de 2024-T1, no la de 2023: la revisión humana sigue pendiente (IMD-18).
+    assert [x["id"] for x in doc["pendientes"]] == ["revision_humana"]
     assert {c["id"] for c in doc["controles"]} == set(m.cargar()["controles"])
     # Solo pueden aparecer diferencias dentro de la tolerancia, las tolerancias y el año: ningún monto ni tasa.
     def numeros(x):

@@ -59,7 +59,7 @@ def app_c(period: str, mode: str, accumulation_rate: float) -> tuple[dict, list[
 def app_cuenta() -> tuple[dict, list[dict]]:
     """Estado de la cuenta de referencia 2024-T1: contrato, fuentes congeladas e indicadores.
 
-    El motor de cálculo (C6) existe pero está sin validar: espera la planilla de referencia (IMD-7). Por eso no se usa acá y ningún
+    El motor de cálculo (C6) está validado para 2024-T1 (ficha VAL) pero falta conectarlo. Por eso no se usa acá y ningún
     indicador trae valor; los que el contrato declara calculables salen `pendiente` con su requisito,
     y los demás `no_disponible` con lo que requieren. Acá no se calcula nada.
     """
@@ -79,7 +79,7 @@ def app_cuenta() -> tuple[dict, list[dict]]:
             indicadores[nombre] = {"valor": None, "estado": "no_disponible", "requiere": ind.get("requiere")}
         else:
             indicadores[nombre] = {"valor": None, "estado": "pendiente", "tipo": ind.get("estado"),
-                                   "requiere": ["motor C6 (espera la planilla de referencia, IMD-7)"]}
+                                   "requiere": ["motor C6 (validado, falta conectarlo)"]}
     payload = {
         "cuenta": c.get("cuenta"), "version_contrato": c.get("version"), "periodo": c.get("periodo"),
         "contrato": {"valido": not errores, "errores": errores},

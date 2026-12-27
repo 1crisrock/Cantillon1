@@ -1,8 +1,8 @@
 # Estado del Hito A
 
-**Última actualización:** 27-dic-2026, planilla de Pablo comparada con el motor C6.
+**Última actualización:** 27-dic-2026, motor C6 validado para 2024-T1 (ficha VAL).
 
-**En una línea:** el motor C6 coincide con la planilla de referencia de Pablo (IMD-7), pero sigue **sin validar**: falta que Pablo y Cristian decidan si alcanza, porque no es del todo independiente.
+**En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7), sin conectar a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -278,8 +278,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Estado:** la planilla dice `ok`; el motor sigue la ficha Q8 (`parcial`).
 - **Planilla en el repo** (PR #65, la subió Cristian; el agente no la edita) y comparación automática en
   `tests/cuenta/nivel3_definicion/test_planilla_referencia.py`, que también controla su SHA-256.
-- **Falta:** que Pablo y Cristian decidan si alcanza para validar. Recién entonces se invierte `test_sin_validar_el_motor_no_se_publica` y se
-  saca la planilla de los pendientes de Chequeos. Ese texto dice que se hace «a mano»: hay que corregirlo en ese momento.
+- **Validado por Pablo y Cristian (27-dic, ficha VAL).** Pablo revisó además sin IA la regla del tope en D, G e I. La planilla sale de los
+  pendientes de Chequeos. Vale para la cuenta convencional de 2024-T1, no para c, v y s de 2023.
+- **Qué sigue:** conectar el motor a la app (hoy no lo importa ningún módulo).
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.
@@ -338,9 +339,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
    - `sh_oferta_demanda_09_26.xls`, cuadro 12 (VAB idéntico al CSV en 42 trimestres): PIB pm y tres filas de impuestos sobre productos cuya suma = PIB − VAB
      (2024-T1: IPN 73,4 billones) → fuente de PIB_PM e IPN (IMD-2). Qué filas forman el IPN lo deciden Pablo y Cristian.
 
-## C6, motor sin validar (26-dic-2026; IMD-9)
+## C6, motor (26-dic-2026; IMD-9; validado el 27-dic, ficha VAL)
 - **Cambio de orden (Cristian, 26-dic):** se escribió antes de tener la planilla; el plan pedía la planilla primero. No se publica: ningún
-  módulo de la app lo importa, y lo controla `test_sin_validar_el_motor_no_se_publica`. No se difunden sus resultados.
+  módulo de la app lo importa, y lo controla `test_el_motor_esta_validado_y_la_app_todavia_no_lo_usa`. No se difunden sus resultados.
 - **Qué hay:** `python/cuenta/{lector,motor,controles,d1a,indicadores,traza}.py` y `data/congelado/correspondencia_sh_vbp_vab.json`.
   Ejecuta el contrato por rama y total; los seis controles cierran; c, v, s y sus cocientes siguen `no_disponible`.
 - **Tests:** niveles 2 y 3 y las cinco pruebas negativas, verificados con mutaciones.

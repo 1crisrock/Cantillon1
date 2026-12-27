@@ -196,11 +196,11 @@ def test_n5_alpha_solo_cambia_la_sensibilidad_de_d1a():
     assert ctl.errores_por_alpha(CUENTA.indicadores, rota, permitido) == ["N5 participacion_salarial: cambió con α"]
 
 
-# -- el motor sigue sin validar ----------------------------------------------------------------------
+# -- el motor está validado, sin conectar --------------------------------------------------------------
 
-def test_sin_validar_el_motor_no_se_publica():
-    """La planilla ya coincide (test_planilla_referencia.py). Se invierte cuando Pablo y Cristian decidan que alcanza para validar (IMD-7)."""
-    assert CUENTA.validacion["estado"] == "sin_validar"
+def test_el_motor_esta_validado_y_la_app_todavia_no_lo_usa():
+    """Ficha VAL (IMD-7): validado solo para 2024-T1. Los `import` se habilitan en la tarea que lo conecte a la app."""
+    assert (CUENTA.validacion["estado"], CUENTA.validacion["periodo"]) == ("validado", "2024-T1")
     usan = subprocess.run(["grep", "-rlE", r"cuenta(\.| import .*)motor", "--include=*.py", "--include=*.js", "--include=*.jsx",
                            "python", "scripts", "app", "lib", "components"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     assert usan == []
