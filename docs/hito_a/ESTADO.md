@@ -1,8 +1,8 @@
 # Estado del Hito A
 
-**Última actualización:** 27-dic-2026, motor C6 validado para 2024-T1 (ficha VAL).
+**Última actualización:** 27-dic-2026, motor C6 validado para 2024-T1 (ficha VAL) y conectado a la app.
 
-**En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7), sin conectar a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
+**En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7) y conectado a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -196,7 +196,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   y `route.js` (import del JSON); un test exige que las fuentes coincidan con `marxian_metrics.SOURCES`.
 - Errores estructurados: `serve.py` siempre emite un JSON, también al fallar: `{"error": {tipo, mensaje, …}}`, código 2 (parámetros) o 1
   (motor). La ruta devuelve 400/500 con ese JSON y nunca stdout/stderr crudo. `PythonEngineView` muestra `tipo: mensaje`.
-- `--app cuenta`: contrato validado, fuentes congeladas verificadas por SHA-256 e indicadores sin valor (calculables `pendiente` hasta C6,
+- `--app cuenta` (al 18-dic; desde el 27-dic trae los valores del motor): contrato validado, fuentes congeladas verificadas por SHA-256 e indicadores sin valor (calculables `pendiente` hasta C6,
   el resto `no_disponible` con lo que requieren). No calcula nada.
 - `kpi()` acepta `status`, `requires` y `coverage` (solo aparecen si se dan); rechaza un número con `no_disponible` (regla 2).
   App B los usa en s′, c/v, p′, c, v, s, la participación ajustada (`escenario`) y los niveles con cobertura parcial.
@@ -280,7 +280,12 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   `tests/cuenta/nivel3_definicion/test_planilla_referencia.py`, que también controla su SHA-256.
 - **Validado por Pablo y Cristian (27-dic, ficha VAL).** Pablo revisó además sin IA la regla del tope en D, G e I. La planilla sale de los
   pendientes de Chequeos. Vale para la cuenta convencional de 2024-T1, no para c, v y s de 2023.
-- **Qué sigue:** conectar el motor a la app (hoy no lo importa ningún módulo).
+- **Conectado a la app (27-dic, pedido de Cristian).** Cuentas marxistas muestra la participación laboral ajustada de 2024-T1 con su método, la
+  sensibilidad α y la cobertura (`components/Participacion2024.jsx`). La única puerta es `python/cuenta/convencional.py`, por
+  `/api/python?app=cuenta`: si un control falla, no se publica ningún valor. T18c invertido (IMD-7, ficha VAL). Inicio («Podés estudiar»),
+  Acerca de y el tutor quedaron al día; el tutor no recibe el valor.
+- **Para corregir con Pablo:** la ficha D1a dice que el tope se activa en «10 de 18» ramas y aperturas, pero enumera 9, y el motor también da 9.
+- **Sigue pendiente:** los demás trimestres y Chequeos (C8), que todavía usa la proporción fija α.
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.
@@ -340,8 +345,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
      (2024-T1: IPN 73,4 billones) → fuente de PIB_PM e IPN (IMD-2). Qué filas forman el IPN lo deciden Pablo y Cristian.
 
 ## C6, motor (26-dic-2026; IMD-9; validado el 27-dic, ficha VAL)
-- **Cambio de orden (Cristian, 26-dic):** se escribió antes de tener la planilla; el plan pedía la planilla primero. No se publica: ningún
-  módulo de la app lo importa, y lo controla `test_el_motor_esta_validado_y_la_app_todavia_no_lo_usa`. No se difunden sus resultados.
+- **Cambio de orden (Cristian, 26-dic):** se escribió antes de tener la planilla; el plan pedía la planilla primero. No se publicó hasta validarlo (27-dic).
 - **Qué hay:** `python/cuenta/{lector,motor,controles,d1a,indicadores,traza}.py` y `data/congelado/correspondencia_sh_vbp_vab.json`.
   Ejecuta el contrato por rama y total; los seis controles cierran; c, v, s y sus cocientes siguen `no_disponible`.
 - **Tests:** niveles 2 y 3 y las cinco pruebas negativas, verificados con mutaciones.

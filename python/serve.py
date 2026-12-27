@@ -28,6 +28,7 @@ from . import marxian_metrics
 from . import reproduction_metrics
 from . import payloads
 from .cuenta import contrato as cuenta_contrato
+from .cuenta import convencional as cuenta_convencional
 from .cuenta import fuentes as cuenta_fuentes
 
 PUENTE = json.loads((Path(__file__).with_name("puente_contrato.json")).read_text(encoding="utf-8"))
@@ -59,9 +60,8 @@ def app_c(period: str, mode: str, accumulation_rate: float) -> tuple[dict, list[
 def app_cuenta() -> tuple[dict, list[dict]]:
     """Estado de la cuenta de referencia 2024-T1: contrato, fuentes congeladas e indicadores.
 
-    El motor de cálculo (C6) está validado para 2024-T1 (ficha VAL) pero falta conectarlo. Por eso no se usa acá y ningún
-    indicador trae valor; los que el contrato declara calculables salen `pendiente` con su requisito,
-    y los demás `no_disponible` con lo que requieren. Acá no se calcula nada.
+    Los valores los calcula el motor C6, validado para 2024-T1 (ficha VAL), y los publica python/cuenta/convencional.py. Si el contrato, una
+    fuente o un control falla, ningún indicador trae valor y `participacion` sale en None. Acá no se calcula nada.
     """
     c = cuenta_contrato.cargar()
     errores = cuenta_contrato.validar(c)
@@ -73,21 +73,30 @@ def app_cuenta() -> tuple[dict, list[dict]]:
                               "version": f.version}
         except cuenta_fuentes.FuenteError as e:
             fuentes[clave] = {"ok": False, "error": str(e)}
+    warnings = [{"fuente": k, "error": v["error"]} for k, v in fuentes.items() if not v["ok"]]
+    cuenta = participacion = None
+    if not errores and not warnings:
+        try:
+            cuenta, participacion = cuenta_convencional.publicar()
+        except Exception as e:  # noqa: BLE001 — no se oculta: va al aviso, y los indicadores salen sin valor
+            warnings.append({"motor": "C6", "error": f"{type(e).__name__}: {e}"})
     indicadores = {}
     for nombre, ind in (c.get("indicadores") or {}).items():
         if ind.get("estado") == "no_disponible":
             indicadores[nombre] = {"valor": None, "estado": "no_disponible", "requiere": ind.get("requiere")}
+        elif cuenta:
+            indicadores[nombre] = cuenta.indicadores[nombre]
         else:
-            indicadores[nombre] = {"valor": None, "estado": "pendiente", "tipo": ind.get("estado"),
-                                   "requiere": ["motor C6 (validado, falta conectarlo)"]}
+            indicadores[nombre] = {"valor": None, "estado": "bloqueado", "tipo": ind.get("estado"),
+                                   "requiere": ["contrato válido, fuentes verificadas y controles en orden"]}
     payload = {
         "cuenta": c.get("cuenta"), "version_contrato": c.get("version"), "periodo": c.get("periodo"),
         "contrato": {"valido": not errores, "errores": errores},
         "fuentes": fuentes,
         "indicadores": indicadores,
-        "motor": {"estado": "pendiente", "tarea": "C6"},
+        "participacion": participacion,
+        "motor": {**cuenta.validacion, "tarea": "C6"} if cuenta else {"estado": "bloqueado", "tarea": "C6"},
     }
-    warnings = [{"fuente": k, "error": v["error"]} for k, v in fuentes.items() if not v["ok"]]
     return payload, warnings
 
 

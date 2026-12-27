@@ -4,12 +4,13 @@ Cada prueba negativa muestra primero que el contrato real pasa y después que el
 """
 import copy
 import subprocess
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
-from python.cuenta import contrato, controles as ctl, d1a, indicadores, motor
+from python.cuenta import contrato, controles as ctl, convencional, d1a, indicadores, motor
 from python.cuenta.operaciones import OperacionError
 from python.cuenta.tipos import Estado, Valor, cero_estructural
 from python.cuenta.traza import Traza
@@ -196,11 +197,18 @@ def test_n5_alpha_solo_cambia_la_sensibilidad_de_d1a():
     assert ctl.errores_por_alpha(CUENTA.indicadores, rota, permitido) == ["N5 participacion_salarial: cambió con α"]
 
 
-# -- el motor está validado, sin conectar --------------------------------------------------------------
+# -- el motor está validado y conectado por un solo módulo --------------------------------------------
 
-def test_el_motor_esta_validado_y_la_app_todavia_no_lo_usa():
-    """Ficha VAL (IMD-7): validado solo para 2024-T1. Los `import` se habilitan en la tarea que lo conecte a la app."""
+def test_el_motor_validado_se_conecta_por_un_solo_modulo():
+    """Ficha VAL (IMD-7): validado solo para 2024-T1. La app lo usa únicamente a través de convencional.py, que frena si un control falla."""
     assert (CUENTA.validacion["estado"], CUENTA.validacion["periodo"]) == ("validado", "2024-T1")
-    usan = subprocess.run(["grep", "-rlE", r"cuenta(\.| import .*)motor", "--include=*.py", "--include=*.js", "--include=*.jsx",
-                           "python", "scripts", "app", "lib", "components"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    assert usan == []
+    usan = subprocess.run(["grep", "-rlE", r"^\s*(from|import) .*\bmotor\b", "--include=*.py", "python", "scripts"],
+                          cwd=ROOT, capture_output=True, text=True).stdout.split()
+    assert usan == ["python/cuenta/convencional.py"]
+
+
+def test_no_se_publica_si_un_control_falla(monkeypatch):
+    rota = replace(CUENTA, controles={**CUENTA.controles, "agregacion": replace(CUENTA.controles["agregacion"], ok=False)})
+    monkeypatch.setattr(motor, "evaluar", lambda: rota)
+    with pytest.raises(ValueError, match="agregacion"):
+        convencional.publicar()

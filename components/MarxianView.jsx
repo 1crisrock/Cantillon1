@@ -9,6 +9,7 @@ import { Loader2, AlertTriangle, Factory, Scale, Users } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
 import { TONE_CLASS, useEnginePayload } from '@/components/PythonEngineView'
 import Cuenta2023 from '@/components/Cuenta2023'
+import Participacion2024 from '@/components/Participacion2024'
 import InfoTip from '@/components/InfoTip'
 import { ConventionalTable, ReserveArmyChart } from '@/components/MarxianCharts'
 import { ENGINE, MARXIAN } from '@/lib/constants/testIds'
@@ -161,7 +162,7 @@ export default function MarxianView({ cuentas = null }) {
         </>
       )}
 
-      <div className="mt-10"><Cuenta2023 /></div>
+      <div className="mt-10 space-y-10"><Participacion2024 /><Cuenta2023 /></div>
     </div>
   )
 }
