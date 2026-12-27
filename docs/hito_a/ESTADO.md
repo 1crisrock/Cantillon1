@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 27-dic-2026, C11 hecho: el Hito A está listo para que lo acepten Pablo y Cristian (IMD-12).
+**Última actualización:** 27-dic-2026, **Hito A aceptado por Pablo y Cristian** (ficha CIE, IMD-12).
 
 **En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7) y conectado a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
 
@@ -284,7 +284,6 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   sensibilidad α y la cobertura (`components/Participacion2024.jsx`). La única puerta es `python/cuenta/convencional.py`, por
   `/api/python?app=cuenta`: si un control falla, no se publica ningún valor. T18c invertido (IMD-7, ficha VAL). Inicio («Podés estudiar»),
   Acerca de y el tutor quedaron al día; el tutor no recibe el valor.
-- **Para corregir con Pablo:** la ficha D1a dice que el tope se activa en «10 de 18» ramas y aperturas, pero enumera 9, y el motor también da 9.
 - **Sigue pendiente:** los demás trimestres (IMD-20, CT 3).
 
 ## C8, Chequeos usa el motor (27-dic-2026; IMD-9 e IMD-10)
@@ -317,8 +316,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Informe:** `test_reports/hito_a.md`, con los nueve criterios y las pruebas que los respaldan. Un test controla que esas pruebas existan.
 - **Diferencias con la línea base:** `08_diferencias_linea_base.md`, con los 24 hallazgos de la auditoría y lo que no se corrigió.
 - `AGENTS.md`: se quitó el bloque de reglas repetido y se corrigió la parte de tests. Las reglas no cambiaron.
-- **Falta la sesión 3 (IMD-12).** Decisiones para ese día: tolerancias de `carga_cgi` y `agregacion`, corrección de la ficha D1a (9 ramas, no 10),
-  estado del contrato, especificación v0.2 y aceptación.
+- **Hito A aceptado (27-dic, ficha CIE).** Quedan aprobadas las tolerancias de `carga_cgi` y `agregacion` (ahora en el contrato) y el contrato;
+  la ficha D1a se corrigió (9 ramas, no 10).
+- **Queda pendiente** que Cristian pase las decisiones a la especificación v0.2. Lo que sigue: revisión humana de 2023 (IMD-18) y cuenta de 2024.
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.
@@ -388,7 +388,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Para confirmar con Pablo (no se decidió nada):**
   1. Estado con todas las ramas calculadas. Se aplica la ficha Q8 (`parcial`); la clase `escenario` del contrato va en otro campo.
   2. *(Resuelta, ficha COB.)* Ramas `no_corresponde`. Se aplica la ficha NC (cero estructural, cuentan como cubiertas) y su peso se informa aparte.
-  3. Tolerancia de `agregacion`: el contrato no la fija. Se usa la de `test_c4_fuentes.py` (1e-6 relativo).
+  3. *(Resuelta, ficha CIE.)* Tolerancia de `agregacion`: el contrato no la fijaba. Se usa la de `test_c4_fuentes.py` (1e-6 relativo).
   4. *(Resuelta, ficha COB.)* Tolerancias contra la planilla: hay que fijarlas **antes** de comparar.
 
 ## Moneda en Cuentas marxistas (26-dic-2026)

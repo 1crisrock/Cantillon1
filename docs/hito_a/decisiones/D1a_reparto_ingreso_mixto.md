@@ -4,6 +4,7 @@
 - **Fecha:** 17-dic-2026
 - **Decidieron:** Pablo, Cristian
 - **Aprobación registrada:** Pablo por WhatsApp (17-dic-2026), transcripto por Cristian
+- **Corrección:** 27-dic-2026, ficha CIE. Decía que el tope se activa en 10 ramas y aperturas; son 9. La decisión no cambia.
 
 ## Pregunta
 ¿Qué parte del ingreso mixto bruto (IMB) se trata como remuneración del trabajo en la capa **convencional** (participación laboral ajustada)?
@@ -29,7 +30,7 @@ confirmó salario equivalente como método y α como sensibilidad; esta ficha re
 Cálculo exploratorio con los datos congelados (`serie_cgi_10_26.xls`, 2024-T1, millones de pesos anualizados; **no es la cuenta**, la cuenta la calcula el motor en C6):
 - IMB total 57,5 billones; IMB_trabajo con (a) **36,4 billones (63 % del IMB)**.
 - Participación salarial (RTA/VAB) 43,3 %; **participación laboral ajustada con (a) 53,5 %**; con α = 0: 43,3 %; α = 1: 59,4 %.
-- El tope en el IMB de la rama se activa en 10 de 18 ramas/aperturas en 2024-T1 (B, C, E, F, I, J, K, M privada, N privada) y en 404 de 756
+- El tope en el IMB de la rama se activa en 9 de 18 ramas/aperturas en 2024-T1 (B, C, E, F, I, J, K, M privada, N privada) y en 404 de 756
   rama-trimestres de la serie: en esas ramas el salario equivalente supera al ingreso mixto.
 - Casos límite (IMB < 0, horas asalariadas nulas con horas no asalariadas positivas): **ninguno** en los 42 trimestres (ver Q8).
 - Las horas existen por rama desde el 15-dic (ficha Q4), por eso (a) es calculable; (b) también, con los puestos de la misma fuente.

@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-from python.cuenta import contrato
+from python.cuenta import contrato, motor
 
 REAL = contrato.cargar()
 
@@ -89,3 +89,15 @@ def test_nc_regla_no_corresponde_en_el_contrato():
     c = copy.deepcopy(REAL)
     c["no_corresponde"]["tratamiento"] = "no_disponible"
     assert any("no_corresponde" in e for e in contrato.validar(c))
+
+
+def test_cie_contrato_aprobado_y_todas_las_tolerancias_en_el_contrato():
+    """Ficha CIE: el contrato está aprobado y ninguna tolerancia vive en el código."""
+    c = contrato.cargar()
+    assert c["estado_contrato"] == "aprobado"
+    tol = {k: (v["tolerancia"]["tipo"], v["tolerancia"]["valor"]) for k, v in c["controles"].items() if k != "cobertura"}
+    assert tol == {"carga_cgi": ("relativa_pct", 0.01), "misma_edicion_cgi": ("absoluta_millones_ars", 0),
+                   "entre_fuentes": ("absoluta_millones_ars", 1), "precios_mercado": ("absoluta_millones_ars", 1),
+                   "agregacion": ("relativa_pct", 0.0001)}
+    for nombre, r in motor.evaluar(c).controles.items():
+        assert r.tolerancia == c["controles"][nombre].get("tolerancia"), nombre

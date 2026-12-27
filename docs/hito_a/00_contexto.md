@@ -108,15 +108,17 @@ Cada prueba negativa se valida **primero fallando** (contra un contrato roto a p
 
 ## Criterios de aceptación del Hito A
 
-- [ ] Todas las observadas reproducen sus archivos oficiales (fecha, versión, hash, ámbito, unidad).
-- [ ] Pasan los 5 controles con tolerancias explícitas.
-- [ ] CI disponible como derivada de una fuente de producción compatible, con trazabilidad.
-- [ ] Imputación convencional del ingreso mixto con método, cobertura, casos límite y sensibilidad.
-- [ ] Cada indicador tiene regla, requisitos, convención y estado; ninguno no disponible devuelve cifra.
-- [ ] D1a–D6 tienen ficha; las pendientes siguen abiertas; D2 tiene tabla por rama y convención.
-- [ ] Backtesting y Marxian Accounts coinciden en los indicadores compartidos; App C mantiene separados los flujos fiscales.
-- [ ] El motor coincide con los valores de referencia independientes; diferencias con la línea base explicadas.
-- [ ] Las pruebas negativas detectan residuos mal rotulados, duplicación de CCF, unidades incompatibles y discrepancias de ejecución.
+**Aceptado por Pablo y Cristian el 27-dic-2026** (ficha CIE; informe en `test_reports/hito_a.md`).
+
+- [x] Todas las observadas reproducen sus archivos oficiales (fecha, versión, hash, ámbito, unidad).
+- [x] Pasan los 5 controles con tolerancias explícitas.
+- [x] CI disponible como derivada de una fuente de producción compatible, con trazabilidad.
+- [x] Imputación convencional del ingreso mixto con método, cobertura, casos límite y sensibilidad.
+- [x] Cada indicador tiene regla, requisitos, convención y estado; ninguno no disponible devuelve cifra.
+- [x] D1a–D6 tienen ficha; las pendientes siguen abiertas; D2 tiene tabla por rama y convención.
+- [x] Backtesting y Marxian Accounts coinciden en los indicadores compartidos; App C mantiene separados los flujos fiscales.
+- [x] El motor coincide con los valores de referencia independientes; diferencias con la línea base explicadas.
+- [x] Las pruebas negativas detectan residuos mal rotulados, duplicación de CCF, unidades incompatibles y discrepancias de ejecución.
 
 ## Fuera de alcance del Hito A
 
