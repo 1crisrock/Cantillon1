@@ -1,8 +1,8 @@
 # Estado del Hito A
 
-**Última actualización:** 26-dic-2026, motor C6 escrito y sin validar.
+**Última actualización:** 27-dic-2026, planilla de Pablo comparada con el motor C6.
 
-**En una línea:** el motor C6 está escrito pero **sin validar**: falta compararlo con la planilla de referencia de Pablo (IMD-7), que al 25-dic sigue sin valores.
+**En una línea:** el motor C6 coincide con la planilla de referencia de Pablo (IMD-7), pero sigue **sin validar**: falta subir la planilla al repo, escribir el test y que Pablo y Cristian decidan si alcanza, porque no es del todo independiente.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -263,9 +263,22 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 ## Planilla de referencia (25-dic-2026; IMD-7)
 - Usa coma decimal y ocho decimales; la entrega son tres CSV (Observadas, D1a por rama, Indicadores) y una copia .xlsx. El prompt de C6 indica
   cómo leerlos (PR #26, `b9c371d`).
-- **Para confirmar con Pablo:** si las filas `no_corresponde` cuentan como cubiertas; qué estado lleva el resultado con cobertura 100 % (la planilla
+- **Se pidió confirmar a Pablo (25-dic; cobertura y tolerancias resueltas en la ficha COB):** si las filas `no_corresponde` cuentan como cubiertas; qué estado lleva el resultado con cobertura 100 % (la planilla
   dice `escenario`, la ficha Q8 «siempre `parcial`»); tolerancias contra sus valores; y si se agregan EBE, OINS, VBP y VAB_P por rama y el
   salario equivalente por puesto, que pide el paso 7 de la especificación.
+
+### Comparación con el motor (27-dic-2026)
+- **Tolerancias fijadas antes de comparar** (ficha COB): 1 millón de pesos en montos y 0,000001 en cocientes.
+- **La segunda versión de la planilla coincide con el motor** en los totales, las 18 filas por rama y los tres indicadores. Las observadas y los
+  insumos por rama coinciden además con los archivos congelados. La primera versión tenía tres errores, que Pablo corrigió.
+- **Límite de la independencia:** se armó mirando el repo y cruzando con Gemini (informado por Cristian, 27-dic). La coincidencia prueba que las
+  cuentas están bien hechas; prueba menos que sea una lectura independiente de las fuentes y las reglas.
+- **Cobertura** (ficha COB): las ramas sin ingreso mixto cuentan como cubiertas. El motor informaba mal su peso (omitía enseñanza y salud
+  públicas) y se corrigió. La planilla usa la otra definición: esa fila no se compara directamente.
+- **Estado:** la planilla dice `ok`; el motor sigue la ficha Q8 (`parcial`).
+- **Falta:** que Pablo o Cristian suban la planilla a `tests/cuenta/referencia/` (el agente no escribe ahí), el test que la compara, y la
+  decisión de ambos sobre si alcanza para validar. Recién entonces se invierte `test_sin_planilla_el_motor_no_se_publica`. El texto de
+  Chequeos dice que la planilla se hace «a mano»: revisarlo antes de darla por hecha.
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.
@@ -335,9 +348,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   rama desde los archivos, sin mirar esa ficha.
 - **Para confirmar con Pablo (no se decidió nada):**
   1. Estado con todas las ramas calculadas. Se aplica la ficha Q8 (`parcial`); la clase `escenario` del contrato va en otro campo.
-  2. Ramas `no_corresponde`. Se aplica la ficha NC (cero estructural, cuentan como cubiertas) y su peso se informa aparte.
+  2. *(Resuelta, ficha COB.)* Ramas `no_corresponde`. Se aplica la ficha NC (cero estructural, cuentan como cubiertas) y su peso se informa aparte.
   3. Tolerancia de `agregacion`: el contrato no la fija. Se usa la de `test_c4_fuentes.py` (1e-6 relativo).
-  4. Tolerancias contra la planilla: hay que fijarlas **antes** de comparar.
+  4. *(Resuelta, ficha COB.)* Tolerancias contra la planilla: hay que fijarlas **antes** de comparar.
 
 ## Moneda en Cuentas marxistas (26-dic-2026)
 Sin botón de dólares para el lanzamiento: la pantalla va siempre en pesos (Pablo y Cristian). Vuelve cuando se defina qué tipo de cambio usar.
