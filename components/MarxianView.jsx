@@ -12,6 +12,8 @@ import Cuenta2023 from '@/components/Cuenta2023'
 import Participacion2024 from '@/components/Participacion2024'
 import InfoTip from '@/components/InfoTip'
 import { ConventionalTable, ReserveArmyChart } from '@/components/MarxianCharts'
+import { ANCLAS } from '@/lib/anclas'
+import { useAncla } from '@/lib/usar-ancla'
 import { ENGINE, MARXIAN } from '@/lib/constants/testIds'
 import { rellenar } from '@/lib/formato-numeros'
 import { rotularKpi, tip } from '@/lib/rotular-cuentas'
@@ -73,6 +75,7 @@ function Tarjeta({ k, t }) {
 
 export default function MarxianView({ cuentas = null }) {
   const { idioma, t: comun, period, realTerm } = useDashboard()
+  useAncla()
   const t = TEXTOS_CUENTAS[idioma]
 
   // Siempre en pesos: sin botón de moneda hasta que Pablo y Cristian definan qué dólar usar (26-dic-2026).
@@ -141,7 +144,7 @@ export default function MarxianView({ cuentas = null }) {
               </CardContent>
             </Card>
 
-            <Card className="min-w-0 border-border bg-card/40">
+            <Card id={ANCLAS.reparto} className="min-w-0 scroll-mt-48 xl:scroll-mt-32 border-border bg-card/40">
               <Titulo icono={Scale} color="text-amber-400" t={t} ayuda={convencional ? tip(t.tabla.tip) : null}
                 bajada={fuente === 'fiscal' ? t.tabla.bajadaSin : t.tabla.bajada}>
                 {fuente === 'fiscal' ? t.tabla.tituloSin : t.tabla.titulo}
@@ -153,7 +156,7 @@ export default function MarxianView({ cuentas = null }) {
             </Card>
           </div>
 
-          <Card className="mb-5 border-border bg-card/40">
+          <Card id={ANCLAS.ejercito} className="mb-5 scroll-mt-48 xl:scroll-mt-32 border-border bg-card/40">
             <Titulo icono={Users} color="text-red-400" t={t} ayuda={tip(t.ejercito.tip)} bajada={conEph ? t.ejercito.conEph : t.ejercito.sinEph}>{t.ejercito.titulo}</Titulo>
             <CardContent className="pt-0"><ReserveArmyChart data={payload.reserveArmy} t={t.ejercito} idioma={idioma} /></CardContent>
           </Card>

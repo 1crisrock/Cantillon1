@@ -11,7 +11,7 @@ import DATOS from '@/lib/constants/inicio.json'
 import { numero, rellenar } from '@/lib/formato-numeros'
 import { TEXTOS_RECORRIDO } from '@/lib/textos/recorrido'
 
-const ENLACE = 'text-amber-400 underline underline-offset-4 hover:text-amber-200'
+export const ENLACE = 'text-amber-400 underline underline-offset-4 hover:text-amber-200'
 
 function Barra({ partes, etiqueta }) {
   return (
@@ -26,7 +26,7 @@ function Barra({ partes, etiqueta }) {
 }
 
 // **negrita** en los textos; el mismo separador que usa el tutor.
-function Rico({ children }) {
+export function Rico({ children }) {
   return tramos(children).map((x, i) => (x.estilo === 'negrita' ? <strong key={i} className="text-slate-50">{x.texto}</strong> : x.texto))
 }
 
@@ -92,6 +92,7 @@ export default function Recorrido() {
             <span key={vista}>{t.seguir[i]}<VistaLink vista={vista} data-testid={testId} className={ENLACE}>{comun.vistas[vista]}</VistaLink></span>
           ))}{t.seguir[3]}
         </p>
+        <p>{t.temas[0]}<a href="#estudiar" className={ENLACE}>{t.temas[1]}</a>{t.temas[2]}</p>
         <p className="text-slate-400">{t.preparacion}</p>
       </div>
     </>
