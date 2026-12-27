@@ -183,3 +183,17 @@ def test_publicacion_experimental_y_con_rango(cuenta):
 def test_si_un_control_falla_no_se_publica_ningun_valor(monkeypatch, informe):
     monkeypatch.setattr(chequeos, "informe", lambda: informe)
     assert publicacion.publicar() == {"periodo": 2023, "estado": "no_disponible", "unidad": "billones_ars"}
+
+
+def test_excedente_por_rama(contrato, cuenta):
+    # Ficha DR.
+    filas = {f["id"]: f for f in m.excedente_por_rama(cuenta, contrato)}
+    assert set(filas) == {*"ACDEFHIO", "M_privada", "N_privada", "otras"}                                  # ni comercio ni finanzas
+    assert [r for r, f in filas.items() if f["excedente"][0] != f["excedente"][1]] == ["A"]                # solo el agro va como rango
+    cou, v = m.Cou(contrato), cuenta.v
+    sin_agro = sum(f["excedente"][0] for r, f in filas.items() if r != "A")
+    x = cuenta.v_ramas["A"]
+    agro = cou.suma("VAB", contrato["ramas_cou"]["A"]) - x["asalariados"] - x["cuentapropistas"]
+    assert sin_agro + agro == pytest.approx(cou.suma("VAB", m.ramas_productivas(contrato)) - v)            # las partes suman el total
+    assert filas["A"]["excedente"][0] < agro < filas["A"]["excedente"][1]
+    assert all(set(f) == {"id", "excedente", "por_peso_de_v"} for f in filas.values())                     # nada llamado «tasa»

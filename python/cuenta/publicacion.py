@@ -17,6 +17,14 @@ def _tasa(v: float, s: float) -> int:
     return int(round(100 * s / v, -1))
 
 
+
+def _rama(f: dict) -> dict:
+    """Un número con un decimal, o un rango en enteros si la rama no se puede medir bien (agro)."""
+    (e0, e1), (p0, p1) = f["excedente"], f["por_peso_de_v"]
+    d = 1 if e0 == e1 else 0
+    return {"id": f["id"], "rango": e0 != e1, "billones": [round(e0 / BILLON, d), round(e1 / BILLON, d)], "por_peso_de_v": [round(p0, d), round(p1, d)]}
+
+
 def publicar() -> dict:
     contrato = marxista.cargar()
     base = {"periodo": contrato["periodo"], "estado": "experimental", "unidad": "billones_ars"}
@@ -31,6 +39,7 @@ def publicar() -> dict:
         "tasa_plusvalia_pct": _tasa(cuenta.v, cuenta.s),
         "renglones": [{"id": x, "billones": round(y / BILLON, 1), "pct_s": round(100 * y / cuenta.s)}
                       for x, y in sorted(cuenta.renglones.items(), key=lambda i: -i[1])],
+        "ramas": [_rama(x) for x in marxista.excedente_por_rama(cuenta, contrato)],                      # ficha DR
         "variantes": [{"id": x, "tasa_plusvalia_pct": _tasa(v, s)} for x, (v, s) in variantes.items()],
     }
 

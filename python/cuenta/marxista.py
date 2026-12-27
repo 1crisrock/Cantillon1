@@ -301,6 +301,34 @@ def evaluar(contrato: dict | None = None) -> CuentaMarxista:
     return CuentaMarxista(c, v, s, ramas, renglones, total, controles)
 
 
+
+def excedente_por_rama(cuenta: CuentaMarxista, contrato: dict | None = None) -> list[dict]:
+    """Ficha DR: valor agregado menos v en cada rama, con (mínimo, máximo) de excedente y de excedente por peso de v.
+
+    Es lo que la rama se queda, no la plusvalía que produce. El agro va siempre como rango.
+    """
+    k = contrato or cargar()
+    cou, personal, regla = Cou(k), _personal(), k["excedente_por_rama"]
+    partes = k["productivas"]["partes"]
+    vab = {r: cou.suma("VAB", [partes[r]["cou"]] if r in partes else k["ramas_cou"][r]) for r in cuenta.v_ramas}
+    v = {r: x["asalariados"] + x["cuentapropistas"] for r, x in cuenta.v_ramas.items()}
+    chicas = [r for r in v if personal[r]["casos"] < regla["casos_minimos"]]
+
+    filas = []
+    for r in v:
+        if r in chicas:
+            continue
+        vs = [v[r]]
+        if r == "A":
+            x, distancia = cuenta.v_ramas[r], personal[r]["cuentapropistas_d2"] - personal[r]["asalariados_d2b"]
+            vs = [x["rta"] * p + x["equivalente_con_tope"] * min(1.0, p + distancia) for p in regla["agro_proporcion_produccion"]]
+        exc = [vab[r] - y for y in vs]
+        filas.append({"id": r, "excedente": (min(exc), max(exc)), "por_peso_de_v": (min(e / y for e, y in zip(exc, vs)), max(e / y for e, y in zip(exc, vs)))})
+    e, y = fsum(vab[r] - v[r] for r in chicas), fsum(v[r] for r in chicas)
+    filas.sort(key=lambda f: -sum(f["por_peso_de_v"]))
+    return filas + [{"id": "otras", "excedente": (e, e), "por_peso_de_v": (e / y, e / y)}]
+
+
 def sensibilidades(cuenta: CuentaMarxista, contrato: dict | None = None) -> dict[str, tuple[float, float]]:
     """(v, s) si cambia una sola decisión. Son las variantes que las fichas piden dejar a la vista; no reemplazan a la base."""
     k = contrato or cargar()

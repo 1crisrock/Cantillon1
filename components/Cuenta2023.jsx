@@ -100,6 +100,21 @@ export default function Cuenta2023() {
               ))}
             </Tabla>
           </div>
+          <div className="mt-8 xl:max-w-4xl">
+            <Tabla titulo={t.ramas.titulo} bajada={t.ramas.bajada} columnas={t.ramas.columnas} nota={t.ramas.nota} testId={MARXIAN.account2023Industries}>
+              {data.ramas.map((x) => {
+                const ver = ([a, b]) => (x.rango ? rellenar(t.ramas.rango, { x: numero(a, idioma, 0), y: numero(b, idioma, 0) }) : numero(a, idioma, 1))
+                const [nombre, aviso] = t.ramas.lista[x.id]
+                return (
+                  <tr key={x.id} className="border-b border-border/40 align-top">
+                    <td className="py-2 pr-3 text-slate-200">{nombre}{aviso && <span className="block text-[12px] text-slate-400">{aviso}</span>}</td>
+                    <td className={`${celda} pr-3 text-slate-100`}>{ver(x.por_peso_de_v)}</td>
+                    <td className={`${celda} text-slate-300`}>{ver(x.billones)}</td>
+                  </tr>
+                )
+              })}
+            </Tabla>
+          </div>
           <p className="mt-5 max-w-4xl text-[12px] leading-relaxed text-slate-400">{t.nota}</p>
         </>
       )}

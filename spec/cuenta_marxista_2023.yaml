@@ -79,6 +79,10 @@ depreciacion:       # ficha D4; montos deducidos de inversión y stock
 renglones: [excedente_empresas, impuestos_netos, salarios_improductivos, insumos_comercio, cuentapropistas_comercio, finanzas_y_alquileres,
             cuentapropistas_productivas]      # ficha D5b
 
+excedente_por_rama:   # ficha DR: valor agregado menos v, por cada peso de v. No es plusvalía producida.
+  casos_minimos: 400                    # asalariados en la EPH 2023; las demás van juntas en «otras»
+  agro_proporcion_produccion: [0.45, 0.85]   # supuesto para el rango: la EPH no cubre el trabajo rural
+
 controles:
   ramas_cou_cgi: {tolerancia: 1, tipo: millones}
   produccion_cou: {tolerancia: 1, tipo: millones}
