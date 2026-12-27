@@ -15,7 +15,7 @@ from .fuentes import RAIZ
 
 SEGUNDO_CALCULO = RAIZ / "data" / "controles" / "segundo_calculo_v_2023.json"
 # Lo que ninguna prueba automática puede dar por hecho. Se saca de la lista cuando se hace y queda documentado.
-PENDIENTES = ("revision_humana", "planilla_2024t1")
+PENDIENTES = ("revision_humana",)
 
 
 def _item(c: marxista.Control) -> dict:
