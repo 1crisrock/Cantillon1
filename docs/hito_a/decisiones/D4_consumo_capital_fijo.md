@@ -47,5 +47,9 @@ Opción (b), como S&T: C* = insumos + depreciación productiva (pp. 95 y 283), y
 - La parte de la depreciación contenida en el ingreso mixto (IMB): la especificación pide un ajuste simétrico y la ficha aprobada no lo trata.
 - El stock de capital y la tasa de ganancia (CT 4, IMD-24).
 
+## Aclaraciones
+- 2026-12-26 (no cambia el criterio): el stock ya está congelado. La edición de diciembre de oferta y demanda (`sh_oferta_demanda_12_26.xls`) coincide con
+  la de septiembre, ya congelada, en todos los años hasta 2025: solo cambian datos de 2026. Para 2023 y 2024 se usa la congelada.
+
 ## Implementado en
 —

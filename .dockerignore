@@ -7,6 +7,9 @@ node_modules
 .pytest_cache
 **/__pycache__
 eph_data
+# Fuentes del Hito B que la app no lee
+data/congelado/EPH_usu_*.zip
+data/congelado/productividad_stock_capital_*.pdf
 memory
 test_reports
 tests
