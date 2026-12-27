@@ -1,9 +1,9 @@
 # PUB — Publicar c, v y s de 2023 como experimentales
 
-- **Estado:** propuesta (aprobada por Cristian; falta la confirmación de Pablo)
-- **Fecha:** 2026-12-26
-- **Decidieron:** Cristian
-- **Aprobación registrada:** Cristian (2026-12-26, chat) · Pablo: pendiente
+- **Estado:** aprobada
+- **Fecha:** 2026-12-27
+- **Decidieron:** Pablo, Cristian
+- **Aprobación registrada:** Cristian (2026-12-26, chat) · Pablo (2026-12-27, informada por Cristian)
 
 ## Pregunta
 ¿Alcanza la revisión hecha hasta ahora para mostrar en la app los valores de c, v y s de 2023?
@@ -33,4 +33,4 @@
 - Cuándo se saca el rótulo experimental: hace falta la verificación a mano (IMD-18).
 
 ## Implementado en
-PR de publicación experimental, sin mergear hasta la confirmación de Pablo.
+PR #57: `python/cuenta/publicacion.py`, `components/Cuenta2023.jsx`.
