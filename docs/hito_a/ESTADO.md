@@ -249,6 +249,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **LV, aprobada por Pablo y Cristian** (26-dic): resuelve las siete dudas de lectura del segundo cálculo. Coincide con lo que ya hace el motor.
 - **Publicación experimental de 2023** (27-dic, ficha PUB): c, v, s y tasa de plusvalía en Cuentas marxistas, con aviso y rango según el criterio. **Aprobada
   por Pablo y Cristian** (27-dic). Si un control falla, no se muestra ningún valor.
+- **Excedente por rama** (27-dic, ficha DR, aprobada por Pablo y Cristian): en Cuentas marxistas, con el agro como rango. No es una tasa de plusvalía.
 - **Falta para sacar el rótulo experimental:** que una persona verifique a mano una o dos ramas (IMD-18), y revisar la lista `abiertas` del contrato de 2023.
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
   puntos 1 y 3 de D2. Sin código ni contrato. Pablo aclaró (26-dic) que las exclusiones van solo para los asalariados.
