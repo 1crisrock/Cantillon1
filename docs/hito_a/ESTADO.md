@@ -2,7 +2,7 @@
 
 **Última actualización:** 27-dic-2026, planilla de Pablo comparada con el motor C6.
 
-**En una línea:** el motor C6 coincide con la planilla de referencia de Pablo (IMD-7), pero sigue **sin validar**: falta subir la planilla al repo, escribir el test y que Pablo y Cristian decidan si alcanza, porque no es del todo independiente.
+**En una línea:** el motor C6 coincide con la planilla de referencia de Pablo (IMD-7), pero sigue **sin validar**: falta que Pablo y Cristian decidan si alcanza, porque no es del todo independiente.
 
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
@@ -276,9 +276,10 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Cobertura** (ficha COB): las ramas sin ingreso mixto cuentan como cubiertas. El motor informaba mal su peso (omitía enseñanza y salud
   públicas) y se corrigió. La planilla usa la otra definición: esa fila no se compara directamente.
 - **Estado:** la planilla dice `ok`; el motor sigue la ficha Q8 (`parcial`).
-- **Falta:** que Pablo o Cristian suban la planilla a `tests/cuenta/referencia/` (el agente no escribe ahí), el test que la compara, y la
-  decisión de ambos sobre si alcanza para validar. Recién entonces se invierte `test_sin_planilla_el_motor_no_se_publica`. El texto de
-  Chequeos dice que la planilla se hace «a mano»: revisarlo antes de darla por hecha.
+- **Planilla en el repo** (PR #65, la subió Cristian; el agente no la edita) y comparación automática en
+  `tests/cuenta/nivel3_definicion/test_planilla_referencia.py`, que también controla su SHA-256.
+- **Falta:** que Pablo y Cristian decidan si alcanza para validar. Recién entonces se invierte `test_sin_validar_el_motor_no_se_publica` y se
+  saca la planilla de los pendientes de Chequeos. Ese texto dice que se hace «a mano»: hay que corregirlo en ese momento.
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.
@@ -339,7 +340,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 
 ## C6, motor sin validar (26-dic-2026; IMD-9)
 - **Cambio de orden (Cristian, 26-dic):** se escribió antes de tener la planilla; el plan pedía la planilla primero. No se publica: ningún
-  módulo de la app lo importa, y lo controla `test_sin_planilla_el_motor_no_se_publica`. No se difunden sus resultados.
+  módulo de la app lo importa, y lo controla `test_sin_validar_el_motor_no_se_publica`. No se difunden sus resultados.
 - **Qué hay:** `python/cuenta/{lector,motor,controles,d1a,indicadores,traza}.py` y `data/congelado/correspondencia_sh_vbp_vab.json`.
   Ejecuta el contrato por rama y total; los seis controles cierran; c, v, s y sus cocientes siguen `no_disponible`.
 - **Tests:** niveles 2 y 3 y las cinco pruebas negativas, verificados con mutaciones.

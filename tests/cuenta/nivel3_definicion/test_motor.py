@@ -198,9 +198,8 @@ def test_n5_alpha_solo_cambia_la_sensibilidad_de_d1a():
 
 # -- el motor sigue sin validar ----------------------------------------------------------------------
 
-def test_sin_planilla_el_motor_no_se_publica():
-    """Se invierte cuando exista tests/cuenta/referencia/ (IMD-7) y el motor coincida con ella, con tolerancias acordadas antes."""
-    assert not (ROOT / "tests/cuenta/referencia").exists(), "llegó la planilla: escribir la comparación (IMD-7)"
+def test_sin_validar_el_motor_no_se_publica():
+    """La planilla ya coincide (test_planilla_referencia.py). Se invierte cuando Pablo y Cristian decidan que alcanza para validar (IMD-7)."""
     assert CUENTA.validacion["estado"] == "sin_validar"
     usan = subprocess.run(["grep", "-rlE", r"cuenta(\.| import .*)motor", "--include=*.py", "--include=*.js", "--include=*.jsx",
                            "python", "scripts", "app", "lib", "components"], cwd=ROOT, capture_output=True, text=True).stdout.split()
