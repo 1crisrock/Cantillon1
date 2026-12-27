@@ -68,6 +68,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | D5b | Renglones de la apertura de la plusvalía | aprobada, 26-dic (sin implementar) | [D5b](D5b_renglones_de_la_plusvalia.md) | ficha D5 |
 | D6 | Parte de la RTA que integra v | aprobada (A), 26-dic (sin implementar) | [D6](D6_contribuciones_patronales.md) | `00_contexto.md` |
 | PC | Período de c, v y s: 2023 anual y después 2024 anual | aprobada (A), 26-dic (sin implementar) | [PC](PC_periodo_cuenta_marxista.md) | fichas Q9 y VBP |
+| LV | Siete lecturas para calcular v en 2023 (salarios, cuentapropistas, tope y otras) | aprobada, 26-dic | [LV](LV_lecturas_capital_variable.md) | fichas D1a, D1b, D2 y D2b |
 | E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
 Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.
@@ -84,5 +85,5 @@ Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6
 | PLA, NC, PM | aprobadas 2026-12-16 | contrato y `python/cuenta/tipos.py` (PR #12) |
 | EF | aprobada 2026-12-16 | contrato: `entre_fuentes` en base anual 2024 |
 | ST, O2a, D2, D4 | aprobadas 2026-12-23 | sin implementar (Hito B) |
-| D1b, D3, D4b, D5, D5b, D6, PC | aprobadas 2026-12-26 | sin implementar (Hito B) |
+| D1b, D3, D4b, D5, D5b, D6, PC, LV | aprobadas 2026-12-26 | motor 2023 (`python/cuenta/marxista.py`, PR #55), sin publicar |
 | D2 (puntos 1 y 3: D2b) | aprobada 2026-12-26 | sin implementar (Hito B, junto con D2) |
