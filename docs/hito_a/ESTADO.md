@@ -250,7 +250,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Publicación experimental de 2023** (27-dic, ficha PUB): c, v, s y tasa de plusvalía en Cuentas marxistas, con aviso y rango según el criterio. **Aprobada
   por Pablo y Cristian** (27-dic). Si un control falla, no se muestra ningún valor.
 - **Excedente por rama** (27-dic, ficha DR, aprobada por Pablo y Cristian): en Cuentas marxistas, con el agro como rango. No es una tasa de plusvalía.
-- **Otros métodos** (27-dic, ficha MT, aprobada por Pablo y Cristian): Maito (país e industria) e Iñigo Carrera (industria), junto al nuestro. Son cálculos
+- **Otros métodos** (27-dic, ficha MT, aprobada por Pablo y Cristian); explicados en Inicio, «Podés estudiar»: Maito (país e industria) e Iñigo Carrera (industria), junto al nuestro. Son cálculos
   propios. La regla de salarios de Iñigo Carrera reproduce el cociente publicado. **A revisar:** nuestro desgaste de la industria es cerca de la mitad del que
   estiman Caligaris y otros (2025); en la tasa del país pesa poco.
 - **Falta para sacar el rótulo experimental:** que una persona verifique a mano una o dos ramas (IMD-18), y revisar la lista `abiertas` del contrato de 2023.
