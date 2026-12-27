@@ -236,11 +236,13 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   productivo, seis decisiones) y D4 (depreciación, cuatro decisiones). Fichas en `decisiones/`.
 - **No entran en C6 ni cambian el Hito A.** c, v, s y sus cocientes siguen `no_disponible`; `spec/` no se tocó.
 - **D1b, D3, D5 y D6, aprobadas por Pablo y Cristian** (26-dic): con esto D1a a D6 tienen decisión. Sin código ni contrato.
-- **Queda abierto antes del motor del Hito B:** la depreciación contenida en el IMB (D4), los renglones de la apertura de s (D5) y la planilla de
-  referencia de c, v y s (IMD-18).
+- **D4b, D5b, PC y E1, aprobadas por Pablo y Cristian** (26-dic): tope sobre el IMB bruto y depreciación restada una sola vez; siete renglones para s;
+  c, v y s empiezan por **2023 anual** y siguen con 2024 anual; no se empalman series. El Hito A sigue en 2024-T1.
+- **Falta antes del motor del Hito B:** aceptar el Hito A, congelar las fuentes de 2023 (COU, inversión y stock, EPH) y tener los valores de referencia de
+  c, v y s de 2023 (IMD-18).
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
   puntos 1 y 3 de D2. Sin código ni contrato. Pablo aclaró (26-dic) que las exclusiones van solo para los asalariados.
-- **Falta** reflejar D1a, D1b, O2a, D2, D2b, D3, D4, D5 y D6 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).
+- **Falta** reflejar D1a, D1b, O2a, D2, D2b, D3, D4, D4b, D5, D5b, D6, PC y E1 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).
 
 ## Planilla de referencia (25-dic-2026; IMD-7)
 - Usa coma decimal y ocho decimales; la entrega son tres CSV (Observadas, D1a por rama, Indicadores) y una copia .xlsx. El prompt de C6 indica
@@ -335,7 +337,7 @@ compartir en español e inglés. Archivos en `public/marca/`. No cambia datos ni
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
-Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic) y D1b, D2b, D3, D5 y D6 (26-dic). Ninguna pendiente. El Hito B no se implementa hasta aceptar el Hito A.
+Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic) y D1b, D2b, D3, D4b, D5, D5b, D6, PC y E1 (26-dic). Ninguna pendiente. El Hito B no se implementa hasta aceptar el Hito A.
 
 ## Preguntas abiertas
 Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
