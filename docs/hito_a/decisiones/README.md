@@ -69,6 +69,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | D6 | Parte de la RTA que integra v | aprobada (A), 26-dic (sin implementar) | [D6](D6_contribuciones_patronales.md) | `00_contexto.md` |
 | PC | Período de c, v y s: 2023 anual y después 2024 anual | aprobada (A), 26-dic (sin implementar) | [PC](PC_periodo_cuenta_marxista.md) | fichas Q9 y VBP |
 | LV | Siete lecturas para calcular v en 2023 (salarios, cuentapropistas, tope y otras) | aprobada, 26-dic | [LV](LV_lecturas_capital_variable.md) | fichas D1a, D1b, D2 y D2b |
+| PUB | Publicar c, v, s y s/v de 2023 como experimentales | propuesta: aprobada por Cristian, falta confirmar Pablo | [PUB](PUB_publicacion_experimental_2023.md) | fichas PC y LV |
 | E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
 Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.

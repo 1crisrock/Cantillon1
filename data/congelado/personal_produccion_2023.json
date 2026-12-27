@@ -6,72 +6,95 @@
   "eph_2023_t3": "b278eae36817302937f9422adbb260ab3007ec5f6227aaa5ee0706cd14926bd0",
   "eph_2023_t4": "d2cfd3d8c4f4df549dafec59336cca7c5b9e3ea2c573bb8406e02f84b995ff1f"
  },
- "sin_codigo_de_ocupacion": 16,
+ "sin_codigo_de_ocupacion": 17,
  "ramas": {
   "A": {
    "asalariados_d2b": 0.5588556392,
    "cuentapropistas_d2": 0.6842304461,
+   "horas_cuenta_propia": 0.6600015046,
    "casos": 542
   },
   "B": {
    "asalariados_d2b": 0.5144565862,
    "cuentapropistas_d2": 0.7014093072,
+   "horas_cuenta_propia": 0.7165154785,
    "casos": 50
   },
   "C": {
    "asalariados_d2b": 0.6123382515,
    "cuentapropistas_d2": 0.7499589046,
+   "horas_cuenta_propia": 0.3172658374,
    "casos": 483
   },
   "D": {
    "asalariados_d2b": 0.6425771649,
    "cuentapropistas_d2": 0.7556324571,
+   "horas_cuenta_propia": 0.8126616192,
    "casos": 4803
   },
   "E": {
    "asalariados_d2b": 0.4469460272,
    "cuentapropistas_d2": 0.5483530842,
+   "horas_cuenta_propia": 0.9779942693,
    "casos": 409
   },
   "F": {
    "asalariados_d2b": 0.8293942547,
    "cuentapropistas_d2": 0.8865949395,
+   "horas_cuenta_propia": 0.8372144444,
    "casos": 4440
   },
   "G_rep": {
    "asalariados_d2b": 0.8505136154,
    "cuentapropistas_d2": 0.8739762698,
+   "horas_cuenta_propia": 0.929860961,
    "casos": 121
   },
   "H": {
    "asalariados_d2b": 0.7141782977,
    "cuentapropistas_d2": 0.7894631378,
+   "horas_cuenta_propia": 0.6465516883,
    "casos": 2217
   },
   "I": {
    "asalariados_d2b": 0.658761239,
    "cuentapropistas_d2": 0.7547637621,
+   "horas_cuenta_propia": 0.8919681208,
    "casos": 2778
   },
   "M_privada": {
    "asalariados_d2b": 0.8005071581,
    "cuentapropistas_d2": 0.8040716863,
+   "horas_cuenta_propia": 0.8976038493,
    "casos": 1433
   },
   "N_privada": {
    "asalariados_d2b": 0.7353486698,
    "cuentapropistas_d2": 0.7741413468,
+   "horas_cuenta_propia": 0.8529847083,
    "casos": 1815
   },
   "O": {
    "asalariados_d2b": 0.6294185711,
    "cuentapropistas_d2": 0.6683047811,
+   "horas_cuenta_propia": 0.9331232122,
    "casos": 2131
   },
   "SW": {
    "asalariados_d2b": 0.6419228759,
    "cuentapropistas_d2": 0.7601307237,
+   "horas_cuenta_propia": 0.8322992503,
    "casos": 275
+  },
+  "M_publica": {
+   "asalariados_d2b": 0.8345839709,
+   "cuentapropistas_d2": 0.8376417108,
+   "casos": 4288
+  },
+  "N_publica": {
+   "asalariados_d2b": 0.7635043932,
+   "cuentapropistas_d2": 0.8103402453,
+   "casos": 2147
   }
  }
 }
