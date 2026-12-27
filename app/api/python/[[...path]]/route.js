@@ -54,9 +54,7 @@ export async function GET(request, { params }) {
   const mode = search.get('mode') || D.mode
   const source = search.get('source') || D.source
   const numbers = {
-    accumulation_rate: Number(search.get('accumulation_rate') ?? D.accumulation_rate),
     real_term: Number(search.get('real_term') ?? D.real_term),
-    imb_alpha: Number(search.get('imb_alpha') ?? D.imb_alpha),
   }
 
   // Cheap early rejection with the same lists Python uses; python/serve.py validates again and is authoritative.
@@ -75,10 +73,8 @@ export async function GET(request, { params }) {
     '--app', app,
     '--period', period,
     '--mode', mode,
-    '--accumulation-rate', String(numbers.accumulation_rate),
     '--real-term', String(numbers.real_term),
     '--source', source,
-    '--imb-alpha', String(numbers.imb_alpha),
   ]
 
   try {

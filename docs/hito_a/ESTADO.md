@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 27-dic-2026, C8 hecho: Chequeos corre el motor validado.
+**Última actualización:** 27-dic-2026, C10 hecho: un solo cálculo de la cuenta convencional en toda la app.
 
 **En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7) y conectado a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
 
@@ -285,7 +285,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   `/api/python?app=cuenta`: si un control falla, no se publica ningún valor. T18c invertido (IMD-7, ficha VAL). Inicio («Podés estudiar»),
   Acerca de y el tutor quedaron al día; el tutor no recibe el valor.
 - **Para corregir con Pablo:** la ficha D1a dice que el tope se activa en «10 de 18» ramas y aperturas, pero enumera 9, y el motor también da 9.
-- **Sigue pendiente:** los demás trimestres (IMD-20, CT 3) y un solo cálculo en toda la app (C10).
+- **Sigue pendiente:** los demás trimestres (IMD-20, CT 3).
 
 ## C8, Chequeos usa el motor (27-dic-2026; IMD-9 e IMD-10)
 - `scripts/audit_2024q1.py` ya no calcula la cuenta: corre el motor en cualquiera de los 42 trimestres (ficha Q9) y muestra sus controles, con
@@ -297,7 +297,21 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - Se rotula cada trimestre como definitivo, provisorio o preliminar (ficha Q9).
 - Tests: T08, T09, T10, T15 y T15b reescritos sobre los archivos congelados (H16, H17, H18; antes usaban un CSV sintético). `test_t08b` compara
   Chequeos con lo que publica Cuentas marxistas (nivel 4).
-- **Para C10:** la tarjeta por período de Cuentas marxistas todavía usa α = 0,5 fuera de 2024-T1. Es la misma situación.
+
+## C10, un solo cálculo (27-dic-2026; IMD-9)
+- **Cuentas marxistas por período lee del motor.** `DataSource.cgi_imo_ts` corre `python/cuenta` en cada trimestre y exige sus controles. Los
+  valores publicados no cambiaron: se comparó la salida completa antes y después.
+- **Se retiró la tarjeta «Participación laboral ajustada, α = 0,5»** (decisión de Cristian, 27-dic): la ficha Q9 deja D1a solo para 2024-T1. Queda el
+  panel del método aprobado. El tutor tampoco recibe más ese escenario.
+- **Código borrado:** `decompose_cgi_imo` y sus variantes (H3), la serie trimestral modelada (H6), el 60/40 del COU (H7), los esquemas de
+  reproducción sobre flujos fiscales (H8), `python/produccion.py`, `python/cuenta/cgi.py` y los parámetros `imb_alpha` y `accumulation_rate`.
+- **Un flujo fiscal sin clasificar es un error** (H9), también en las tablas de `python/fiscal_reclasificado.py`. Todos los de la app están clasificados.
+- **H20:** con la CGI ya no se arma el Sankey fiscal, que salía dividido por 1000. No se veía en pantalla.
+- La pestaña fiscal perdió código que ya no se mostraba (matriz c/v/s, balances y control de acumulación) y la columna «type», siempre igual.
+- Tests invertidos: T01 y T03 (H3, H2), T11 (H9), T12 (H7, H8). `test_nivel_4_la_misma_cuenta_en_las_dos_pantallas` compara Chequeos y Cuentas
+  marxistas en los 42 trimestres. Los golden de T14 solo pierden los campos retirados y cambia una nota de texto. Se quitaron dos tests de
+  `tests/test_cou.py` que fallaban con `unittest` porque probaban código retirado.
+- **Queda C11:** pruebas automáticas en GitHub, informe con los 9 criterios y documento de diferencias con la línea base.
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.

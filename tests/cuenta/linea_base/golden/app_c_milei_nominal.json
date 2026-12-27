@@ -1,6 +1,5 @@
 {
   "engine": "app-c",
-  "imb_alpha": 0.5,
   "mode": "nominal",
   "payload": {
     "charts": {
@@ -98,7 +97,6 @@
       }
     ],
     "raw": {
-      "accumulation_rate": 0.5,
       "basis": "fiscal_redistribution",
       "cou_available": false,
       "department_totals": {
@@ -143,7 +141,6 @@
         },
         "unit": "T ARS"
       },
-      "expanded_reproduction": null,
       "flows_unit": "T ARS",
       "mode": "nominal",
       "period": "milei",
@@ -158,200 +155,160 @@
             "intra_department": true,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "ANSES (Pensions)",
             "target_department": 2,
-            "target_kind": null,
             "value": 11.5
           },
           {
             "intra_department": false,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "Provinces",
             "target_department": 3,
-            "target_kind": null,
             "value": 8.2
           },
           {
             "intra_department": true,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "Public Wages",
             "target_department": 2,
-            "target_kind": null,
             "value": 3.4
           },
           {
             "intra_department": true,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "Health & Education",
             "target_department": 2,
-            "target_kind": null,
             "value": 2.0
           },
           {
             "intra_department": true,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Provinces",
             "target_department": 3,
-            "target_kind": null,
             "value": 3.9
           },
           {
             "intra_department": false,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Public Wages",
             "target_department": 2,
-            "target_kind": null,
             "value": 3.2
           },
           {
             "intra_department": false,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Health & Education",
             "target_department": 2,
-            "target_kind": null,
             "value": 4.4
           },
           {
             "intra_department": true,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 5.4
           },
           {
             "intra_department": true,
             "source": "Social Security",
             "source_department": 2,
-            "source_kind": null,
             "target": "ANSES (Pensions)",
             "target_department": 2,
-            "target_kind": null,
             "value": 15.4
           },
           {
             "intra_department": false,
             "source": "Social Security",
             "source_department": 2,
-            "source_kind": null,
             "target": "Other Ministries",
             "target_department": 3,
-            "target_kind": null,
             "value": 2.1
           },
           {
             "intra_department": false,
             "source": "Export Duties",
             "source_department": 1,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 3.0
           },
           {
             "intra_department": false,
             "source": "Export Duties",
             "source_department": 1,
-            "source_kind": null,
             "target": "Other Ministries",
             "target_department": 3,
-            "target_kind": null,
             "value": 1.8
           },
           {
             "intra_department": true,
             "source": "Debits & Credits",
             "source_department": 3,
-            "source_kind": null,
             "target": "Other Ministries",
             "target_department": 3,
-            "target_kind": null,
             "value": 2.2
           },
           {
             "intra_department": true,
             "source": "Debits & Credits",
             "source_department": 3,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 3.0
           },
           {
             "intra_department": false,
             "source": "Inflation Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Energy Subsidies",
             "target_department": 1,
-            "target_kind": null,
             "value": 3.4
           },
           {
             "intra_department": false,
             "source": "Inflation Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Transport Subsidies",
             "target_department": 2,
-            "target_kind": null,
             "value": 1.8
           },
           {
             "intra_department": true,
             "source": "Inflation Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "BCRA Quasi-Fiscal",
             "target_department": 3,
-            "target_kind": null,
             "value": 1.2
           },
           {
             "intra_department": true,
             "source": "Debt Issuance",
             "source_department": 3,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 2.8
           },
           {
             "intra_department": true,
             "source": "Debt Issuance",
             "source_department": 3,
-            "source_kind": null,
             "target": "BCRA Quasi-Fiscal",
             "target_department": 3,
-            "target_kind": null,
             "value": 1.3
           },
           {
             "intra_department": false,
             "source": "Debt Issuance",
             "source_department": 3,
-            "source_kind": null,
             "target": "ANSES (Pensions)",
             "target_department": 2,
-            "target_kind": null,
             "value": 4.0
           }
         ],
@@ -359,7 +316,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "IVA (VAT)",
             "side": "source",
             "value": 25.1
@@ -367,7 +323,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Income Tax",
             "side": "source",
             "value": 16.9
@@ -375,7 +330,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Social Security",
             "side": "source",
             "value": 17.5
@@ -383,7 +337,6 @@
           {
             "department": 1,
             "department_name": "Dept I (means of production)",
-            "kind": null,
             "name": "Export Duties",
             "side": "source",
             "value": 4.8
@@ -391,7 +344,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Debits & Credits",
             "side": "source",
             "value": 5.2
@@ -399,7 +351,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Inflation Tax",
             "side": "source",
             "value": 6.4
@@ -407,7 +358,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Debt Issuance",
             "side": "source",
             "value": 8.1
@@ -415,7 +365,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "ANSES (Pensions)",
             "side": "destination",
             "value": 26.9
@@ -423,7 +372,6 @@
           {
             "department": 1,
             "department_name": "Dept I (means of production)",
-            "kind": null,
             "name": "Energy Subsidies",
             "side": "destination",
             "value": 3.4
@@ -431,7 +379,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Transport Subsidies",
             "side": "destination",
             "value": 1.8
@@ -439,7 +386,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Debt Interest",
             "side": "destination",
             "value": 14.2
@@ -447,7 +393,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Provinces",
             "side": "destination",
             "value": 12.1
@@ -455,7 +400,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Public Wages",
             "side": "destination",
             "value": 9.2
@@ -463,7 +407,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Health & Education",
             "side": "destination",
             "value": 7.8
@@ -471,7 +414,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Other Ministries",
             "side": "destination",
             "value": 6.1
@@ -479,7 +421,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "BCRA Quasi-Fiscal",
             "side": "destination",
             "value": 2.5
@@ -489,8 +430,6 @@
       },
       "reproduction_note": "Fiscal flows (taxes → spending) redistribute income already generated; they are not c, v, s. Reproduction schemas (Capital II, ch. 20-21) need production data by branch (COU + CGI) and are not computed on this basis.",
       "reproduction_valid": false,
-      "simple_reproduction": null,
-      "value_category_matrix": null,
       "warnings": [
         {
           "error": "RuntimeError: COU no disponible (golden T14)",
@@ -517,200 +456,160 @@
             "intra_department": true,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "ANSES (Pensions)",
             "target_department": 2,
-            "target_kind": null,
             "value": 11.5
           },
           {
             "intra_department": false,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "Provinces",
             "target_department": 3,
-            "target_kind": null,
             "value": 8.2
           },
           {
             "intra_department": true,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "Public Wages",
             "target_department": 2,
-            "target_kind": null,
             "value": 3.4
           },
           {
             "intra_department": true,
             "source": "IVA (VAT)",
             "source_department": 2,
-            "source_kind": null,
             "target": "Health & Education",
             "target_department": 2,
-            "target_kind": null,
             "value": 2.0
           },
           {
             "intra_department": true,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Provinces",
             "target_department": 3,
-            "target_kind": null,
             "value": 3.9
           },
           {
             "intra_department": false,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Public Wages",
             "target_department": 2,
-            "target_kind": null,
             "value": 3.2
           },
           {
             "intra_department": false,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Health & Education",
             "target_department": 2,
-            "target_kind": null,
             "value": 4.4
           },
           {
             "intra_department": true,
             "source": "Income Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 5.4
           },
           {
             "intra_department": true,
             "source": "Social Security",
             "source_department": 2,
-            "source_kind": null,
             "target": "ANSES (Pensions)",
             "target_department": 2,
-            "target_kind": null,
             "value": 15.4
           },
           {
             "intra_department": false,
             "source": "Social Security",
             "source_department": 2,
-            "source_kind": null,
             "target": "Other Ministries",
             "target_department": 3,
-            "target_kind": null,
             "value": 2.1
           },
           {
             "intra_department": false,
             "source": "Export Duties",
             "source_department": 1,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 3.0
           },
           {
             "intra_department": false,
             "source": "Export Duties",
             "source_department": 1,
-            "source_kind": null,
             "target": "Other Ministries",
             "target_department": 3,
-            "target_kind": null,
             "value": 1.8
           },
           {
             "intra_department": true,
             "source": "Debits & Credits",
             "source_department": 3,
-            "source_kind": null,
             "target": "Other Ministries",
             "target_department": 3,
-            "target_kind": null,
             "value": 2.2
           },
           {
             "intra_department": true,
             "source": "Debits & Credits",
             "source_department": 3,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 3.0
           },
           {
             "intra_department": false,
             "source": "Inflation Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Energy Subsidies",
             "target_department": 1,
-            "target_kind": null,
             "value": 3.4
           },
           {
             "intra_department": false,
             "source": "Inflation Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "Transport Subsidies",
             "target_department": 2,
-            "target_kind": null,
             "value": 1.8
           },
           {
             "intra_department": true,
             "source": "Inflation Tax",
             "source_department": 3,
-            "source_kind": null,
             "target": "BCRA Quasi-Fiscal",
             "target_department": 3,
-            "target_kind": null,
             "value": 1.2
           },
           {
             "intra_department": true,
             "source": "Debt Issuance",
             "source_department": 3,
-            "source_kind": null,
             "target": "Debt Interest",
             "target_department": 3,
-            "target_kind": null,
             "value": 2.8
           },
           {
             "intra_department": true,
             "source": "Debt Issuance",
             "source_department": 3,
-            "source_kind": null,
             "target": "BCRA Quasi-Fiscal",
             "target_department": 3,
-            "target_kind": null,
             "value": 1.3
           },
           {
             "intra_department": false,
             "source": "Debt Issuance",
             "source_department": 3,
-            "source_kind": null,
             "target": "ANSES (Pensions)",
             "target_department": 2,
-            "target_kind": null,
             "value": 4.0
           }
         ],
@@ -718,7 +617,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "IVA (VAT)",
             "side": "source",
             "value": 25.1
@@ -726,7 +624,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Income Tax",
             "side": "source",
             "value": 16.9
@@ -734,7 +631,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Social Security",
             "side": "source",
             "value": 17.5
@@ -742,7 +638,6 @@
           {
             "department": 1,
             "department_name": "Dept I (means of production)",
-            "kind": null,
             "name": "Export Duties",
             "side": "source",
             "value": 4.8
@@ -750,7 +645,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Debits & Credits",
             "side": "source",
             "value": 5.2
@@ -758,7 +652,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Inflation Tax",
             "side": "source",
             "value": 6.4
@@ -766,7 +659,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Debt Issuance",
             "side": "source",
             "value": 8.1
@@ -774,7 +666,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "ANSES (Pensions)",
             "side": "destination",
             "value": 26.9
@@ -782,7 +673,6 @@
           {
             "department": 1,
             "department_name": "Dept I (means of production)",
-            "kind": null,
             "name": "Energy Subsidies",
             "side": "destination",
             "value": 3.4
@@ -790,7 +680,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Transport Subsidies",
             "side": "destination",
             "value": 1.8
@@ -798,7 +687,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Debt Interest",
             "side": "destination",
             "value": 14.2
@@ -806,7 +694,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Provinces",
             "side": "destination",
             "value": 12.1
@@ -814,7 +701,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Public Wages",
             "side": "destination",
             "value": 9.2
@@ -822,7 +708,6 @@
           {
             "department": 2,
             "department_name": "Dept II (means of consumption)",
-            "kind": null,
             "name": "Health & Education",
             "side": "destination",
             "value": 7.8
@@ -830,7 +715,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "Other Ministries",
             "side": "destination",
             "value": 6.1
@@ -838,7 +722,6 @@
           {
             "department": 3,
             "department_name": "Dept III (money/finance/state)",
-            "kind": null,
             "name": "BCRA Quasi-Fiscal",
             "side": "destination",
             "value": 2.5

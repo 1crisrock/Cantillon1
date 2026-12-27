@@ -4,7 +4,7 @@ Used by the Next.js route (app/api/python/[...path]/route.js) as a subprocess:
 
     python3 -m python.serve --app a --period milei --mode nominal
     python3 -m python.serve --app all --period all --mode usd
-    python3 -m python.serve --app c --period kirchner --accumulation-rate 0.6
+    python3 -m python.serve --app c --period kirchner
     python3 -m python.serve --app b --period milei --eph-dir /path/to/eph/files
     python3 -m python.serve --app cuenta
 
@@ -43,17 +43,16 @@ def app_a(period: str, mode: str) -> tuple[dict, list[dict]]:
 
 
 def app_b(period: str, mode: str, real_term: float = 100,
-          source: str = "cgi_imo", imb_alpha: float = 0.5) -> tuple[dict, list[dict]]:
+          source: str = "cgi_imo") -> tuple[dict, list[dict]]:
     ds = data_loader.DataSource()
-    report = marxian_metrics.compute_all(period, "nominal", ds,
-                                        source=source, imb_alpha=imb_alpha)
+    report = marxian_metrics.compute_all(period, "nominal", ds, source=source)
     flows = ds.fiscal_flows(period, "nominal")
-    return payloads.build_app_b(period, mode, report, flows, real_term, imb_alpha), report["warnings"]
+    return payloads.build_app_b(period, mode, report, flows, real_term), report["warnings"]
 
 
-def app_c(period: str, mode: str, accumulation_rate: float) -> tuple[dict, list[dict]]:
+def app_c(period: str, mode: str) -> tuple[dict, list[dict]]:
     ds = data_loader.DataSource()
-    report = reproduction_metrics.compute_all(period, mode, accumulation_rate, ds)
+    report = reproduction_metrics.compute_all(period, mode, ds)
     return payloads.build_app_c(period, mode, report), report["warnings"]
 
 
@@ -100,12 +99,11 @@ def app_cuenta() -> tuple[dict, list[dict]]:
     return payload, warnings
 
 
-def emit(app: str, period: str, mode: str, accumulation_rate: float,
-         real_term: float, source: str = "cgi_imo", imb_alpha: float = 0.5) -> dict:
+def emit(app: str, period: str, mode: str, real_term: float, source: str = "cgi_imo") -> dict:
     runs = {
         "a": lambda: app_a(period, mode),
-        "b": lambda: app_b(period, mode, real_term, source, imb_alpha),
-        "c": lambda: app_c(period, mode, accumulation_rate),
+        "b": lambda: app_b(period, mode, real_term, source),
+        "c": lambda: app_c(period, mode),
     }
     if app == "cuenta":
         payload, warnings = app_cuenta()
@@ -118,7 +116,7 @@ def emit(app: str, period: str, mode: str, accumulation_rate: float,
     else:
         payload, warnings = runs[app]()
     return {"engine": f"app-{app}", "period": period, "mode": mode,
-            "real_term": real_term, "source": source, "imb_alpha": imb_alpha,
+            "real_term": real_term, "source": source,
             "payload": payload, "warnings": warnings}
 
 
@@ -141,12 +139,9 @@ def parse_args(argv=None):
     parser.add_argument("--app", choices=PUENTE["apps"], default=d["app"])
     parser.add_argument("--period", choices=PUENTE["periods"], default=d["period"])
     parser.add_argument("--mode", choices=PUENTE["modes"], default=d["mode"])
-    parser.add_argument("--accumulation-rate", type=float, default=d["accumulation_rate"])
     parser.add_argument("--real-term", type=float, default=d["real_term"])
     parser.add_argument("--source", choices=PUENTE["sources"], default=d["source"],
                         help=PUENTE["descripcion"]["source"])
-    parser.add_argument("--imb-alpha", type=float, default=d["imb_alpha"],
-                        help=PUENTE["descripcion"]["imb_alpha"])
     parser.add_argument("--eph-dir", type=str, default=None,
                         help="Directory containing EPH microdata TXT files (personas + hogares)")
     args = parser.parse_args(argv)
@@ -171,8 +166,7 @@ def main(argv=None) -> int:
     if args.eph_dir:
         os.environ["EPH_DATA_DIR"] = args.eph_dir
     try:
-        result = emit(args.app, args.period, args.mode, args.accumulation_rate,
-                      args.real_term, args.source, args.imb_alpha)
+        result = emit(args.app, args.period, args.mode, args.real_term, args.source)
         # dumps before writing: NaN/inf must fail before any partial output (H23)
         salida = json.dumps(result, allow_nan=False)
     except Exception as e:  # no se silencia: sale estructurado, con su clase, y código 1

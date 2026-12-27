@@ -19,7 +19,7 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 ## Structure & Conventions
 
 - **Dashboard shell (3 tabs)**: `components/Shell.jsx` renders a sticky `components/Navbar.jsx` (Cantillon & Fiscal / Marxian Accounts / Integrated Reproduction tabs) + a global `components/GlobalControls.jsx` control panel (policy period selector, USD/ARS parity toggle, real-term slider) above `components/Pagina.jsx`, which switches views from `lib/dashboard-context.jsx`.
-- **Tab views**: `components/CantillonDashboard.jsx` (App A, the main fiscal/monetary dashboard), `components/MarxianView.jsx` (App B) and `components/ReproductionView.jsx` (App C, full render pass: Super-Sankey via `components/SuperSankey.jsx`, dept flow matrix, c/v/s value categories, simple + expanded reproduction panels, pipeline edge list; local accumulation-rate slider refetches `fetchPayload` with `accumulation_rate`). `components/PythonEngineView.jsx` is the shared KPI/loading/error scaffold (`fetchPayload`, `KpiCard`).
+- **Tab views**: `components/CantillonDashboard.jsx` (App A, the main fiscal/monetary dashboard), `components/MarxianView.jsx` (App B) and `components/ReproductionView.jsx` (App C, fiscal flows by group: Super-Sankey via `components/SuperSankey.jsx`, flow matrix, pipeline edge list; reproduction schemas are not computed). `components/PythonEngineView.jsx` is the shared KPI/loading/error scaffold (`fetchPayload`, `KpiCard`).
 - **Start page**: `components/InicioView.jsx` (Spanish) is the default view at `/`; `components/Pagina.jsx` picks the view on the server from `?view=` so Inicio, About and Marxian Accounts (default controls, via `lib/motor.js`) ship as HTML text. View ids: `lib/vistas.js`. Tab links: `components/VistaLink.jsx`.
 - **Languages**: Spanish at `/`, English at `/en` (own root layouts, `app/(es)` and `app/en`, both using `components/Shell.jsx`). UI text lives in `lib/textos/*.js` with the same keys in both; numbers are named and formatted by `lib/rotular-cuentas.js` and `lib/formato-numeros.js` (every KPI key Python emits needs text there); never hardcode text in translated views (`tests/chat/idiomas.test.mjs`). Terms: `docs/glosario_es_en.md`.
 - **Logo**: `components/Simbolo.jsx` (sin letras, tamaños chicos) y `public/marca/` (versión con c, v y s, íconos, imágenes para compartir por idioma). El rojo #E0201B es solo de la marca.
@@ -35,12 +35,12 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 
 - **Python package with one external dependency**: `xlrd>=2.0.1` (for Excel parsing). Install: `pip install -r requirements.txt`.
 - `data_loader.py` mirrors `route.js` normalization: API-first (`CANTILLON_API_URL`, default `localhost:3000/api`), falls back to parsing `lib/seedData.js`.
-- Engines: `cantillon_metrics.py` (App A: CMPI, FPI), `marxian_metrics.py` (App B: s/v, c/v, p'), `reproduction_metrics.py` (App C: dept I/II/III matrices, simple + expanded reproduction, Super-Sankey pipeline).
+- Engines: `cantillon_metrics.py` (App A: CMPI, FPI), `marxian_metrics.py` (App B: conventional account by period, read from the `python/cuenta` engine, plus the reserve army), `reproduction_metrics.py` (App C: fiscal flows by sector group), `fiscal_reclasificado.py` (group tables; an unknown flow is an error).
 - `cou_ingester.py` parses the frozen INDEC COU (Cuadros de Oferta y Utilización) workbook in `data/congelado/`. Provides actual economic flow data from Argentina's Supply and Use Tables for enhanced reproduction metrics.
 - `participaciones.py`: conventional shares of VAB in %, rounded, by quarter / year / period (ratio of sums). Consumers copy them; never recompute in JS.
-- `serve.py` is the CLI bridge: `python3 -m python.serve --app a|b|c|all --period <id> --mode nominal|usd [--accumulation-rate 0..1]` → single JSON doc on stdout.
+- `serve.py` is the CLI bridge: `python3 -m python.serve --app a|b|c|all --period <id> --mode nominal|usd` → single JSON doc on stdout.
 - `payloads.py` shapes engine output into `{charts, kpis, sankey, raw}` (Plotly arrays, Bloomberg-style KPI grid, Sankey matrices).
-- **API exposure**: `GET /api/python?app=a|b|c|all&period=milei&mode=nominal&accumulation_rate=0.5` (route in `app/api/python/[[...path]]/route.js`) spawns the bridge. `GET /api/python` (no selector) and `GET /api/python/health` return the info/health doc; path-style `/api/python/<id>` also works. Requires `python3` on PATH.
+- **API exposure**: `GET /api/python?app=a|b|c|all&period=milei&mode=nominal` (route in `app/api/python/[[...path]]/route.js`) spawns the bridge. `GET /api/python` (no selector) and `GET /api/python/health` return the info/health doc; path-style `/api/python/<id>` also works. Requires `python3` on PATH.
 
 ## Config
 
@@ -54,8 +54,8 @@ Public name: **IMDEC, Instituto Marxista de Estadísticas y Censos** (`lib/const
 - **Source**: INDEC COU 2018 (Cuadros de Oferta y Utilización) - Argentina's Supply and Use Tables
 - **File**: frozen at `data/congelado/sh_cou_08_21.xls` (SHA-256 in `manifest.json`; origin `https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_08_21.xls`). `python/cou_ingester.py` reads it and never downloads (regla 14, IMD-47)
 - **Cache**: Parsed data cached to `/tmp/cantillon_cou/cou_2018_<sha12>.json`
-- **Usage**: `reproduction_metrics.py` loads COU data to enhance department flow analysis with actual economic inter-sector flows
-- **Fallback**: If COU unavailable, falls back to hardcoded fiscal flow assignments
+- **Usage**: `reproduction_metrics.py` shows COU aggregates apart from the fiscal flows; they are never mixed
+- **Fallback**: If COU unavailable, its cards are not shown and the reason goes to `warnings`
 
 ## EPH Data Integration (Encuesta Permanente de Hogares)
 

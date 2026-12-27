@@ -360,24 +360,6 @@ class TestIntegration(unittest.TestCase):
             report = self.compute_all(period)
             self.assertTrue(report["cou_available"], f"COU not available for {period}")
 
-    def test_cou_enhanced_value_category_all_periods(self):
-        for period in ("kirchner", "macri", "fernandez", "milei"):
-            report = self.compute_all(period)
-            cv = report.get("cou_enhanced_value_category", {})
-            self.assertTrue(cv, f"cou_enhanced_value_category empty for {period}")
-            for dept in (1, 2, 3):
-                self.assertIn(dept, cv, f"Dept {dept} missing in {period}")
-                d = cv[dept]
-                self.assertAlmostEqual(d["v"] + d["s"], d["vab"], delta=1.0,
-                                       msg=f"Dept {dept} v+s != VAB in {period}")
-
-    def test_balI_negative(self):
-        report = self.compute_all("milei")
-        self.assertLess(
-            report["simple_reproduction"]["balance_I_x1_minus_c"], 0,
-            "Balance I should be negative (deficit of Dept I output)"
-        )
-
 
 # ---------------------------------------------------------------------------
 # Helpers

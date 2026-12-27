@@ -27,8 +27,9 @@ def test_t18_una_sola_fuente_de_valores_permitidos():
 @pytest.mark.parametrize("argv, fragmento", [
     (["--app", "x"], "--app"),
     (["--source", "auto"], "--source"),
-    (["--imb-alpha", "2"], "imb_alpha"),
-    (["--accumulation-rate", "-0.1"], "accumulation_rate"),
+    (["--real-term", "101"], "real_term"),
+    (["--imb-alpha", "0.5"], "--imb-alpha"),                       # retirados en C10
+    (["--accumulation-rate", "0.5"], "--accumulation-rate"),
 ])
 def test_t18b_parametros_invalidos_salen_como_json(capsys, argv, fragmento):
     assert serve.main(argv) == 2

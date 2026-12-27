@@ -458,14 +458,11 @@ class DataSource:
     def cgi_imo_ts(self, period: str) -> dict[str, dict[str, float]]:
         """Return {quarter: {RTA, EBE, IMB, VAB_pb, OTROS_IMP}} for a period's quarters.
 
-        Reads the frozen CGI-IMO file (data/congelado/cgi_323_1.csv, SHA-256 checked against the
-        contract), the same one the backtest audits (regla 14, IMD-47). It no longer downloads the
-        INDEC series API nor goes through the Mongo cache: one source, one version.
+        The values come from the account engine (python/cuenta, C10), the same one Chequeos runs, over the
+        frozen INDEC files (regla 14, IMD-47). It fails if a check of the engine fails: one calculation, one version.
         """
-        from .cuenta import cgi
-        all_ts = cgi.totales_trimestrales()
-        period_quarters = _period_quarters(period)
-        return {q: dict(all_ts[q]) for q in period_quarters if q in all_ts}
+        from .cuenta import convencional
+        return convencional.serie(_period_quarters(period))
 
     def has_cgi_imo(self, period: str) -> bool:
         """Check if CGI-IMO data is available for the majority of a period's quarters."""
