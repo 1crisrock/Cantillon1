@@ -1,0 +1,98 @@
+# Cuenta marxista 2023 anual (Hito B; ficha PC). SIN VALIDAR: la app no publica c, v, s ni sus cocientes.
+# Reglas económicas aprobadas: fichas ST, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6, O2a y PC.
+# `convenciones`: detalles de cálculo que las fichas no fijan. Se listan para revisarlos, no son decisiones teóricas.
+periodo: 2023
+unidad: millones_ars
+validacion: {estado: sin_validar, motivo: "falta la revisión humana de la lectura de las fichas"}
+
+fuentes:            # claves de data/congelado/manifest.json; el motor verifica cada SHA-256
+  cgi: cgi_insumo_mano_obra
+  cou: cou_2023
+  oferta_demanda: oferta_demanda
+  produccion: produccion
+  stock: stock_capital
+  eph: [eph_2023_t1, eph_2023_t2, eph_2023_t3, eph_2023_t4]
+
+# Letra de la CGI -> ramas del COU. El control `ramas_cou_cgi` exige el mismo valor agregado en cada letra.
+ramas_cou:
+  A: ["011/014", "012", "015", "016", "020"]
+  B: ["050"]
+  C: ["101", "111", "112", "132", "141/142"]
+  D: ["1511", "15120", "15130", "15140", "15200", "1531/2", "15330", "1541", "15420", "15430", "1544", "1549", "15510", "1552", "15530", "1554",
+      "160", "171/2", "18", "191", "192", "201/2", "210", "221", "222", "23", "2411", "2412/2421", "24130", "242", "251", "252", "261", "269",
+      "27100", "272", "273", "281", "289", "291", "292", "29300", "30000", "311/12", "31300", "314/15/19", "32100/32200", "32300", "331/332",
+      "341/2", "34300", "351/2/3/9", "361/9", "37/38"]
+  E: ["401", "402", "41"]
+  F: ["45"]
+  G: ["502", "51", "521/5", "526"]
+  H: ["551", "552"]
+  I: ["601", "602", "603", "61", "62", "63", "641", "642", "643", "644"]
+  J: ["651 2", "659", "66", "67"]
+  K: ["701 A", "701 B", "702", "71", "72", "73 PR", "73 PU", "74"]
+  L: ["75"]
+  M_privada: ["80 PR"]
+  M_publica: ["80 PU"]
+  N_privada: ["85 PR"]
+  N_publica: ["85 PU"]
+  O: ["900", "919", "92", "930"]
+  P: ["950"]
+
+productivas:        # ficha D2
+  letras: [A, B, C, D, E, F, H, I, M_privada, N_privada, O]
+  partes: {SW: {letra: K, cou: "72", sin: ["701 A"]}, G_rep: {letra: G, cou: "526", sin: []}}   # software y reparación de efectos personales
+comercio: ["502", "51", "521/5"]                                                                # ficha D2: letra G sin reparaciones
+
+# Productos del COU que las ramas productivas pagan a finanzas y alquileres (ficha D5b, renglón 6).
+finanzas_y_alquileres: ["711 BCR", "711 COM/715", "712", "713 ART", "713 MP", "713 OS", "713 SG", "713 SV", "714", "715 CSCD", "716",
+                        "721 ASP", "721 PV", "722", "731/732", "733"]
+
+impuestos_productos: ["D214 - D31", "D211"]   # ficha O2a: sin derechos de importación (D212)
+
+# Actividad de la EPH (CAES-MERCOSUR, dos dígitos) -> rama. Intervalos cerrados.
+eph:
+  ramas:
+    A: [[1, 2]]
+    B: [[3, 3]]
+    C: [[5, 9]]
+    D: [[10, 33], [58, 58]]
+    E: [[35, 36]]
+    F: [[40, 40]]
+    G_rep: [[95, 95]]
+    H: [[55, 56]]
+    I: [[49, 53], [60, 61], [79, 79]]
+    M_privada: [[85, 85]]
+    N_privada: [[75, 75], [86, 88]]
+    O: [[37, 39], [59, 59], [90, 94], [96, 96]]
+    SW: [[62, 63]]
+  solo_privado: [M_privada, N_privada]
+  no_produccion_d2: ["00", "01", "02", "03", "04", "05", "06", "07", "10", "11", "20", "30", "31", "32", "33"]
+  d2b: {tercer_digito: ["0", "2"], empieza_con: ["47", "36"]}
+
+depreciacion:       # ficha D4; montos deducidos de inversión y stock
+  activos:
+    construcciones: {inversion: [8, 9], stock: [viviendas, estructuras]}
+    maquinaria_nacional: {inversion: [12], stock: [otra_nacional]}
+    maquinaria_importada: {inversion: [13], stock: [otra_importada]}
+    transporte_nacional: {inversion: [16], stock: [transporte_nacional]}
+    transporte_importado: {inversion: [17], stock: [transporte_importado]}
+
+renglones: [excedente_empresas, impuestos_netos, salarios_improductivos, insumos_comercio, cuentapropistas_comercio, finanzas_y_alquileres,
+            cuentapropistas_productivas]      # ficha D5b
+
+controles:
+  ramas_cou_cgi: {tolerancia: 1, tipo: millones}
+  produccion_cou: {tolerancia: 1, tipo: millones}
+  dos_formulas: {tolerancia: 1, tipo: millones}          # s por la producción = s por los siete renglones
+  valor_total: {tolerancia: 1, tipo: millones}           # c + v + s = valor total de la producción
+  tope_cuentapropistas: {tolerancia: 0, tipo: millones}
+  segundo_calculo_v: {tolerancia: 2, tipo: pct}          # fijada el 26-dic-2026, antes de conocer el segundo cálculo
+
+convenciones:
+  - {id: software, texto: "RTA, ingreso mixto y horas de software: letra K según el valor agregado, sin vivienda propia. El excedente sale del valor agregado de software en el COU."}
+  - {id: reparaciones, texto: "Reparación de efectos personales: parte de la letra G según el valor agregado. En la EPH se toma la actividad 95."}
+  - {id: eph, texto: "Proporción de producción: ingreso de la ocupación principal ponderado por PONDIIO; promedio de los cuatro trimestres. Se excluyen los casos sin código de ocupación."}
+  - {id: edificios, texto: "Edificios privados por rama: apertura de 2024 aplicada a 2023. Software entra por su parte en la letra K."}
+  - {id: maquinaria, texto: "Maquinaria sin apertura: según el valor agregado, sin vivienda propia ni agro, que ya tiene la suya."}
+  - {id: insumos, texto: "c usa el consumo intermedio de las ramas productivas menos los pagos a finanzas y alquileres, que van en s (D5b)."}
+abiertas:
+  - "Compras de servicios empresariales improductivos (legales, publicidad, vigilancia) por ramas productivas: hoy quedan en c."

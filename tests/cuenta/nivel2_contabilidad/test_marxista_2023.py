@@ -1,0 +1,157 @@
+"""Motor de c, v y s 2023: controles, pruebas negativas y que ningún monto llegue a la app."""
+import copy
+import json
+import re
+import subprocess
+import sys
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ))
+from python.cuenta import chequeos, marxista as m  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def contrato():
+    return m.cargar()
+
+
+@pytest.fixture(scope="module")
+def cuenta():
+    return m.evaluar()
+
+
+def test_todos_los_controles_del_motor_corren_y_pasan(contrato, cuenta):
+    assert {c.id for c in cuenta.controles} == set(contrato["controles"]) - {"segundo_calculo_v"}
+    assert all(c.ok for c in cuenta.controles)
+
+
+def test_la_plusvalia_sale_de_dos_caminos(contrato, cuenta):
+    assert list(cuenta.renglones) == contrato["renglones"] and len(cuenta.renglones) == 7      # ficha D5b
+    assert abs(cuenta.s - sum(cuenta.renglones.values())) <= 1
+    assert abs(cuenta.c + cuenta.v + cuenta.s - cuenta.valor_total) <= 1
+
+
+def _bloquea(monkeypatch, nombre, cambio, control):
+    original = getattr(m, nombre)
+    monkeypatch.setattr(m, nombre, lambda *a, **k: cambio(original(*a, **k), *a))
+    with pytest.raises(m.Bloqueado, match=control):
+        m.evaluar()
+
+
+def test_negativa_salarios_de_finanzas_dos_veces(monkeypatch):
+    # El error real del 26-dic-2026: los salarios de bancos ya se pagan con el renglón de finanzas (ficha D5b).
+    _bloquea(monkeypatch, "por_la_distribucion",
+             lambda r, k, cgi, *_: {**r, "salarios_improductivos": r["salarios_improductivos"] + cgi("RTA", "J")}, "dos_formulas")
+
+
+def test_negativa_otros_impuestos_dos_veces(monkeypatch, contrato):
+    # Ficha D3: los OINS ya están dentro del valor agregado; sumarlos aparte los repite.
+    oins = m.Cgi(contrato)("OINS", "D")
+    _bloquea(monkeypatch, "por_la_produccion", lambda s, *_: s + oins, "dos_formulas")
+
+
+@pytest.mark.parametrize("renglon", ["insumos_comercio", "cuentapropistas_comercio", "cuentapropistas_productivas"])
+def test_negativa_olvidar_un_renglon(monkeypatch, renglon):
+    _bloquea(monkeypatch, "por_la_distribucion", lambda r, *_: {**r, renglon: 0.0}, "dos_formulas")
+
+
+def test_negativa_depreciacion_restada_tambien_del_ingreso_mixto(monkeypatch):
+    # Ficha D4b: se resta una sola vez.
+    _bloquea(monkeypatch, "por_la_distribucion",
+             lambda r, *_: {**r, "cuentapropistas_productivas": r["cuentapropistas_productivas"] * 0.8}, "dos_formulas")
+
+
+@pytest.mark.parametrize("cambio", [
+    lambda k: k["ramas_cou"]["J"].remove("66"),                                  # falta una rama
+    lambda k: k["ramas_cou"]["A"].append("66"),                                  # una rama dos veces
+])
+def test_negativa_cobertura_de_ramas(contrato, cambio):
+    k = copy.deepcopy(contrato)
+    cambio(k)
+    with pytest.raises(m.Bloqueado, match="una sola vez"):
+        m.evaluar(k)
+
+
+def test_negativa_rama_del_cou_en_otra_letra(contrato):
+    k = copy.deepcopy(contrato)
+    k["ramas_cou"]["J"].remove("67")
+    k["ramas_cou"]["K"].append("67")
+    with pytest.raises(m.Bloqueado, match="ramas_cou_cgi"):
+        m.evaluar(k)
+
+
+def test_tope_de_cuentapropistas(cuenta):
+    # Fichas D1b y D4b: por rama y sobre el ingreso mixto bruto.
+    con_tope = [r for r, x in cuenta.v_ramas.items() if x["equivalente"] > x["imb"]]
+    assert con_tope
+    for r, x in cuenta.v_ramas.items():
+        assert x["equivalente_con_tope"] == min(x["equivalente"], x["imb"]), r
+
+
+def test_d2b_solo_a_asalariados(cuenta):
+    personal = m._personal()
+    for r, x in cuenta.v_ramas.items():
+        assert personal[r]["asalariados_d2b"] <= personal[r]["cuentapropistas_d2"], r
+        assert x["cuentapropistas"] == pytest.approx(x["equivalente_con_tope"] * personal[r]["cuentapropistas_d2"])
+
+
+def test_ramas_improductivas_afuera_de_v(cuenta):
+    assert set(cuenta.v_ramas) == {*"ABCDEFHIO", "M_privada", "N_privada", "SW", "G_rep"}      # ficha D2
+
+
+def test_celda_vacia_es_error_y_no_cero(contrato):
+    cou = m.Cou(contrato)
+    with pytest.raises(m.FuenteError):
+        m._celda(cou.h, 0, 5)
+
+
+def test_proporciones_salen_de_la_eph_congelada():
+    r = subprocess.run([sys.executable, "scripts/personal_produccion_2023.py"], cwd=RAIZ, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_segundo_calculo_dentro_de_la_tolerancia(contrato, cuenta):
+    c = chequeos.segundo_calculo(cuenta, contrato)
+    assert c.tolerancia == 2 and c.ok
+    assert not chequeos.segundo_calculo(replace(cuenta, v=cuenta.v * 1.05), contrato).ok
+
+
+def test_segundo_calculo_se_reproduce(tmp_path, contrato):
+    pytest.importorskip("pandas")
+    salida = tmp_path / "r.json"
+    subprocess.run([sys.executable, "scripts/segundo_calculo_v_2023.py", "data/congelado", str(salida)], cwd=RAIZ, check=True, capture_output=True)
+    nuevo, guardado = json.loads(salida.read_text()), json.loads(chequeos.SEGUNDO_CALCULO.read_text(encoding="utf-8"))["v_sobre_rta_total"]
+    cgi = m.Cgi(contrato)
+    total = sum(cgi("RTA", x) for x in contrato["ramas_cou"])
+    assert set(nuevo["por_rama"]) == set(guardado)
+    for r, x in nuevo["por_rama"].items():
+        for k in ("asalariados", "cuentapropistas"):
+            assert x[f"v_{k}"] / total == pytest.approx(guardado[r][k], abs=1e-7), (r, k)
+
+
+def test_chequeos_no_publica_montos(cuenta):
+    salida = subprocess.run([sys.executable, "-m", "python.cuenta.chequeos"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
+    doc = json.loads(salida)
+    assert doc["estado"] == "ok" and doc["validacion"] == "sin_validar" and doc["pendientes"]
+    assert {c["id"] for c in doc["controles"]} == set(m.cargar()["controles"])
+    # Solo pueden aparecer diferencias dentro de la tolerancia, las tolerancias y el año: ningún monto ni tasa.
+    def numeros(x):
+        if isinstance(x, dict):
+            x = list(x.values())
+        if isinstance(x, list):
+            return [n for y in x for n in numeros(y)]
+        return [x] if isinstance(x, (int, float)) else []
+    assert doc.pop("periodo") == 2023
+    assert numeros(doc) and max(abs(x) for x in numeros(doc)) <= 2
+    assert not re.search(r"\d{5}", json.dumps(doc))
+
+
+def test_solo_chequeos_usa_el_motor_marxista():
+    r = subprocess.run(["grep", "-rlE", "marxista", "--include=*.py", "--include=*.js", "python", "scripts", "app", "lib"],
+                       cwd=RAIZ, capture_output=True, text=True).stdout.split()
+    importan = {f for f in r if re.search(r"(import marxista|cuenta\.marxista|import .*\bmarxista\b)", (RAIZ / f).read_text(encoding="utf-8"))}
+    assert importan == {"python/cuenta/chequeos.py"}

@@ -51,7 +51,7 @@ test('idiomas: en inglés «surplus» no aparece solo (docs/glosario_es_en.md)',
 })
 
 test('idiomas: no quedan textos fijos en las pantallas traducidas', () => {
-  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView', 'StudyChat', 'PreguntarTutor', 'Recorrido']) {
+  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView', 'ChequeosMarxista', 'StudyChat', 'PreguntarTutor', 'Recorrido']) {
     const sueltos = readFileSync(`components/${f}.jsx`, 'utf-8').match(/>[^<>{}=()]*[A-Za-zÁ-ú]{4,}[^<>{}=()]*<\//g)
     assert.equal(sueltos, null, f)
   }
