@@ -9,6 +9,7 @@ import { TEXTOS_RECORRIDO } from '../../lib/textos/recorrido.js'
 import { TEXTOS_TUTOR } from '../../lib/textos/tutor.js'
 import { instrucciones, TERMINOS_EN } from '../../lib/chat/instrucciones.js'
 import { TEXTOS_CUENTA_2023 } from '../../lib/textos/cuenta2023.js'
+import { TEXTOS_PARTICIPACION_2024 } from '../../lib/textos/participacion2024.js'
 import { TEXTOS_CONTROLES } from '../../lib/textos/controles.js'
 import { celda, rotularKpi } from '../../lib/rotular-cuentas.js'
 import { numero, porcentaje, trimestre } from '../../lib/formato-numeros.js'
@@ -23,7 +24,7 @@ const IGUALES = [/^\.periodos\./, /^\.desde\.all$/, /^\.estados\.experimental$/,
   // Fórmulas y siglas del INDEC.
   /^\.kpis\.\w+\.tip\.2$/, /^\.kpis\.(rate_of_surplus_value|organic_composition)\.formula$/, /^\.kpis\.conv_ebe_rta\.label$/, /^\.tabla\.tip\.2$/, /^\.estados\.ok$/, /^\.columnas\.0$/, /^\.insignia$/, /^\.filas\.cvs$/, /^\.origenes\.indec$/, /^\.consultas\.columnas\.1$/, /^\.etapas\.2\.lectura\.3$/, /^\.seguir\.3$/]
 
-for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CUENTA_2023, TEXTOS_CONTROLES, TEXTOS_TUTOR, TEXTOS_RECORRIDO })) {
+for (const [nombre, textos] of Object.entries({ COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CUENTA_2023, TEXTOS_PARTICIPACION_2024, TEXTOS_CONTROLES, TEXTOS_TUTOR, TEXTOS_RECORRIDO })) {
   test(`idiomas: ${nombre} está completo y traducido`, () => {
     assert.deepEqual(Object.keys(textos), IDIOMAS)
     const [es, en] = [Object.fromEntries(hojas(textos.es)), Object.fromEntries(hojas(textos.en))]
@@ -46,13 +47,13 @@ test('idiomas: cada pestaña tiene nombre y dirección propios', () => {
 })
 
 test('idiomas: en inglés «surplus» no aparece solo (docs/glosario_es_en.md)', () => {
-  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CUENTA_2023, TEXTOS_CONTROLES, TEXTOS_TUTOR, TEXTOS_RECORRIDO].flatMap((t) => hojas(t.en))) {
+  for (const [k, v] of [COMUN, TEXTOS_INICIO, TEXTOS_ABOUT, TEXTOS_CUENTAS, TEXTOS_CUENTA_2023, TEXTOS_PARTICIPACION_2024, TEXTOS_CONTROLES, TEXTOS_TUTOR, TEXTOS_RECORRIDO].flatMap((t) => hojas(t.en))) {
     assert.ok(!/(?<!operating )surplus(?! value| population)/i.test(v || ''), `${k}: ${v}`)
   }
 })
 
 test('idiomas: no quedan textos fijos en las pantallas traducidas', () => {
-  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView', 'ChequeosMarxista', 'Cuenta2023', 'StudyChat', 'PreguntarTutor', 'Recorrido']) {
+  for (const f of ['AboutView', 'InicioView', 'Navbar', 'GlobalControls', 'Dashboard', 'MarxianView', 'MarxianCharts', 'BacktestingView', 'ChequeosMarxista', 'Cuenta2023', 'Participacion2024', 'StudyChat', 'PreguntarTutor', 'Recorrido']) {
     const sueltos = readFileSync(`components/${f}.jsx`, 'utf-8').match(/>[^<>{}=()]*[A-Za-zÁ-ú]{4,}[^<>{}=()]*<\//g)
     assert.equal(sueltos, null, f)
   }

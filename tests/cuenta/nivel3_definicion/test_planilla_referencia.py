@@ -13,7 +13,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from python.cuenta import motor
+from python.cuenta import convencional, motor
 
 PLANILLA = Path(__file__).resolve().parents[1] / "referencia" / "Planilla_de_referencia_2024-T1_borrador_v2.xlsx"
 SHA256 = "95a0c8af0743665e485f5f27e45f9f514f7f82e212dfd9570136bc8249a6b222"
@@ -70,6 +70,17 @@ def test_indicadores():
     # Ficha COB: el motor cuenta como cubiertas las ramas sin ingreso mixto; la planilla, no. Las dos partes tienen que cerrar.
     cob = ind["participacion_laboral_ajustada"]["cobertura"]
     assert _coincide(valor("cobertura_D1a"), Decimal(cob["ratio_vab"]) - Decimal(cob["de_la_cual_no_corresponde"]), TOL_COCIENTE)
+
+
+def test_lo_que_se_publica_es_la_planilla_redondeada():
+    p, valor = convencional.resumen(CUENTA), lambda n: INDICADORES[n]["Valor 2024-T1"]
+    assert p["participacion_salarial_pct"] == round(100 * valor("participacion_salarial"), 1)
+    assert p["participacion_ajustada_pct"] == round(100 * valor("participacion_laboral_ajustada"), 1)
+    assert p["ingreso_mixto_trabajo_billones"] == round(valor("IMB_trabajo_total") / 1e6, 1)
+    assert p["ingreso_mixto_billones"] == round(OBSERVADAS["IMB"]["Valor 2024-T1"] / 1e6, 1)
+    assert p["cobertura_pct"] - p["sin_ingreso_mixto_pct"] == pytest.approx(round(100 * valor("cobertura_D1a"), 1))
+    sin, mitad, todo = (x["pct"] for x in p["sensibilidad"])
+    assert sin == p["participacion_salarial_pct"] < mitad < p["participacion_ajustada_pct"] < todo
 
 
 def test_c_v_s_no_disponibles_en_los_dos():
