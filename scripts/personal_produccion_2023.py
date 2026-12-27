@@ -36,14 +36,15 @@ def _rama(actividad: int | None, estatal: bool, eph: dict) -> str | None:
         return None
     for rama, intervalos in eph["ramas"].items():
         if any(a <= actividad <= b for a, b in intervalos):
-            return None if estatal and rama in eph["solo_privado"] else rama
+            return rama.replace("_privada", "_publica") if estatal and rama in eph["solo_privado"] else rama
     return None
 
 
 def calcular() -> dict:
     spec = yaml.safe_load((RAIZ / "spec" / "cuenta_marxista_2023.yaml").read_text(encoding="utf-8"))
     eph, manifiesto = spec["eph"], json.loads((DIR / "manifest.json").read_text(encoding="utf-8"))["fuentes"]
-    ramas = list(eph["ramas"])
+    ramas = list(eph["ramas"]) + [r.replace("_privada", "_publica") for r in eph["solo_privado"]]   # las públicas, solo para la sensibilidad de D2
+    horas = {r: [0.0, 0.0] for r in ramas}                        # no asalariados: [cuenta propia, total] (sensibilidad de LV, duda 2)
     casos, sin_codigo, partes, hashes = dict.fromkeys(ramas, 0), 0, {r: {"d2": [], "d2b": []} for r in ramas}, {}
     for clave in spec["fuentes"]["eph"]:
         ruta = DIR / manifiesto[clave]["archivo"]
@@ -55,7 +56,15 @@ def calcular() -> dict:
             nombre, = [n for n in z.namelist() if "individual" in n.lower() and n.lower().endswith(".txt")]
             with z.open(nombre) as f:
                 for fila in csv.DictReader(io.TextIOWrapper(f, encoding="latin-1"), delimiter=";"):
-                    if fila["ESTADO"] != "1" or fila["CAT_OCUP"] != "3":            # asalariados ocupados
+                    if fila["ESTADO"] != "1":                                        # ocupados
+                        continue
+                    if fila["CAT_OCUP"] in ("1", "2", "4"):                          # patrones, cuenta propia, familiares sin sueldo
+                        rama, h = _rama(_actividad(fila["PP04B_COD"]), False, eph), float(fila["PP3E_TOT"] or 0)
+                        if rama is not None and 0 < h < 999:
+                            horas[rama][1] += h * float(fila["PONDERA"])
+                            horas[rama][0] += h * float(fila["PONDERA"]) * (fila["CAT_OCUP"] == "2")
+                        continue
+                    if fila["CAT_OCUP"] != "3":
                         continue
                     ingreso, peso = float(fila["P21"] or 0), float(fila["PONDIIO"] or 0)
                     rama = _rama(_actividad(fila["PP04B_COD"]), fila["PP04A"] == "1", eph)
@@ -81,7 +90,7 @@ def calcular() -> dict:
         "nota": "Generado por scripts/personal_produccion_2023.py. Proporciones de la masa salarial, no montos. No editar a mano.",
         "fuentes_sha256": hashes, "sin_codigo_de_ocupacion": sin_codigo,
         "ramas": {r: {"asalariados_d2b": round(sum(partes[r]["d2b"]) / 4, 10), "cuentapropistas_d2": round(sum(partes[r]["d2"]) / 4, 10),
-                      "casos": casos[r]} for r in ramas},
+                      **({"horas_cuenta_propia": round(horas[r][0] / horas[r][1], 10)} if horas[r][1] else {}), "casos": casos[r]} for r in ramas},
     }
 
 

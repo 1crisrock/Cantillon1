@@ -11,7 +11,7 @@ import pytest
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ))
-from python.cuenta import chequeos, marxista as m  # noqa: E402
+from python.cuenta import chequeos, marxista as m, publicacion  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -150,8 +150,36 @@ def test_chequeos_no_publica_montos(cuenta):
     assert not re.search(r"\d{5}", json.dumps(doc))
 
 
-def test_solo_chequeos_usa_el_motor_marxista():
+def test_solo_chequeos_y_publicacion_usan_el_motor_marxista():
     r = subprocess.run(["grep", "-rlE", "marxista", "--include=*.py", "--include=*.js", "python", "scripts", "app", "lib"],
                        cwd=RAIZ, capture_output=True, text=True).stdout.split()
     importan = {f for f in r if re.search(r"(import marxista|cuenta\.marxista|import .*\bmarxista\b)", (RAIZ / f).read_text(encoding="utf-8"))}
-    assert importan == {"python/cuenta/chequeos.py"}
+    assert importan == {"python/cuenta/chequeos.py", "python/cuenta/publicacion.py"}
+
+
+def test_sensibilidades_mueven_en_el_sentido_esperado(contrato, cuenta):
+    x = m.sensibilidades(cuenta, contrato)
+    total = cuenta.v + cuenta.s
+    assert x["sin_patrones"][0] < cuenta.v and sum(x["sin_patrones"]) == pytest.approx(total)              # LV, duda 2
+    v, s = x["cuentapropistas_aparte"]                                                                     # D1b, opción B
+    assert v == pytest.approx(sum(r["asalariados"] for r in cuenta.v_ramas.values()))
+    assert total - v - s == pytest.approx(sum(r["imb"] for r in cuenta.v_ramas.values()))
+    assert x["publicas"][0] > cuenta.v and sum(x["publicas"]) > total                                      # D2, punto 2
+    dep = m.depreciacion(contrato, m.Cou(contrato), True)
+    assert x["maquinaria"][0] == cuenta.v and x["maquinaria"][1] < cuenta.s                                # D4, punto 3
+    assert sum(dep.values()) > sum(m.depreciacion(contrato, m.Cou(contrato)).values())
+
+
+def test_publicacion_experimental_y_con_rango(cuenta):
+    d = publicacion.publicar()
+    assert d["estado"] == "experimental"                                                                   # ficha PUB
+    assert (d["c"], d["v"], d["s"]) == tuple(round(x / 1e6, 1) for x in (cuenta.c, cuenta.v, cuenta.s))
+    assert d["tasa_plusvalia_pct"] % 10 == 0 and len(d["renglones"]) == 7
+    assert {x["id"] for x in d["variantes"]} == {"sin_patrones", "cuentapropistas_aparte", "publicas", "maquinaria", "segundo_calculo"}
+    assert not {"tasa_ganancia", "composicion_capital"} & set(d)
+
+
+@pytest.mark.parametrize("informe", [{"estado": "falla"}, {"estado": "error"}])
+def test_si_un_control_falla_no_se_publica_ningun_valor(monkeypatch, informe):
+    monkeypatch.setattr(chequeos, "informe", lambda: informe)
+    assert publicacion.publicar() == {"periodo": 2023, "estado": "no_disponible", "unidad": "billones_ars"}

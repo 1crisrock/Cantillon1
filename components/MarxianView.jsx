@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, AlertTriangle, Factory, Scale, Users } from 'lucide-react'
 import { useDashboard } from '@/lib/dashboard-context'
 import { TONE_CLASS, useEnginePayload } from '@/components/PythonEngineView'
+import Cuenta2023 from '@/components/Cuenta2023'
 import InfoTip from '@/components/InfoTip'
 import { ConventionalTable, ReserveArmyChart } from '@/components/MarxianCharts'
 import { ENGINE, MARXIAN } from '@/lib/constants/testIds'
@@ -159,6 +160,8 @@ export default function MarxianView({ cuentas = null }) {
           <p className="rounded-sm border border-border/60 bg-black/20 px-3 py-2 text-[12px] leading-relaxed text-slate-400">{t.metodo[fuente]}</p>
         </>
       )}
+
+      <div className="mt-10"><Cuenta2023 /></div>
     </div>
   )
 }

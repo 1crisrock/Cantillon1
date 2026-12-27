@@ -247,8 +247,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   cálculo de v, hecho por otro agente sin ver el motor, se compara con una tolerancia de 2 % fijada antes de conocerlo.
 - **Chequeos** (antes «Controles») reúne las validaciones y lo que falta. No muestra montos: c, v, s y sus cocientes siguen `no_disponible`.
 - **LV, aprobada por Pablo y Cristian** (26-dic): resuelve las siete dudas de lectura del segundo cálculo. Coincide con lo que ya hace el motor.
-- **Falta para publicar c, v y s:** la revisión humana de 2023 (IMD-18), que Pablo y Cristian acuerden que esa revisión alcanza, y revisar las
-  `convenciones` y la lista `abiertas` del contrato de 2023.
+- **Publicación experimental de 2023** (27-dic, ficha PUB): c, v, s y tasa de plusvalía en Cuentas marxistas, con aviso y rango según el criterio. **Aprobada
+  por Pablo y Cristian** (27-dic). Si un control falla, no se muestra ningún valor.
+- **Falta para sacar el rótulo experimental:** que una persona verifique a mano una o dos ramas (IMD-18), y revisar la lista `abiertas` del contrato de 2023.
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
   puntos 1 y 3 de D2. Sin código ni contrato. Pablo aclaró (26-dic) que las exclusiones van solo para los asalariados.
 - **Falta** reflejar D1a, D1b, O2a, D2, D2b, D3, D4, D4b, D5, D5b, D6, PC y E1 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).

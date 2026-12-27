@@ -1,6 +1,7 @@
 """Motor de c, v y s para 2023 anual (Hito B). **Revisión manual obligatoria** (AGENTS.md).
 
-SIN VALIDAR: la app no publica c, v, s ni sus cocientes. Chequeos muestra solo si los controles pasan (python/cuenta/chequeos.py).
+SIN VALIDAR por una persona: la app muestra c, v, s y s/v solo como experimentales (ficha PUB, python/cuenta/publicacion.py). Chequeos informa si los
+controles pasan (python/cuenta/chequeos.py).
 
 La plusvalía se calcula dos veces:
   1. por la producción:   valor agregado marxista − v, con el cuadro de oferta y utilización (COU);
@@ -143,8 +144,8 @@ def _impuestos(contrato: dict) -> float:
     return fsum(_celda(hoja, codigos.index(c), j) for c in contrato["impuestos_productos"])
 
 
-def depreciacion(contrato: dict, cou: Cou) -> dict[str, float]:
-    """Depreciación productiva a precios corrientes (ficha D4), por componente."""
+def depreciacion(contrato: dict, cou: Cou, toda_la_maquinaria: bool = False) -> dict[str, float]:
+    """Depreciación productiva a precios corrientes (ficha D4), por componente. `toda_la_maquinaria`: extremo del rango que pide D4."""
     anio = contrato["periodo"]
     tabla = json.loads((CONGELADO / "stock_capital_cuadros_9_10.json").read_text(encoding="utf-8"))
     if tabla["fuente_sha256"] != _manifiesto()[contrato["fuentes"]["stock"]]["sha256"]:
@@ -175,7 +176,7 @@ def depreciacion(contrato: dict, cou: Cou) -> dict[str, float]:
         "edificios": dep["construcciones"] * k["edif_privada"][str(anio)] / construcciones * edificios,
         "infraestructura_empresas": dep["construcciones"] * k["infra_empresas"][str(anio)] / construcciones,
         "maquinaria_agropecuaria": dep_agro,
-        "resto_maquinaria": resto * parte,
+        "resto_maquinaria": resto * (1.0 if toda_la_maquinaria else parte),
     }
 
 
@@ -298,3 +299,30 @@ def evaluar(contrato: dict | None = None) -> CuentaMarxista:
     if malos:
         raise Bloqueado(f"controles que no pasan: {', '.join(malos)}")
     return CuentaMarxista(c, v, s, ramas, renglones, total, controles)
+
+
+def sensibilidades(cuenta: CuentaMarxista, contrato: dict | None = None) -> dict[str, tuple[float, float]]:
+    """(v, s) si cambia una sola decisión. Son las variantes que las fichas piden dejar a la vista; no reemplazan a la base."""
+    k = contrato or cargar()
+    cgi, cou, personal = Cgi(k), Cou(k), _personal()
+    ramas, valor_agregado = cuenta.v_ramas, cuenta.v + cuenta.s
+
+    # LV, duda 2: solo las horas de quienes trabajan por su cuenta, sin patrones ni familiares sin sueldo.
+    sin_patrones = fsum(x["asalariados"] + min(x["equivalente"] * personal[r]["horas_cuenta_propia"], x["imb"]) * personal[r]["cuentapropistas_d2"]
+                        for r, x in ramas.items())
+    # D1b, opción B: el ingreso mixto de las ramas productivas no es v ni s.
+    solo_asalariados = fsum(x["asalariados"] for x in ramas.values())
+    imb = fsum(x["imb"] for x in ramas.values())
+    # D2, punto 2: enseñanza y salud públicas como productivas.
+    publicas = ("M_publica", "N_publica")
+    cou_pub = [r for x in publicas for r in k["ramas_cou"][x]]
+    v_pub = cuenta.v + fsum(cgi("RTA", x) * personal[x]["asalariados_d2b"] for x in publicas)
+    va_pub = valor_agregado + cou.suma("VAB", cou_pub) + fsum(cou.suma(x, cou_pub) for x in k["finanzas_y_alquileres"])
+    # D4, punto 3: toda la maquinaria sin apertura, a las ramas productivas.
+    dep_extra = fsum(depreciacion(k, cou, True).values()) - fsum(depreciacion(k, cou).values())
+    return {
+        "sin_patrones": (sin_patrones, valor_agregado - sin_patrones),
+        "cuentapropistas_aparte": (solo_asalariados, valor_agregado - solo_asalariados - imb),
+        "publicas": (v_pub, va_pub - v_pub),
+        "maquinaria": (cuenta.v, cuenta.s - dep_extra),
+    }

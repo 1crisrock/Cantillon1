@@ -1,0 +1,108 @@
+'use client'
+
+// c, v, s y tasa de plusvalía de 2023, experimentales (ficha PUB). Lee GET /api/cuenta-2023; no calcula nada.
+// El rango según el criterio se muestra siempre junto a la tasa. Textos: lib/textos/cuenta2023.js.
+
+import { useQuery } from '@tanstack/react-query'
+import { AlertTriangle } from 'lucide-react'
+import VistaLink from '@/components/VistaLink'
+import { useDashboard } from '@/lib/dashboard-context'
+import { MARXIAN } from '@/lib/constants/testIds'
+import { numero, porcentaje, rellenar } from '@/lib/formato-numeros'
+import { TEXTOS_CUENTA_2023 } from '@/lib/textos/cuenta2023'
+
+function Tabla({ titulo, bajada, columnas, testId, children, nota }) {
+  return (
+    <div className="min-w-0">
+      <h3 className="font-mono text-[15px] font-bold tracking-wide text-amber-300">{titulo}</h3>
+      {bajada && <p className="mt-0.5 text-[13px] text-slate-300">{bajada}</p>}
+      <table className="mt-2 w-full text-[13px]" data-testid={testId}>
+        <thead>
+          <tr className="border-b border-border/60 text-left text-[12px] text-slate-400">
+            {columnas.map((c, i) => <th key={c} className={`py-1.5 pr-2 font-normal ${i ? 'text-right' : ''}`}>{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
+      </table>
+      {nota && <p className="mt-2 text-[12px] text-slate-400">{nota}</p>}
+    </div>
+  )
+}
+
+export default function Cuenta2023() {
+  const { idioma } = useDashboard()
+  const t = TEXTOS_CUENTA_2023[idioma]
+  const { data, isPending } = useQuery({
+    queryKey: ['cuenta-2023'], queryFn: async () => (await fetch('/api/cuenta-2023')).json(), staleTime: Infinity, retry: 1,
+  })
+  const listo = data?.estado === 'experimental'
+  const pct = (x) => porcentaje(x, idioma, 0)
+  const tasas = listo ? [data.tasa_plusvalia_pct, ...data.variantes.map((x) => x.tasa_plusvalia_pct)] : []
+  const rango = { min: pct(Math.min(...tasas)), max: pct(Math.max(...tasas)) }
+  const celda = 'tabular whitespace-nowrap py-2 text-right font-mono'
+
+  return (
+    <section data-testid={MARXIAN.account2023} data-status={isPending ? 'cargando' : listo ? 'experimental' : 'no_disponible'}
+      className="mb-10 rounded-sm border border-orange-500/40 bg-card/40 p-4 sm:p-5">
+      <div className="mb-2 flex flex-wrap items-center gap-3">
+        <h2 className="font-mono text-[18px] font-bold tracking-wide text-amber-300">{t.titulo}</h2>
+        <span className="rounded-sm border border-orange-500/50 bg-orange-500/10 px-2 py-0.5 text-[12px] text-orange-300">{t.insignia}</span>
+      </div>
+      <p className="mb-4 flex max-w-4xl gap-2 text-[13px] leading-relaxed text-orange-200">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <span>{t.aviso} <VistaLink vista="backtest" className="underline underline-offset-2 hover:text-orange-100">{t.chequeos}</VistaLink></span>
+      </p>
+
+      {isPending && <p role="status" className="py-4 text-[14px] text-slate-300">{t.cargando}</p>}
+      {!isPending && !listo && <p role="alert" className="py-4 text-[14px] text-slate-300">{t.sinValores}</p>}
+
+      {listo && (
+        <>
+          <dl className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {['c', 'v', 's', 'tasa'].map((k) => (
+              <div key={k} className="rounded-sm border border-border bg-black/20 p-3">
+                <dt className="text-[13px] text-slate-300">{t.variables[k][0]}</dt>
+                <dd className="mt-1">
+                  <span className="tabular font-mono text-[22px] font-bold text-slate-100">
+                    {k === 'tasa' ? `≈ ${pct(data.tasa_plusvalia_pct)}` : numero(data[k], idioma, 1)}
+                  </span>
+                  {k !== 'tasa' && <span className="ml-1.5 text-[12px] text-slate-400">{t.unidad}</span>}
+                  <p className="mt-1 text-[12px] leading-snug text-slate-400">
+                    {rellenar(t.variables[k][1], { ...rango, x: numero(data.tasa_plusvalia_pct / 100, idioma, 1) })}
+                  </p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mb-6 max-w-4xl text-[14px] leading-relaxed text-slate-300">{t.lectura}</p>
+
+          <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
+            <Tabla titulo={t.renglones.titulo} columnas={t.renglones.columnas} nota={t.renglones.nota} testId={MARXIAN.account2023Lines}>
+              {data.renglones.map((x) => (
+                <tr key={x.id} className="border-b border-border/40 align-top">
+                  <td className="py-2 pr-3 text-slate-200">{t.renglones.lista[x.id]}</td>
+                  <td className={`${celda} pr-3 text-slate-200`}>{numero(x.billones, idioma, 1)}</td>
+                  <td className={`${celda} text-slate-300`}>{pct(x.pct_s)}</td>
+                </tr>
+              ))}
+            </Tabla>
+            <Tabla titulo={t.variantes.titulo} columnas={t.variantes.columnas} testId={MARXIAN.account2023Variants}
+              bajada={rellenar(t.variantes.bajada, rango)}>
+              <tr className="border-b border-border/40 align-top">
+                <td className="py-2 pr-3 font-bold text-slate-100">{t.variantes.base}</td>
+                <td className={`${celda} font-bold text-slate-100`}>{pct(data.tasa_plusvalia_pct)}</td>
+              </tr>
+              {data.variantes.map((x) => (
+                <tr key={x.id} className="border-b border-border/40 align-top">
+                  <td className="py-2 pr-3 text-slate-200">{t.variantes.lista[x.id]}</td>
+                  <td className={`${celda} text-slate-300`}>{pct(x.tasa_plusvalia_pct)}</td>
+                </tr>
+              ))}
+            </Tabla>
+          </div>
+          <p className="mt-5 max-w-4xl text-[12px] leading-relaxed text-slate-400">{t.nota}</p>
+        </>
+      )}
+    </section>
+  )
+}
