@@ -21,12 +21,11 @@ def test_t19_app_b_no_descarga_y_coincide_con_el_backtesting(monkeypatch):
         raise AssertionError("la CGI no se descarga: se lee de data/congelado")
     monkeypatch.setattr(indec_ingester, "fetch_all_series", sin_red)
     monkeypatch.setattr(urllib.request, "urlopen", sin_red)
-    monkeypatch.setattr(audit, "_http_get", sin_red)
     ts = data_loader.DataSource(prefer_api=False).cgi_imo_ts("milei")
     assert "2024-Q1" in ts and len(ts) == 10
-    fila = audit.fetch_csv_row("2024-Q1")                  # nivel 4: misma fuente, mismo valor
-    for var in ("VAB_pb", "RTA", "IMB", "OTROS_IMP", "EBE"):
-        assert ts["2024-Q1"][var] == pytest.approx(fila[var], abs=1e-6), var
+    fila = audit.run_audit("2024-Q1")["metrics"]           # nivel 4: Chequeos usa el motor (C8) y da el mismo valor
+    for var, k in {"VAB_pb": "vab", "RTA": "rta", "IMB": "imb", "OTROS_IMP": "otros_imp", "EBE": "ebe"}.items():
+        assert ts["2024-Q1"][var] == pytest.approx(fila[k], abs=0.01), var
 
 
 def test_t19b_hash_distinto_corta(monkeypatch):

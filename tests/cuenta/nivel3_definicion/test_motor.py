@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from python.cuenta import contrato, controles as ctl, convencional, d1a, indicadores, motor
+from python.cuenta import contrato, controles as ctl, convencional, d1a, indicadores, motor, negativas
 from python.cuenta.operaciones import OperacionError
 from python.cuenta.tipos import Estado, Valor, cero_estructural
 from python.cuenta.traza import Traza
@@ -197,14 +197,24 @@ def test_n5_alpha_solo_cambia_la_sensibilidad_de_d1a():
     assert ctl.errores_por_alpha(CUENTA.indicadores, rota, permitido) == ["N5 participacion_salarial: cambió con α"]
 
 
+@pytest.mark.parametrize("funcion, prueba", [("errores_de_definicion", "N1_c_como_residuo"), ("errores_de_definicion", "N4_desgaste_dos_veces"),
+                                              ("errores_de_resultado", "N2_no_disponible_con_numero"), ("errores_por_alpha", "N5_alfa_cambia_otra_cosa")])
+def test_chequeos_avisa_si_una_prueba_negativa_deja_de_detectar(monkeypatch, funcion, prueba):
+    assert set(negativas.correr().values()) == {True}
+    monkeypatch.setattr(ctl, funcion, lambda *a, **k: [])
+    assert negativas.correr()[prueba] is False
+
+
 # -- el motor está validado y conectado por un solo módulo --------------------------------------------
 
-def test_el_motor_validado_se_conecta_por_un_solo_modulo():
-    """Ficha VAL (IMD-7): validado solo para 2024-T1. La app lo usa únicamente a través de convencional.py, que frena si un control falla."""
+def test_los_valores_del_motor_salen_por_un_solo_modulo():
+    """Ficha VAL (IMD-7): validado solo para 2024-T1. La app recibe valores solo de convencional.py; negativas.py
+    corre el motor para probar errores y devuelve sí o no (C8)."""
     assert (CUENTA.validacion["estado"], CUENTA.validacion["periodo"]) == ("validado", "2024-T1")
     usan = subprocess.run(["grep", "-rlE", r"^\s*(from|import) .*\bmotor\b", "--include=*.py", "python", "scripts"],
                           cwd=ROOT, capture_output=True, text=True).stdout.split()
-    assert usan == ["python/cuenta/convencional.py"]
+    assert sorted(usan) == ["python/cuenta/convencional.py", "python/cuenta/negativas.py"]
+    assert all(type(x) is bool for x in negativas.correr().values())
 
 
 def test_no_se_publica_si_un_control_falla(monkeypatch):

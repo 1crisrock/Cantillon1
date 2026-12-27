@@ -1,4 +1,4 @@
-"""Publicación de la cuenta convencional 2024-T1 (fichas D1a, Q8, COB y VAL). Es el único módulo que conecta el motor con la app.
+"""Publicación de la cuenta convencional 2024-T1 (fichas D1a, Q8, COB y VAL). Es el único módulo que da a la app valores del motor.
 
 No calcula la cuenta: toma los resultados del motor y los redondea para mostrar. Si el contrato, una fuente o un control falla, no
 publica ningún valor. Los textos están en lib/textos/participacion2024.js. Nada de esto es capital variable.
@@ -34,6 +34,12 @@ def resumen(cuenta: motor.Cuenta) -> dict:
         "sensibilidad": [{"alfa": float(a), "pct": _pct(x["valor"])}          # ficha D1a: α es sensibilidad, no método
                          for a, x in ind["participacion_laboral_alpha"]["escenarios"].items()],
     }
+
+
+def trimestre(periodo: str) -> motor.Cuenta:
+    """La cuenta de cualquier trimestre de la fuente, para Chequeos. No frena si un control falla: Chequeos existe para mostrarlo.
+    Fuera de 2024-T1 el motor solo calcula la capa convencional (ficha Q9)."""
+    return motor.evaluar(periodo=periodo)
 
 
 def publicar() -> tuple[motor.Cuenta, dict]:
