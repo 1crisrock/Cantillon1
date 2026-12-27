@@ -32,7 +32,7 @@ UA = "CantillonTracker/1.0 (https://github.com/1crisrock/Cantillon1)"
 
 API = "https://apis.datos.gob.ar/series/api/series/?ids={ids}&limit=5000&format=json&metadata=full"
 
-# Fuentes de C4. `sha256_ficha`: hash fijado por una ficha aprobada (None si la ficha no lo fija).
+# Fuentes congeladas. `sha256_ficha`: hash fijado por una ficha aprobada (None si la ficha no lo fija).
 FUENTES = {
     "cgi_imo": {
         "archivo": "cgi_323_1.csv",
@@ -95,6 +95,34 @@ FUENTES = {
         "fecha_publicacion": "no_informada",
         "sha256_ficha": None,
         "ficha": None,
+    },
+    # Hito B: fuentes de 2023 para c, v y s (ficha PC). Todavía no las lee ningún motor.
+    "cou_2023": {
+        "archivo": "sh_cou_2023_06_26.xls",
+        "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_2023_06_26.xls",
+        "publicacion": "INDEC, Cuadros de oferta y utilización 2023, sh_cou_2023_06_26 (edición jun-2026)",
+        "fecha_publicacion": "no_informada",
+        "sha256_ficha": None,
+        "ficha": "PC",
+    },
+    "stock_capital": {
+        "archivo": "productividad_stock_capital_10_26.pdf",
+        "url": "https://www.indec.gob.ar/ftp/cuadros/economia/productividad_stock_capital_10_26.pdf",
+        "publicacion": "INDEC, Documento de trabajo N° 52, productividad 2016-2025 y stock de capital 2004-2025 (edición oct-2026), cuadros 9 y 10",
+        "fecha_publicacion": "no_informada",
+        "sha256_ficha": None,
+        "ficha": "D4",
+    },
+    **{
+        f"eph_2023_t{t}": {
+            "archivo": f"EPH_usu_{t}_Trim_2023_txt.zip",
+            "url": f"https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_{t}_Trim_2023_txt.zip",
+            "publicacion": f"INDEC, EPH, microdatos de uso público, trimestre {t} de 2023 (hogares e individuos)",
+            "fecha_publicacion": "no_informada",
+            "sha256_ficha": None,
+            "ficha": "D2b",
+        }
+        for t in (1, 2, 3, 4)
     },
 }
 

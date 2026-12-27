@@ -33,6 +33,17 @@
       "sha256": "f177885d32f5758ed44e766301284f4b7405ebe3d43e4adc7c3dcb2e182082de",
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_08_21.xls"
     },
+    "cou_2023": {
+      "archivo": "sh_cou_2023_06_26.xls",
+      "bytes": 584704,
+      "fecha_descarga": "2026-12-27T02:20:54+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "PC",
+      "last_modified_http": "Tue, 23 Jun 2026 18:52:51 GMT",
+      "publicacion": "INDEC, Cuadros de oferta y utilización 2023, sh_cou_2023_06_26 (edición jun-2026)",
+      "sha256": "5f3ec5956d980e71549522afbb926e6e190c7c472f960d8af4df5e843ac5e5f1",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_cou_2023_06_26.xls"
+    },
     "crosscheck_api_323_1": {
       "archivo": "api_series_323_1.json",
       "bytes": 24731,
@@ -55,6 +66,50 @@
       "sha256": "a186c3944d6364b9a70690424d7a4387a737d786accf10d345c8a2430d223127",
       "url": "https://apis.datos.gob.ar/series/api/series/?ids=53.1_TRTA_0_0_37,53.1_EBE_0_0_27,53.1_TINSA_0_0_41&limit=5000&format=json&metadata=full"
     },
+    "eph_2023_t1": {
+      "archivo": "EPH_usu_1_Trim_2023_txt.zip",
+      "bytes": 2965565,
+      "fecha_descarga": "2026-12-27T02:20:54+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "D2b",
+      "last_modified_http": "Fri, 04 Aug 2023 17:17:29 GMT",
+      "publicacion": "INDEC, EPH, microdatos de uso público, trimestre 1 de 2023 (hogares e individuos)",
+      "sha256": "a87097abe8abfb33d2aada09b27fdcb422606f5d84019c946b6496744526b924",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_1_Trim_2023_txt.zip"
+    },
+    "eph_2023_t2": {
+      "archivo": "EPH_usu_2_Trim_2023_txt.zip",
+      "bytes": 2987879,
+      "fecha_descarga": "2026-12-27T02:20:54+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "D2b",
+      "last_modified_http": "Fri, 03 Nov 2023 17:10:15 GMT",
+      "publicacion": "INDEC, EPH, microdatos de uso público, trimestre 2 de 2023 (hogares e individuos)",
+      "sha256": "868f6bd08b9dfe778673037c3f6c66508d2a36409ecaa29b38725e157f4a4d0e",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_2_Trim_2023_txt.zip"
+    },
+    "eph_2023_t3": {
+      "archivo": "EPH_usu_3_Trim_2023_txt.zip",
+      "bytes": 2971224,
+      "fecha_descarga": "2026-12-27T02:20:54+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "D2b",
+      "last_modified_http": "Thu, 08 Feb 2024 17:42:36 GMT",
+      "publicacion": "INDEC, EPH, microdatos de uso público, trimestre 3 de 2023 (hogares e individuos)",
+      "sha256": "b278eae36817302937f9422adbb260ab3007ec5f6227aaa5ee0706cd14926bd0",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_3_Trim_2023_txt.zip"
+    },
+    "eph_2023_t4": {
+      "archivo": "EPH_usu_4_Trim_2023_txt.zip",
+      "bytes": 3780943,
+      "fecha_descarga": "2026-12-27T02:20:54+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "D2b",
+      "last_modified_http": "Wed, 26 Nov 2025 22:25:04 GMT",
+      "publicacion": "INDEC, EPH, microdatos de uso público, trimestre 4 de 2023 (hogares e individuos)",
+      "sha256": "d2cfd3d8c4f4df549dafec59336cca7c5b9e3ea2c573bb8406e02f84b995ff1f",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/menusuperior/eph/EPH_usu_4_Trim_2023_txt.zip"
+    },
     "oferta_demanda": {
       "archivo": "sh_oferta_demanda_09_26.xls",
       "bytes": 764928,
@@ -76,8 +131,19 @@
       "publicacion": "INDEC, sh_VBP_VAB edición sep-2026 (09_26)",
       "sha256": "6c9677e2f8b953648a9b2a2f3377c8e440d9921cb262fbd5d53877dd36a2a396",
       "url": "https://www.indec.gob.ar/ftp/cuadros/economia/sh_VBP_VAB_09_26.xls"
+    },
+    "stock_capital": {
+      "archivo": "productividad_stock_capital_10_26.pdf",
+      "bytes": 4713087,
+      "fecha_descarga": "2026-12-27T02:20:54+00:00",
+      "fecha_publicacion": "no_informada",
+      "ficha": "D4",
+      "last_modified_http": "Tue, 06 Oct 2026 21:38:11 GMT",
+      "publicacion": "INDEC, Documento de trabajo N° 52, productividad 2016-2025 y stock de capital 2004-2025 (edición oct-2026), cuadros 9 y 10",
+      "sha256": "01b24028409fcfa8b81689c1285368756c62da0b926546ee391fc4917641ff76",
+      "url": "https://www.indec.gob.ar/ftp/cuadros/economia/productividad_stock_capital_10_26.pdf"
     }
   },
-  "generado": "2026-12-21T00:41:34+00:00",
+  "generado": "2026-12-27T02:20:54+00:00",
   "nota": "Generado por scripts/congelar_fuentes.py (C4). No editar a mano: el motor verifica cada SHA-256."
 }

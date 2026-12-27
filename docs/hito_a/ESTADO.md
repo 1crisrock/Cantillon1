@@ -238,7 +238,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **D1b, D3, D5 y D6, aprobadas por Pablo y Cristian** (26-dic): con esto D1a a D6 tienen decisión. Sin código ni contrato.
 - **D4b, D5b, PC y E1, aprobadas por Pablo y Cristian** (26-dic): tope sobre el IMB bruto y depreciación restada una sola vez; siete renglones para s;
   c, v y s empiezan por **2023 anual** y siguen con 2024 anual; no se empalman series. El Hito A sigue en 2024-T1.
-- **Falta antes del motor del Hito B:** aceptar el Hito A, congelar las fuentes de 2023 (COU, inversión y stock, EPH) y tener los valores de referencia de
+- **Fuentes de 2023 congeladas** (26-dic): COU 2023, stock de capital y los cuatro trimestres de la EPH, con SHA-256 y pruebas de coherencia
+  (`tests/cuenta/test_fuentes_2023.py`). El VAB y el VBP del COU coinciden con las series ya congeladas. Ningún motor las lee todavía.
+- **Falta antes del motor del Hito B:** aceptar el Hito A, transcribir los cuadros del stock de capital (están en PDF) y tener los valores de referencia de
   c, v y s de 2023 (IMD-18).
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
   puntos 1 y 3 de D2. Sin código ni contrato. Pablo aclaró (26-dic) que las exclusiones van solo para los asalariados.
