@@ -240,7 +240,9 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   c, v y s empiezan por **2023 anual** y siguen con 2024 anual; no se empalman series. El Hito A sigue en 2024-T1.
 - **Fuentes de 2023 congeladas** (26-dic): COU 2023, stock de capital y los cuatro trimestres de la EPH, con SHA-256 y pruebas de coherencia
   (`tests/cuenta/test_fuentes_2023.py`). El VAB y el VBP del COU coinciden con las series ya congeladas. Ningún motor las lee todavía.
-- **Falta antes del motor del Hito B:** aceptar el Hito A, transcribir los cuadros del stock de capital (están en PDF) y tener los valores de referencia de
+- **Stock de capital en tabla** (26-dic): `data/congelado/stock_capital_cuadros_9_10.json`, transcripto del PDF sin calcular nada. Dos lecturas
+  independientes coinciden y las sumas cierran (`tests/cuenta/test_stock_capital.py`).
+- **Falta antes del motor del Hito B:** aceptar el Hito A y tener los valores de referencia de
   c, v y s de 2023 (IMD-18).
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
   puntos 1 y 3 de D2. Sin código ni contrato. Pablo aclaró (26-dic) que las exclusiones van solo para los asalariados.
