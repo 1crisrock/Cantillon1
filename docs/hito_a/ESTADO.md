@@ -314,7 +314,7 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
 - **Qué hay:** `python/cuenta/{lector,motor,controles,d1a,indicadores,traza}.py` y `data/congelado/correspondencia_sh_vbp_vab.json`.
   Ejecuta el contrato por rama y total; los seis controles cierran; c, v, s y sus cocientes siguen `no_disponible`.
 - **Tests:** niveles 2 y 3 y las cinco pruebas negativas, verificados con mutaciones.
-- **Revisión manual pendiente (Cristian):** `motor.py`, `d1a.py`, `controles.py`, `indicadores.py`, y los tests de nivel 3 y negativos.
+- **Revisión manual (Cristian, 26-dic-2026):** hecha antes de mergear el PR #47, según confirmó. Sin observaciones registradas.
 - **Límite de la independencia:** la ficha D1a ya muestra un cálculo exploratorio con el mismo método. Conviene que la planilla se arme rama por
   rama desde los archivos, sin mirar esa ficha.
 - **Para confirmar con Pablo (no se decidió nada):**
