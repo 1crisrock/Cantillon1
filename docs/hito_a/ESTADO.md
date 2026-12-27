@@ -1,6 +1,6 @@
 # Estado del Hito A
 
-**Última actualización:** 27-dic-2026, motor C6 validado para 2024-T1 (ficha VAL) y conectado a la app.
+**Última actualización:** 27-dic-2026, C8 hecho: Chequeos corre el motor validado.
 
 **En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7) y conectado a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
 
@@ -285,7 +285,19 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   `/api/python?app=cuenta`: si un control falla, no se publica ningún valor. T18c invertido (IMD-7, ficha VAL). Inicio («Podés estudiar»),
   Acerca de y el tutor quedaron al día; el tutor no recibe el valor.
 - **Para corregir con Pablo:** la ficha D1a dice que el tope se activa en «10 de 18» ramas y aperturas, pero enumera 9, y el motor también da 9.
-- **Sigue pendiente:** los demás trimestres y Chequeos (C8), que todavía usa la proporción fija α.
+- **Sigue pendiente:** los demás trimestres (IMD-20, CT 3) y un solo cálculo en toda la app (C10).
+
+## C8, Chequeos usa el motor (27-dic-2026; IMD-9 e IMD-10)
+- `scripts/audit_2024q1.py` ya no calcula la cuenta: corre el motor en cualquiera de los 42 trimestres (ficha Q9) y muestra sus controles, con
+  la tolerancia del contrato. Conserva el contraste con las series 323.1 y 53.1 de la API. Suma la traza completa (`trace`) y los requisitos.
+- Controles nuevos en pantalla: huellas SHA-256, partes = total por rama, misma edición, ramas = total, `entre_fuentes`, `precios_mercado`,
+  cobertura y las cinco pruebas negativas (`python/cuenta/negativas.py`).
+- **Participación laboral ajustada:** la del método aprobado, con α = 0; 0,5 y 1 como comparación, solo en 2024-T1. En los demás trimestres sale
+  «no disponible»: antes Chequeos mostraba α = 0,5 en todos, contra la ficha Q9. Si un control falla, sale «bloqueado».
+- Se rotula cada trimestre como definitivo, provisorio o preliminar (ficha Q9).
+- Tests: T08, T09, T10, T15 y T15b reescritos sobre los archivos congelados (H16, H17, H18; antes usaban un CSV sintético). `test_t08b` compara
+  Chequeos con lo que publica Cuentas marxistas (nivel 4).
+- **Para C10:** la tarjeta por período de Cuentas marxistas todavía usa α = 0,5 fuera de 2024-T1. Es la misma situación.
 
 ## Chat de estudio (25-dic-2026; prueba interna, fuera del Hito A)
 - Tutor con Gemini en Vertex AI, para estudiantes y militancia, con código de acceso. Adelanta la etapa 7.1 (CT 7) por decisión de Cristian.

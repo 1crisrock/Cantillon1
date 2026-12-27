@@ -1,7 +1,7 @@
 'use client'
 
-// «Chequeos»: reúne las validaciones. Arriba, la cuenta marxista de 2023 y lo que falta (components/ChequeosMarxista.jsx). Abajo, corre scripts/audit_2024q1.py con GET /api/backtest?quarter=YYYY-Qn&lang=es|en y muestra el registro,
-// el resumen y cada control. Lee la fuente congelada del INDEC. c, v, s y sus cocientes llegan nulos («no disponible»).
+// «Chequeos»: reúne las validaciones. Arriba, la cuenta marxista de 2023 y lo que falta (components/ChequeosMarxista.jsx). Abajo, corre el motor de la cuenta convencional
+// (scripts/audit_2024q1.py, C8) con GET /api/backtest?quarter=YYYY-Qn&lang=es|en y muestra el registro, el resumen y cada control. c, v, s y sus cocientes llegan nulos («no disponible»).
 // Textos: lib/textos/controles.js.
 
 import { useEffect, useRef, useState } from 'react'
@@ -21,7 +21,7 @@ const ROJO = 'border-red-500/40 text-red-300 bg-red-500/10'
 const AMARILLO = 'border-amber-500/40 text-amber-300 bg-amber-500/10'
 const GRIS = 'border-slate-500/40 text-slate-300 bg-slate-500/5'
 const COLOR_RESULTADO = { ok: VERDE, fail: ROJO, warn: AMARILLO }
-const COLOR_ESTADO = { publicado: 'text-emerald-300', calculado: 'text-emerald-300', escenario: 'text-sky-300', no_disponible: 'text-slate-400', sin_datos: 'text-red-300' }
+const COLOR_ESTADO = { publicado: 'text-emerald-300', calculado: 'text-emerald-300', parcial: 'text-emerald-300', bloqueado: 'text-red-300', escenario: 'text-sky-300', no_disponible: 'text-slate-400', sin_datos: 'text-red-300' }
 
 function Titulo({ icono: Icono, color, bajada, children }) {
   return (
@@ -115,7 +115,10 @@ export default function BacktestingView() {
     fila('ebe', 'ebe', numero(m.ebe, idioma), 'indec'),
     fila('otros', 'otros_imp', numero(m.otros_imp, idioma), 'indec'),
     fila('part', 'participacion_salarial', fraccion(m.participacion_salarial), 'cociente'),
-    fila('ajust', 'participacion_ajustada_alpha', fraccion(m.participacion_ajustada_alpha), 'escenario'),
+    fila('ajust', 'participacion_ajustada', fraccion(m.participacion_ajustada), result.estados?.participacion_ajustada === 'no_disponible' ? 'solo2024' : 'ramas'),
+    // Fuera de 2024-T1 no hay escenarios α (ficha Q9): alcanza con la fila anterior.
+    ...['participacion_alfa_0', 'participacion_alfa_05', 'participacion_alfa_1']
+      .filter((k) => m[k] !== null).map((k) => fila(k, k, fraccion(m[k]), 'escenario')),
     fila('ebe_rta', 'ebe_rta', numero(m.ebe_rta, idioma, 4), 'cociente'),
     fila('cvs', 'c', '—', 'requiere'),
   ] : []
@@ -167,7 +170,7 @@ export default function BacktestingView() {
         <>
           <div className="mb-5 grid grid-cols-1 gap-4 xl:grid-cols-2">
             <Card className="min-w-0 border-border bg-card/40" data-testid={BACKTESTING.summaryTable}>
-              <Titulo icono={ShieldCheck} color="text-amber-400" bajada={rellenar(t.resumenBajada, { q })}>{t.resumen}</Titulo>
+              <Titulo icono={ShieldCheck} color="text-amber-400" bajada={rellenar(t.resumenBajada, { q, condicion: t.condicion[result.condicion] })}>{t.resumen}</Titulo>
               <CardContent className="overflow-x-auto pt-0">
                 <table className="w-full text-[13px]">
                   <thead>
@@ -178,10 +181,10 @@ export default function BacktestingView() {
                   <tbody>
                     {filas.map((f) => (
                       <tr key={f.clave} className="border-b border-border/40">
-                        <td className="py-2 pr-2 text-slate-200">{rellenar(t.filas[f.clave], { alfa: numero(result.alpha, idioma, 2, 0) })}</td>
+                        <td className="py-2 pr-2 text-slate-200">{t.filas[f.clave]}</td>
                         <td data-testid={`${BACKTESTING.rowValue}-${f.clave}`} className={`tabular whitespace-nowrap px-2 py-2 text-right font-mono ${COLOR_ESTADO[f.estado]}`}>{f.valor}</td>
                         <td className="px-2 py-2 text-[12px] text-slate-400">{f.origen}</td>
-                        <td className={`px-2 py-2 text-[12px] ${COLOR_ESTADO[f.estado]}`}>{t.estados[f.estado]}</td>
+                        <td className={`px-2 py-2 text-[12px] ${COLOR_ESTADO[f.estado]}`}>{rellenar(t.estados[f.estado], { x: porcentaje(m.cobertura_pct, idioma, 0) })}</td>
                       </tr>
                     ))}
                   </tbody>

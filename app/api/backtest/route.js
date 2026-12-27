@@ -5,7 +5,7 @@ import path from 'path'
 
 const execFileAsync = promisify(execFile)
 
-// Backtest bridge — runs scripts/audit_2024q1.py (CGI-IMO quarter audit) as a
+// Backtest bridge — runs scripts/audit_2024q1.py (engine checks for one quarter) as a
 // subprocess and returns its single JSON document. Same spawn contract as the
 // python engine bridge (app/api/python/[[...path]]/route.js): async execFile
 // only — a sync spawn would block the event loop.

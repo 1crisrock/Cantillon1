@@ -1,95 +1,99 @@
-"""Línea base de scripts/audit_2024q1.py (T08, T09, T10, T15).
+"""scripts/audit_2024q1.py, que alimenta Chequeos (T08, T09, T10, T15). Desde C8 corre el motor: los tests usan los archivos congelados.
 
-Sin red: se parchea `_http_get`. El CSV es SINTÉTICO, reconstruido de la tabla del paso 2 de la
-especificación (no son los valores reales del archivo del INDEC). Unidades: millones de pesos.
+Para provocar fallas se altera la cuenta que devuelve el motor, no los archivos.
 """
-import importlib.util
 import json
-import pathlib
+import urllib.request
+from dataclasses import replace
 
 import pytest
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
-_spec = importlib.util.spec_from_file_location("audit_2024q1", ROOT / "scripts" / "audit_2024q1.py")
-audit = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(audit)
+from python.cuenta import convencional
+from scripts import audit_2024q1 as audit
 
-HEADER = (
-    "indice_tiempo,total_general_vab_pb,"
-    "total_general_remuneracion_trabajo_asalariado,"
-    "total_general_ingreso_bruto_mixto,total_general_imp_net_sub_actividad,"
-    "total_general_excedente_explotacion_bruto\n"
-)
+CUENTA = convencional.trimestre("2024-T1")
+ALFAS = ("participacion_alfa_0", "participacion_alfa_05", "participacion_alfa_1")
 
 
-def csv_row(vab, rta, imb, otros, ebe, fecha="2024-01-01"):
-    return (HEADER + f"{fecha},{vab},{rta},{imb},{otros},{ebe}\n").encode()
+def con(monkeypatch, cuenta):
+    monkeypatch.setattr(audit.convencional, "trimestre", lambda periodo: cuenta)
 
 
-def sin_red(monkeypatch, csv_bytes):
-    """Sustituye el CSV congelado; el cross-check falla -> queda en WARN.
-
-    Desde «no disponible» el audit lee data/congelado (no descarga, H15); además se bloquea la red.
-    """
-    def sin_cross():
-        raise audit.AuditError("sin cross-check en tests")
-    def sin_http(url, timeout=30):
-        raise AssertionError(f"el audit no debe descargar: {url}")
-    monkeypatch.setattr(audit, "_leer_csv", lambda: csv_bytes)
-    monkeypatch.setattr(audit, "_leer_crosscheck", sin_cross)
-    monkeypatch.setattr(audit, "_http_get", sin_http)
-
-
-# Cierra exacto: 155,3 + 57,6 − 3,2 + 148,8 = 358,5 (billones, expresado en millones de pesos)
-BASE = csv_row(358_500_000, 155_300_000, 57_600_000, -3_200_000, 148_800_000)
+def test_t08_los_valores_son_los_del_motor():
+    """H17 (C8): el script ya no calcula. c, v, s y sus cocientes siguen en None, con sus requisitos."""
+    r = audit.run_audit("2024-Q1")
+    m, ind = r["metrics"], CUENTA.indicadores
+    assert r["engine"] == "cuenta" and r["status"] == "ok"
+    assert m["otros_imp"] == round(float(CUENTA.valores["OINS"][None].monto), 2)
+    assert m["participacion_salarial"] == round(float(ind["participacion_salarial"]["valor"]), 6)
+    assert m["participacion_ajustada"] == round(float(ind["participacion_laboral_ajustada"]["valor"]), 6)
+    esc = ind["participacion_laboral_alpha"]["escenarios"]
+    assert [m[k] for k in ALFAS] == [round(float(esc[a]["valor"]), 6) for a in ("0", "0.5", "1")]
+    assert [m[k] for k in audit.MARXISTAS] == [None] * 6
+    assert "D2" in r["requisitos"]["capital_variable"]
 
 
-def test_t08_c_no_disponible_no_residuo(monkeypatch):
-    """H17 (invertido, feedback de Pablo punto 3): c ya no es el residuo OTROS_IMP; c, v, s y los
-    cocientes salen None (no disponible). La cuenta convencional se publica tal cual."""
-    sin_red(monkeypatch, BASE)
-    r = audit.run_audit("2024-Q1", 0.5)
-    m = r["metrics"]
-    assert (m["v"], m["s"], m["c"]) == (None, None, None)
-    assert (m["s_v"], m["c_v"], m["p_prime"]) == (None, None, None)
-    assert m["otros_imp"] == -3_200_000.0
-    assert m["participacion_salarial"] == round(155_300_000 / 358_500_000, 6)
-    assert m["participacion_ajustada_alpha"] == round((155_300_000 + 0.5 * 57_600_000) / 358_500_000, 6)
-    assert r["status"] == "ok"               # los controles que quedan son de la cuenta convencional
+def test_t08b_coincide_con_lo_que_publica_cuentas_marxistas():
+    """Nivel 4: el mismo indicador da lo mismo en las dos pantallas."""
+    m, p = audit.run_audit("2024-Q1")["metrics"], convencional.publicar()[1]
+    assert round(100 * m["participacion_ajustada"], 1) == p["participacion_ajustada_pct"]
+    assert round(100 * m["participacion_salarial"], 1) == p["participacion_salarial_pct"]
+    assert [round(100 * m[k], 1) for k in ALFAS] == [x["pct"] for x in p["sensibilidad"]]
 
 
-@pytest.mark.parametrize("alpha", [0.0, 0.25, 0.5, 1.0])
-def test_t09_sin_identidad_tautologica(monkeypatch, alpha):
-    """H16 (invertido): se quitan identity_value y ratio_sv (cerraban por construcción). El residuo
-    publicado es el de la identidad de la CGI, y α solo mueve la participación ajustada."""
-    sin_red(monkeypatch, BASE)
-    r = audit.run_audit("2024-Q1", alpha)
+def test_t09_controles_del_motor_y_sin_identidad_tautologica():
+    """H16: no hay identity_value ni ratio_sv. El residuo publicado sale del control carga_cgi."""
+    r = audit.run_audit("2024-Q1")
     ids = {c["id"] for c in r["checks"]}
-    assert "identity_value" not in ids and "ratio_sv" not in ids
-    assert "identity_closure" in ids
-    assert r["metrics"]["identity_residual"] == 0.0
-    assert r["metrics"]["c"] is None
+    assert not ids & {"identity_value", "ratio_sv"}
+    assert {"fuentes", "negativas", *CUENTA.controles} <= ids and {"entre_fuentes", "precios_mercado"} <= ids
+    assert {c["status"] for c in r["checks"]} == {"ok"}
+    total = next(f for f in CUENTA.controles["carga_cgi"].filas if f["rama"] == "total")
+    assert r["metrics"]["identity_residual"] == round(float(total["diferencia"]), 6)
 
 
 def test_t09b_no_descarga(monkeypatch):
-    """H15 (invertido): sin parche, el audit lee data/congelado con SHA verificado y no usa la red."""
-    def sin_http(url, timeout=30):
-        raise AssertionError(f"el audit no debe descargar: {url}")
-    monkeypatch.setattr(audit, "_http_get", sin_http)
-    r = audit.run_audit("2024-Q1", 0.5)
-    assert r["status"] == "ok"
-    assert r["metrics"]["c"] is None
-    assert {c["status"] for c in r["checks"]} == {"ok"}
+    """H15: lee data/congelado con SHA verificado y no usa la red."""
+    def sin_red(*a, **k):
+        raise AssertionError("Chequeos no debe descargar")
+    monkeypatch.setattr(urllib.request, "urlopen", sin_red)
+    assert audit.run_audit("2024-Q1")["status"] == "ok"
+
+
+def test_fuera_de_2024t1_solo_la_capa_convencional():
+    """Ficha Q9: sin ajustada ni α en otros trimestres. El INDEC rotula los datos como definitivos, provisorios o preliminares."""
+    for q, condicion in (("2016-Q1", "definitivo"), ("2023-Q4", "definitivo"), ("2024-Q2", "provisorio"), ("2026-Q2", "preliminar")):
+        r = audit.run_audit(q)
+        assert (r["status"], r["condicion"]) == ("ok", condicion), q
+        for k in ("participacion_ajustada", *ALFAS):
+            assert (r["metrics"][k], r["estados"][k]) == (None, "no_disponible"), (q, k)
+        assert r["metrics"]["participacion_salarial"] > 0
+        assert not {"entre_fuentes", "precios_mercado"} & {c["id"] for c in r["checks"]}
+
+
+def test_si_un_control_falla_se_ve_y_bloquea_la_ajustada(monkeypatch):
+    malo = replace(CUENTA.controles["agregacion"], ok=False, errores=["total: diferencia 5"])
+    con(monkeypatch, replace(CUENTA, controles={**CUENTA.controles, "agregacion": malo}))
+    r = audit.run_audit("2024-Q1")
+    c = next(c for c in r["checks"] if c["id"] == "agregacion")
+    assert (r["status"], c["status"]) == ("fail", "fail") and "diferencia 5" in c["detail"]
+    assert r["log"][3].endswith("FAIL")
+    for k in ("participacion_ajustada", *ALFAS):
+        assert (r["metrics"][k], r["estados"][k]) == (None, "bloqueado"), k
+
+
+def test_si_el_motor_deja_de_detectar_un_error_se_ve(monkeypatch):
+    monkeypatch.setattr(audit.negativas, "correr", lambda: {"N1": True, "N2": False})
+    r = audit.run_audit("2024-Q1")
+    assert r["status"] == "fail" and r["log"][5].endswith("FAIL")
 
 
 def test_t10_sin_nan_en_el_json(monkeypatch):
-    """H18 (invertido en C2.4): con v = 0, s_v/c_v/p_prime (y ebe_rta, rta = 0) son None, no NaN,
-    y el resultado se serializa con allow_nan=False."""
-    sin_red(monkeypatch, csv_row(100, 0, 20, 0, 80))
-    r = audit.run_audit("2024-Q1", 0.0)
-    m = r["metrics"]
-    assert (m["s_v"], m["c_v"], m["p_prime"], m["ebe_rta"]) == (None, None, None, None)
-    assert m["participacion_salarial"] == 0.0
+    """H18: un cociente sin valor sale None, no NaN, y el resultado se serializa con allow_nan=False."""
+    ind = {**CUENTA.indicadores, "benchmark_excedente": {**CUENTA.indicadores["benchmark_excedente"], "valor": None}}
+    con(monkeypatch, replace(CUENTA, indicadores=ind))
+    r = audit.run_audit("2024-Q1")
+    assert r["metrics"]["ebe_rta"] is None and r["estados"]["ebe_rta"] != "calculado"
     json.dumps(r, allow_nan=False)
 
 
@@ -106,51 +110,53 @@ def test_t10b_serve_rechaza_nan_sin_salida_parcial(monkeypatch, capsys):
     assert (err["tipo"], err["clase"]) == ("error_motor", "ValueError")
 
 
-def test_t15_contrato_con_la_interfaz(monkeypatch):
+def test_t15_contrato_con_la_interfaz():
     """BacktestingView.jsx depende de estas claves. No romperlas sin actualizar la UI."""
-    sin_red(monkeypatch, BASE)
-    r = audit.run_audit("2024-Q1", 0.5)
-    for k in ("status", "quarter", "generated_at", "log", "checks", "metrics", "source"):
+    r = audit.run_audit("2024-Q1")
+    for k in ("status", "quarter", "condicion", "generated_at", "log", "checks", "metrics", "estados", "requisitos", "trace", "source"):
         assert k in r, k
     assert "csv_url" in r["source"]
-    for k in ("v", "s", "c", "s_v", "identity_residual", "identity_pct"):
+    for k in ("v", "s", "c", "s_v", "identity_residual", "identity_pct", "cobertura_pct"):
         assert k in r["metrics"], k
     assert all(isinstance(line, str) for line in r["log"])
     for ck in r["checks"]:
         assert {"id", "label", "status", "expected", "actual"} <= set(ck)
         assert ck["status"] in {"ok", "warn", "fail"}
+    assert {"variable", "rama", "operacion", "insumos", "resultado", "estado"} <= set(r["trace"][0])
 
 
-def test_t15b_estado_de_cada_metrica_viene_en_el_payload(monkeypatch):
+def test_t15b_estado_de_cada_metrica_viene_en_el_payload():
     """C9: BacktestingView pinta cada fila con `estados`, no lo infiere. Un no_disponible nunca trae número."""
-    sin_red(monkeypatch, BASE)
-    r = audit.run_audit("2024-Q1", 0.5)
+    r = audit.run_audit("2024-Q1")
     e = r["estados"]
     assert set(e) <= set(r["metrics"])
-    assert set(e.values()) <= {"publicado", "calculado", "escenario", "no_disponible"}
     for k, estado in e.items():
-        if estado == "no_disponible":
-            assert r["metrics"][k] is None, k
-        else:
-            assert r["metrics"][k] is not None, k
-    assert e["participacion_ajustada_alpha"] == "escenario"
-    assert {e[k] for k in ("c", "v", "s", "s_v", "c_v", "p_prime")} == {"no_disponible"}
+        assert (r["metrics"][k] is None) == (estado == "no_disponible"), k
+    assert e["participacion_ajustada"] == "parcial" and {e[k] for k in ALFAS} == {"escenario"}      # fichas Q8 y D1a
+    assert {e[k] for k in audit.MARXISTAS} == {"no_disponible"}
 
 
 def test_registro_en_dos_idiomas():
-    """El idioma cambia los textos, no los números ni los estados; y el paso 3 dice FAIL si un control no coincide."""
-    import scripts.audit_2024q1 as aud
-    assert aud.TEXTOS["es"].keys() == aud.TEXTOS["en"].keys()
-    es, en = aud.run_audit("2024-Q1", 0.5), aud.run_audit("2024-Q1", 0.5, "en")
-    assert es["metrics"] == en["metrics"] and es["estados"] == en["estados"] and es["status"] == en["status"] == "ok"
-    assert [c["status"] for c in es["checks"]] == [c["status"] for c in en["checks"]]
-    assert all(a != b for a, b in zip(es["log"], en["log"]))
-    assert not any("{" in linea for linea in es["log"] + en["log"])
+    """El idioma cambia los textos, no los números ni los estados."""
+    assert audit.TEXTOS["es"].keys() == audit.TEXTOS["en"].keys()
+    for q in ("2024-Q1", "2019-Q3"):
+        es, en = audit.run_audit(q), audit.run_audit(q, "en")
+        assert es["metrics"] == en["metrics"] and es["estados"] == en["estados"] and es["status"] == en["status"] == "ok"
+        assert [c["status"] for c in es["checks"]] == [c["status"] for c in en["checks"]]
+        assert all(a != b for a, b in zip(es["log"], en["log"]))
+        assert not any("{" in x for d in (es, en) for x in d["log"] + [c[k] for c in d["checks"] for k in ("label", "expected", "actual")])
 
 
 def test_registro_no_dice_ok_si_no_coincide(monkeypatch):
-    import scripts.audit_2024q1 as aud
-    real = aud.fetch_crosscheck
-    monkeypatch.setattr(aud, "fetch_crosscheck", lambda q: {**real(q), "rta_api": 1.0})
-    r = aud.run_audit("2024-Q1", 0.5)
+    real = audit.fetch_crosscheck
+    monkeypatch.setattr(audit, "fetch_crosscheck", lambda q: {**real(q), "rta_api": 1.0})
+    r = audit.run_audit("2024-Q1")
     assert r["status"] == "fail" and r["log"][2].endswith("FAIL") and "NO coinciden" in r["log"][2]
+
+
+def test_sin_series_de_la_api_queda_sin_verificar(monkeypatch):
+    def sin_datos(q):
+        raise audit.AuditError("sin datos")
+    monkeypatch.setattr(audit, "fetch_crosscheck", sin_datos)
+    r = audit.run_audit("2024-Q1")
+    assert [c["status"] for c in r["checks"] if c["id"].startswith("api_")] == ["warn"] * 4
