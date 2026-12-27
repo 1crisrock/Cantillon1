@@ -1,9 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { COMUN } from '../../lib/textos/comun.js'
 import { TEXTOS_ABOUT } from '../../lib/textos/about.js'
+import { ANCLAS } from '../../lib/anclas.js'
+import { TEXTOS_ESTUDIAR } from '../../lib/textos/estudiar.js'
 import { TEXTOS_RECORRIDO } from '../../lib/textos/recorrido.js'
 import { IDIOMAS, rutaVista, VISTA_INICIAL, VISTAS, VISTAS_LEGIBLES } from '../../lib/vistas.js'
 
@@ -51,4 +53,40 @@ test('recorrido: datos del motor, ejemplos rotulados y ejercicios bien resueltos
     for (const x of claves[i]) assert.ok(t.includes(x), x) // el IVA es criterio propio (O2a), no de Shaikh y Tonak
     assert.equal(TEXTOS_RECORRIDO[i].etapas.length, 3)
   }
+})
+
+test('podés estudiar: datos del motor, cuentas bien hechas, sin cifras de 2023 y con enlaces que existen', () => {
+  const d = JSON.parse(readFileSync('lib/constants/estudiar.json', 'utf-8'))
+  const motor = (...args) => JSON.parse(execFileSync('python3', ['-m', 'python.serve', ...args],
+    { env: { ...process.env, CANTILLON_PREFER_API: '0' }, maxBuffer: 1 << 26 })).payload
+  const b = motor('--app', 'b', '--period', 'milei')
+  for (const [q, x] of [d.reparto.antes, d.reparto.despues]) assert.equal(x, b.participaciones.por_trimestre.find((f) => f.trimestre === q).rta, q)
+  assert.deepEqual([d.reparto.antes[0], d.reparto.despues[0]], ['2025-T2', '2026-T2']) // los nombra el ejercicio
+  assert.ok(d.reparto.despues[1] < d.reparto.antes[1], 'la respuesta dice que bajó')
+  const p = motor('--app', 'cuenta').participacion
+  assert.equal(p.periodo, '2024-T1')
+  assert.deepEqual([d.ajustada.salarial, d.ajustada.ajustada], [p.participacion_salarial_pct, p.participacion_ajustada_pct])
+  assert.equal(d.ajustada.mixto, b.participaciones.por_trimestre.find((f) => f.trimestre === '2024-T1').imb)
+  assert.equal(d.ajustada.puntos, Math.round(p.participacion_ajustada_pct - p.participacion_salarial_pct))
+
+  // Ejercicios con números inventados.
+  assert.deepEqual([40 * 1.05, (100 * 60) / 20, (100 * 60) / 400, 240 - 100, 240 - 60, (100 * 180) / 60, (100 * 30) / 300, (100 * 30) / 150],
+    [42, 300, 15, 140, 180, 300, 10, 20])
+  for (const i of IDIOMAS) {
+    const { temas } = TEXTOS_ESTUDIAR[i]
+    assert.equal(Object.keys(temas).length, 7)
+    for (const id of ['ejercito', 'cvs', 'metodos', 'ganancia']) assert.match(temas[id].ejercicio, i === 'es' ? /^Con números inventados/ : /^With invented numbers/, id)
+    // Las cifras del INDEC no se escriben a mano, y las experimentales van solo en su sección.
+    for (const id of Object.keys(temas)) assert.ok(!/\d[,.]\d/.test(JSON.stringify(temas[id])), id)
+  }
+
+  const vista = readFileSync('components/Estudiar.jsx', 'utf-8')
+  const secciones = ['MarxianView', 'Participacion2024', 'Cuenta2023'].map((f) => readFileSync(`components/${f}.jsx`, 'utf-8')).join('')
+  for (const k of Object.keys(ANCLAS)) {
+    assert.ok(vista.includes(`ANCLAS.${k}`), k)
+    assert.ok(secciones.includes(`id={ANCLAS.${k}}`), k)
+  }
+  const fichas = [...vista.matchAll(/\$\{FICHAS\}([\w.]+)/g)].map((m) => m[1])
+  assert.equal(fichas.length, 6)
+  for (const f of fichas) assert.ok(existsSync(`docs/hito_a/decisiones/${f}`), f)
 })

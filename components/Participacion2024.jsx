@@ -5,6 +5,7 @@
 
 import { useQuery } from '@tanstack/react-query'
 import { useDashboard } from '@/lib/dashboard-context'
+import { ANCLAS } from '@/lib/anclas'
 import { MARXIAN } from '@/lib/constants/testIds'
 import { numero, porcentaje, rellenar } from '@/lib/formato-numeros'
 import { TEXTOS_PARTICIPACION_2024 } from '@/lib/textos/participacion2024'
@@ -28,8 +29,8 @@ export default function Participacion2024() {
   }
 
   return (
-    <section data-testid={MARXIAN.share2024} data-status={isPending ? 'cargando' : d ? d.validacion : 'no_disponible'}
-      className="rounded-sm border border-emerald-500/40 bg-card/40 p-4 sm:p-5">
+    <section id={ANCLAS.ajustada} data-testid={MARXIAN.share2024} data-status={isPending ? 'cargando' : d ? d.validacion : 'no_disponible'}
+      className="scroll-mt-48 xl:scroll-mt-32 rounded-sm border border-emerald-500/40 bg-card/40 p-4 sm:p-5">
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <h2 className="font-mono text-[18px] font-bold tracking-wide text-amber-300">{t.titulo}</h2>
         {d && <span className="rounded-sm border border-emerald-500/50 bg-emerald-500/10 px-2 py-0.5 text-[12px] text-emerald-300">{t.insignia}</span>}

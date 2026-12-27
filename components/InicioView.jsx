@@ -3,11 +3,13 @@
 // Pantalla de inicio. Textos en lib/textos/inicio.js. Los porcentajes salen de lib/constants/inicio.json y un test los compara con el
 // motor. No usa datos en vivo: llega completa desde el servidor.
 
+import Estudiar from '@/components/Estudiar'
 import Recorrido from '@/components/Recorrido'
 import VistaLink from '@/components/VistaLink'
 import { INICIO } from '@/lib/constants/testIds'
 import DATOS from '@/lib/constants/inicio.json'
 import { useDashboard } from '@/lib/dashboard-context'
+import { TEXTOS_ESTUDIAR } from '@/lib/textos/estudiar'
 import { TEXTOS_INICIO } from '@/lib/textos/inicio'
 import { IDIOMAS } from '@/lib/vistas'
 
@@ -88,22 +90,16 @@ export default function InicioView() {
         <Recorrido />
       </section>
 
-      <section aria-labelledby="inicio-alcance" className="pt-[72px]">
-        <h2 id="inicio-alcance" className={TITULO}>{t.alcance.titulo}</h2>
-        <div className="mt-6 grid gap-x-12 gap-y-8 sm:grid-cols-2">
-          <div>
-            <h3 className="text-[18px] font-semibold text-amber-300">{t.alcance.si}</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-[16px] text-slate-200">
-              {t.alcance.siLista.map((x) => <li key={x}>{x}</li>)}
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-[18px] font-semibold text-slate-300">{t.alcance.no}</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-[16px] text-slate-200">
-              {t.alcance.noLista.map((x) => <li key={x}>{x}</li>)}
-            </ul>
-          </div>
-        </div>
+      <section id="estudiar" aria-labelledby="inicio-estudiar" className="scroll-mt-16 pt-[72px]">
+        <h2 id="inicio-estudiar" className={TITULO}>{TEXTOS_ESTUDIAR[idioma].titulo}</h2>
+        <Estudiar />
+      </section>
+
+      <section aria-labelledby="inicio-todavia-no" className="pt-14">
+        <h2 id="inicio-todavia-no" className="text-[22px] font-semibold text-slate-300">{t.alcance.no}</h2>
+        <ul className="mt-3 max-w-[760px] list-disc space-y-2 pl-5 text-[16px] text-slate-200">
+          {t.alcance.noLista.map((x) => <li key={x}>{x}</li>)}
+        </ul>
       </section>
 
       <section aria-labelledby="inicio-experimental" className="mt-16 rounded-md border border-violet-900 bg-[#15121f] p-6 sm:px-7">

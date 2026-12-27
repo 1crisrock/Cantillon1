@@ -6,6 +6,8 @@
 
 **Para decidir:** la ficha EST (propuesta) define cómo estimar y publicar c, v y s de 2024 y 2025 mientras no haya COU de esos años.
 
+**Inicio, «Podés estudiar»:** siete temas en tres niveles, cada uno con pregunta, qué mirar, cómo leerlo y ejercicio (`components/Estudiar.jsx`, `lib/textos/estudiar.js`). Falta que Pablo revise los textos.
+
 ## Repositorio
 - **`origin/main` (14-dic-2026, `be8615e`)** recibió correcciones directas de la app, fuera del plan de commits C4–C10:
   | PR | Merge | Qué corrige |

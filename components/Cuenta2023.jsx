@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle } from 'lucide-react'
 import VistaLink from '@/components/VistaLink'
 import { useDashboard } from '@/lib/dashboard-context'
+import { ANCLAS } from '@/lib/anclas'
 import { MARXIAN } from '@/lib/constants/testIds'
 import { numero, porcentaje, rellenar } from '@/lib/formato-numeros'
 import { TEXTOS_CUENTA_2023 } from '@/lib/textos/cuenta2023'
@@ -55,8 +56,8 @@ export default function Cuenta2023() {
   const celda = 'tabular whitespace-nowrap py-2 text-right font-mono'
 
   return (
-    <section data-testid={MARXIAN.account2023} data-status={isPending ? 'cargando' : listo ? 'experimental' : 'no_disponible'}
-      className="mb-10 rounded-sm border border-orange-500/40 bg-card/40 p-4 sm:p-5">
+    <section id={ANCLAS.cvs} data-testid={MARXIAN.account2023} data-status={isPending ? 'cargando' : listo ? 'experimental' : 'no_disponible'}
+      className="mb-10 scroll-mt-48 xl:scroll-mt-32 rounded-sm border border-orange-500/40 bg-card/40 p-4 sm:p-5">
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <h2 className="font-mono text-[18px] font-bold tracking-wide text-amber-300">{t.titulo}</h2>
         <span className="rounded-sm border border-orange-500/50 bg-orange-500/10 px-2 py-0.5 text-[12px] text-orange-300">{t.insignia}</span>
@@ -128,7 +129,7 @@ export default function Cuenta2023() {
               })}
             </Tabla>
           </div>
-          <div className="mt-8 xl:max-w-4xl">
+          <div id={ANCLAS.metodos} className="mt-8 scroll-mt-48 xl:scroll-mt-32 xl:max-w-4xl">
             <Tabla titulo={t.metodos.titulo} bajada={t.metodos.bajada} columnas={t.metodos.columnas} nota={t.metodos.nota} testId={MARXIAN.account2023Methods}>
               {data.metodos.map((x) => {
                 const [nombre, regla, pregunta, fuente] = t.metodos.lista[x.id]
@@ -151,7 +152,7 @@ export default function Cuenta2023() {
               })}
             </Tabla>
           </div>
-          <div className="mt-8 xl:max-w-4xl">
+          <div id={ANCLAS.ganancia} className="mt-8 scroll-mt-48 xl:scroll-mt-32 xl:max-w-4xl">
             <Tabla titulo={t.ganancia.titulo} bajada={t.ganancia.bajada} columnas={t.ganancia.columnas} nota={t.ganancia.nota} testId={MARXIAN.account2023Profit}>
               {['ganancia', 'capital_fijo', 'capital_circulante', 'tasa_pct'].map((k) => {
                 const x = data.ganancia_industria[k]
