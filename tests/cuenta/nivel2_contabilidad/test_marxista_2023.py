@@ -228,3 +228,32 @@ def test_metodos_publicados_sin_ambitos_inventados(cuenta):
     assert list(filas) == ["shaikh_tonak", "maito", "inigo_carrera"]
     assert "pais" not in filas["inigo_carrera"]                                                            # ausente: ni 0 ni estimado
     assert filas["shaikh_tonak"]["pais"] == publicacion.publicar()["tasa_plusvalia_pct"]
+
+
+def test_capital_de_la_industria(contrato):
+    # Ficha TG. El stock de 2004 es el de Coremberg (2009, CEPAL), cuadro A.12, de donde parte la serie.
+    d = json.loads((m.CONGELADO / "capital_industria.json").read_text(encoding="utf-8"))
+    assert d["stock_neto_millones_de_pesos_de_2004"]["2004"] == 139673
+    # 2023, a mano: producción (Cuadro 1) 390.072 / 328.865 y uso de la capacidad 787,0 / 668,3 (suma de doce meses).
+    assert m._capital_industria_2004(contrato) == pytest.approx(191869 * (390072 / 328864.6) / (787.0 / 668.3), rel=1e-5)
+
+
+def test_ganancia_industria(contrato, cuenta):
+    # Ficha TG.
+    g = m.ganancia_industria(cuenta, contrato)
+    v, s = m.otros_metodos(cuenta, contrato)["inigo_carrera"]["industria"]
+    insumos = m.Cgi(contrato)
+    assert g["ganancia"] == s
+    assert g["capital_circulante"] * 6.6 == pytest.approx(m.Cou(contrato).suma("Total", contrato["ramas_cou"]["D"]) + v)
+    assert insumos("VAB", "D") > v
+    t = g["tasa_pct"]
+    assert t["construcciones"] < t["medio"] < t["equipos"]
+    # Orden de magnitud contra una publicación: stock / valor agregado de Caligaris y otros (2025), cuadro 2, 2023 = 1,62.
+    f = {x: y / insumos("VAB", "D") for x, y in g["capital_fijo"].items()}
+    assert f["equipos"] < 164926 / 101712 < f["construcciones"]
+
+
+def test_ganancia_se_publica_solo_como_rango():
+    g = publicacion.publicar()["ganancia_industria"]
+    assert set(g) == {"tasa_pct", "ganancia", "capital_circulante", "capital_fijo"}                        # sin valor central
+    assert g["tasa_pct"][0] < g["tasa_pct"][1] and all(x % 10 == 0 for x in g["tasa_pct"])

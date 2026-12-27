@@ -164,6 +164,15 @@ def _desgaste(contrato: dict) -> tuple[dict[str, float], dict, dict]:
     return dep, k, c9
 
 
+def _precios_del_capital(contrato: dict) -> dict[str, float]:
+    """Precio de cada activo en el año, con 2004 = 1: inversión corriente sobre inversión a precios de 2004."""
+    libro = _libro(contrato["fuentes"]["oferta_demanda"])
+    const, corr = libro.sheet_by_name("cuadro 6"), libro.sheet_by_name("cuadro 14")
+    j = _columna_anual(const, contrato["periodo"], 3, 4)
+    return {a: fsum(_celda(corr, r, j) for r in d["inversion"]) / fsum(_celda(const, r, j) for r in d["inversion"])
+            for a, d in contrato["depreciacion"]["activos"].items()}
+
+
 def _maquinaria(dep: dict, c9: dict) -> tuple[float, float]:
     """(maquinaria agropecuaria, resto de la maquinaria y transporte)."""
     agro = {o: c9["otra_maquinaria_29_agropecuaria"][o] / (c9["otra_maquinaria"][o] + c9["tic"][o]) for o in ("nacional", "importado")}
@@ -373,6 +382,53 @@ def otros_metodos(cuenta: CuentaMarxista, contrato: dict | None = None) -> dict[
         "maito": {"pais": (salarios, excedente - fsum(_desgaste(k)[0].values())), "industria": (rta, neto - oins - rta)},
         "inigo_carrera": {"industria": (v_todos, neto - v_todos)},
     }
+
+
+def _capital_industria_2004(contrato: dict) -> float:
+    """Stock neto de la industria en millones de pesos de 2004: el último de la serie, llevado al año con la capacidad (producción / uso)."""
+    d = json.loads((CONGELADO / "capital_industria.json").read_text(encoding="utf-8"))
+    if d["fuente_sha256"] != _manifiesto()[contrato["fuentes"]["capital_industria"]]["sha256"]:
+        raise FuenteError("capital_industria.json no sale de la planilla congelada")
+    base, anio = str(contrato["ganancia_industria"]["ultimo_dato"]), str(contrato["periodo"])
+    corr = json.loads((CONGELADO / "correspondencia_sh_vbp_vab.json").read_text(encoding="utf-8"))
+    h = _libro(contrato["fuentes"]["produccion"]).sheet_by_name("Cuadro 1")                  # VBP a precios de 2004
+    encabezado = [str(x).strip()[:4] for x in h.row_values(3)]
+    filas = [i for i in range(h.nrows) if any(str(h.cell_value(i, c)).strip() == corr["ramas"]["D"] for c in (0, 1))]
+    if len(filas) != 1:
+        raise FuenteError("Cuadro 1: la industria no aparece una sola vez")
+    produccion = {a: _celda(h, filas[0], encabezado.index(a)) for a in (base, anio)}
+    uso = {}
+    for a in (base, anio):
+        meses = d["uso_capacidad_pct"][a]["valores"]
+        if len(meses) != 12:
+            raise FuenteError(f"uso de la capacidad: {a} no tiene doce meses")
+        uso[a] = fsum(meses) / 12
+    return d["stock_neto_millones_de_pesos_de_2004"][base] * (produccion[anio] / produccion[base]) / (uso[anio] / uso[base])
+
+
+def ganancia_industria(cuenta: CuentaMarxista, contrato: dict | None = None) -> dict:
+    """Ficha TG: tasa de ganancia de la industria sobre el capital adelantado, como rango según los precios del capital fijo.
+
+    La ganancia es la del método de Iñigo Carrera (ficha MT). Millones de pesos del año; tasas en %.
+    """
+    k = contrato or cargar()
+    cou, precio = Cou(k), _precios_del_capital(k)
+    stock = _desgaste(k)[1]
+    a0, a1 = str(k["periodo"] - 1), str(k["periodo"])
+    volumen = {x: (stock[x][a0] + stock[x][a1]) / 2 for x in k["ganancia_industria"]["capital_de_empresas"]}
+    activo = {x: a for a, d in k["depreciacion"]["activos"].items() for x in d["stock"]}
+    valor = {x: q * precio[activo.get(x, "construcciones")] for x, q in volumen.items()}     # edificios e infraestructura: construcciones
+    equipos = [x for x in volumen if x in activo]
+    precios = {
+        "equipos": fsum(valor[x] for x in equipos) / fsum(volumen[x] for x in equipos),
+        "medio": fsum(valor.values()) / fsum(volumen.values()),
+        "construcciones": precio["construcciones"],
+    }
+    v, s = otros_metodos(cuenta, k)["inigo_carrera"]["industria"]
+    circulante = (cou.suma("Total", k["ramas_cou"]["D"]) + v) / k["ganancia_industria"]["rotacion"]
+    fijo = {x: _capital_industria_2004(k) * p for x, p in precios.items()}
+    return {"ganancia": s, "capital_circulante": circulante, "capital_fijo": fijo,
+            "tasa_pct": {x: 100 * s / (y + circulante) for x, y in fijo.items()}}
 
 
 def sensibilidades(cuenta: CuentaMarxista, contrato: dict | None = None) -> dict[str, tuple[float, float]]:

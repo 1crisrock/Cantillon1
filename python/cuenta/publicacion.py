@@ -25,6 +25,13 @@ def _rama(f: dict) -> dict:
     return {"id": f["id"], "rango": e0 != e1, "billones": [round(e0 / BILLON, d), round(e1 / BILLON, d)], "por_peso_de_v": [round(p0, d), round(p1, d)]}
 
 
+def _ganancia(g: dict) -> dict:
+    """Solo el rango, a la decena: el valor central no se publica (ficha TG, punto 1)."""
+    return {"tasa_pct": [int(round(f(g["tasa_pct"].values()), -1)) for f in (min, max)],
+            "ganancia": round(g["ganancia"] / BILLON), "capital_circulante": round(g["capital_circulante"] / BILLON),
+            "capital_fijo": [round(f(g["capital_fijo"].values()) / BILLON) for f in (min, max)]}
+
+
 def publicar() -> dict:
     contrato = marxista.cargar()
     base = {"periodo": contrato["periodo"], "estado": "experimental", "unidad": "billones_ars"}
@@ -42,6 +49,7 @@ def publicar() -> dict:
         "ramas": [_rama(x) for x in marxista.excedente_por_rama(cuenta, contrato)],                      # ficha DR
         "metodos": [{"id": x, **{a: _tasa(*vs) for a, vs in y.items()}}                                    # ficha MT
                     for x, y in marxista.otros_metodos(cuenta, contrato).items()],
+        "ganancia_industria": _ganancia(marxista.ganancia_industria(cuenta, contrato)),                    # ficha TG
         "variantes": [{"id": x, "tasa_plusvalia_pct": _tasa(v, s)} for x, (v, s) in variantes.items()],
     }
 

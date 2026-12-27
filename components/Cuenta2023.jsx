@@ -18,6 +18,12 @@ const FUENTES = {
   inigo_carrera: 'https://bibliotecadigital.economicas.uba.ar/bitstreams/586d99c7-7b00-426c-a068-2a20e481f374/download',
 }
 
+// Publicaciones que usa la tasa de ganancia de la industria (ficha TG).
+const FUENTES_GANANCIA = [
+  ['Kejsefman, Maito (2022)', 'https://www.argentina.gob.ar/sites/default/files/2021/09/dt_11_-_tendencias_de_la_inversion_en_la_industria_argentina.pdf'],
+  ['Caligaris, Fitzsimons, Guevara, Starosta (2025)', FUENTES.inigo_carrera],
+]
+
 function Tabla({ titulo, bajada, columnas, testId, children, nota }) {
   return (
     <div className="min-w-0">
@@ -144,6 +150,32 @@ export default function Cuenta2023() {
                 )
               })}
             </Tabla>
+          </div>
+          <div className="mt-8 xl:max-w-4xl">
+            <Tabla titulo={t.ganancia.titulo} bajada={t.ganancia.bajada} columnas={t.ganancia.columnas} nota={t.ganancia.nota} testId={MARXIAN.account2023Profit}>
+              {['ganancia', 'capital_fijo', 'capital_circulante', 'tasa_pct'].map((k) => {
+                const x = data.ganancia_industria[k]
+                const n = (y) => (k === 'tasa_pct' ? pct(y) : numero(y, idioma, 0))
+                const [nombre, detalle] = t.ganancia.lista[k]
+                return (
+                  <tr key={k} className="border-b border-border/40 align-top">
+                    <td className={`py-2 pr-3 ${k === 'tasa_pct' ? 'font-bold text-slate-100' : 'text-slate-200'}`}>
+                      {nombre}<span className="block text-[12px] font-normal text-slate-400">{detalle}</span>
+                    </td>
+                    <td className={`${celda} ${k === 'tasa_pct' ? 'font-bold' : ''} text-slate-100`}>
+                      {Array.isArray(x) ? rellenar(t.ramas.rango, { x: n(x[0]), y: n(x[1]) }) : n(x)}
+                    </td>
+                  </tr>
+                )
+              })}
+            </Tabla>
+            <p className="mt-2 text-[12px] text-slate-400">
+              {t.ganancia.fuentes}{' '}
+              {FUENTES_GANANCIA.map(([nombre, url], i) => (
+                <span key={url}>{i > 0 && '; '}<a href={url} target="_blank" rel="noopener noreferrer"
+                  className="text-amber-300 underline underline-offset-2 hover:text-amber-200">{nombre}</a></span>
+              ))}.
+            </p>
           </div>
           <p className="mt-5 max-w-4xl text-[12px] leading-relaxed text-slate-400">{t.nota}</p>
         </>

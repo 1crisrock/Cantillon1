@@ -105,6 +105,15 @@ FUENTES = {
         "sha256_ficha": None,
         "ficha": "PC",
     },
+    "capital_industria": {
+        "archivo": "anexo_aci.xlsx",
+        "url": "https://www.argentina.gob.ar/sites/default/files/2021/09/anexo_aci.xlsx",
+        "publicacion": "CEP XXI, Documento de Trabajo N° 11 (Kejsefman y Maito, 2022), anexo de datos",
+        "fecha_publicacion": "2022-03",
+        "sha256_ficha": "0aff5b42388c189621855eba68a2d57468785ad74fbe8d76651962e86c9184fb",
+        "fecha_descarga_previa": "2026-12-27",
+        "ficha": "TG",
+    },
     "stock_capital": {
         "archivo": "productividad_stock_capital_10_26.pdf",
         "url": "https://www.indec.gob.ar/ftp/cuadros/economia/productividad_stock_capital_10_26.pdf",
