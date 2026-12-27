@@ -1,0 +1,58 @@
+{
+ "nota": "Segundo cálculo del capital variable 2023, hecho el 26-dic-2026 por otro agente que solo tuvo las fichas y los datos del INDEC, sin ver el motor ni cifras previas. Programa: scripts/segundo_calculo_v_2023.py. Proporciones sobre la RTA total, no montos: no es un resultado publicable.",
+ "programa_sha256": "7e9c16243291abf9c01f9a6b2ad0f029429335898b312b0fd4ce32a33fca9307",
+ "v_sobre_rta_total": {
+  "A": {
+   "asalariados": 0.01786134,
+   "cuentapropistas": 0.00994363
+  },
+  "B": {
+   "asalariados": 0.00118434,
+   "cuentapropistas": 9.605e-05
+  },
+  "C": {
+   "asalariados": 0.01663542,
+   "cuentapropistas": 3.128e-05
+  },
+  "D": {
+   "asalariados": 0.08590703,
+   "cuentapropistas": 0.03407251
+  },
+  "E": {
+   "asalariados": 0.00727056,
+   "cuentapropistas": 0.00019972
+  },
+  "F": {
+   "asalariados": 0.03577907,
+   "cuentapropistas": 0.019463
+  },
+  "G_rep": {
+   "asalariados": 0.00136488,
+   "cuentapropistas": 0.00401218
+  },
+  "H": {
+   "asalariados": 0.01243836,
+   "cuentapropistas": 0.00217923
+  },
+  "I": {
+   "asalariados": 0.04804146,
+   "cuentapropistas": 0.00664522
+  },
+  "K_software": {
+   "asalariados": 0.01000024,
+   "cuentapropistas": 0.00145435
+  },
+  "M_priv": {
+   "asalariados": 0.01888081,
+   "cuentapropistas": 0.00132489
+  },
+  "N_priv": {
+   "asalariados": 0.02305637,
+   "cuentapropistas": 0.00696326
+  },
+  "O": {
+   "asalariados": 0.02331351,
+   "cuentapropistas": 0.00571571
+  }
+ }
+}

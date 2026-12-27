@@ -7,7 +7,7 @@ import { DASHBOARD_PERIODS, useDashboard } from '@/lib/dashboard-context'
 
 export default function GlobalControls() {
   const { t, view, period, setPeriod, mode, setMode, realTerm, setRealTerm } = useDashboard()
-  // En estas pestañas el período, la moneda y el ajuste no cambian nada. Controles tiene su propio selector de trimestre.
+  // En estas pestañas el período, la moneda y el ajuste no cambian nada. Chequeos tiene su propio selector de trimestre.
   if (['inicio', 'about', 'backtest'].includes(view)) return null
 
   return (

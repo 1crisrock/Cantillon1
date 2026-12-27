@@ -1,12 +1,13 @@
 'use client'
 
-// «Controles»: corre scripts/audit_2024q1.py con GET /api/backtest?quarter=YYYY-Qn&lang=es|en y muestra el registro,
+// «Chequeos»: reúne las validaciones. Arriba, la cuenta marxista de 2023 y lo que falta (components/ChequeosMarxista.jsx). Abajo, corre scripts/audit_2024q1.py con GET /api/backtest?quarter=YYYY-Qn&lang=es|en y muestra el registro,
 // el resumen y cada control. Lee la fuente congelada del INDEC. c, v, s y sus cocientes llegan nulos («no disponible»).
 // Textos: lib/textos/controles.js.
 
 import { useEffect, useRef, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Loader2, AlertTriangle, Play, ShieldCheck, Terminal } from 'lucide-react'
+import ChequeosMarxista from '@/components/ChequeosMarxista'
 import { useDashboard } from '@/lib/dashboard-context'
 import { BACKTESTING } from '@/lib/constants/testIds'
 import { numero, porcentaje, rellenar, trimestre } from '@/lib/formato-numeros'
@@ -122,9 +123,15 @@ export default function BacktestingView() {
 
   return (
     <div className="container mx-auto px-4 py-6">
+      <p className="mb-1 font-mono text-[12px] text-amber-400/90">{t.pagina.antetitulo}</p>
+      <h1 className="mb-2 font-mono text-[24px] font-bold tracking-wide text-amber-300">{t.pagina.titulo}</h1>
+      <p className="mb-6 max-w-3xl text-[14px] leading-relaxed text-slate-300">{t.pagina.intro}</p>
+
+      <ChequeosMarxista />
+
       <p className="mb-1 font-mono text-[12px] text-amber-400/90">{t.antetitulo}</p>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-mono text-[24px] font-bold tracking-wide text-amber-300">{t.titulo}</h1>
+        <h2 className="font-mono text-[18px] font-bold tracking-wide text-amber-300">{t.titulo}</h2>
         <span data-testid={BACKTESTING.statusBadge} data-status={insignia} role="status"
           className={`rounded-sm border px-2 py-1 text-[12px] ${{ ok: VERDE, falla: ROJO, corriendo: AMARILLO, inicial: GRIS }[insignia]}`}>{t.insignia[insignia]}</span>
       </div>

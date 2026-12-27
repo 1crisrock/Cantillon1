@@ -242,8 +242,12 @@ Adelantos acotados de C10 (App B) y C8 (Backtesting), pedidos explícitamente po
   (`tests/cuenta/test_fuentes_2023.py`). El VAB y el VBP del COU coinciden con las series ya congeladas. Ningún motor las lee todavía.
 - **Stock de capital en tabla** (26-dic): `data/congelado/stock_capital_cuadros_9_10.json`, transcripto del PDF sin calcular nada. Dos lecturas
   independientes coinciden y las sumas cierran (`tests/cuenta/test_stock_capital.py`).
-- **Falta antes del motor del Hito B:** aceptar el Hito A y tener los valores de referencia de
-  c, v y s de 2023 (IMD-18).
+- **Motor de c, v y s 2023, sin validar** (26-dic): Cristian pidió avanzar sin esperar la planilla de referencia. `python/cuenta/marxista.py` +
+  `spec/cuenta_marxista_2023.yaml`. **Requiere revisión manual.** La plusvalía se calcula por dos fórmulas; si no coinciden, no hay resultado. Un segundo
+  cálculo de v, hecho por otro agente sin ver el motor, se compara con una tolerancia de 2 % fijada antes de conocerlo.
+- **Chequeos** (antes «Controles») reúne las validaciones y lo que falta. No muestra montos: c, v, s y sus cocientes siguen `no_disponible`.
+- **Falta para publicar c, v y s:** la revisión humana de 2023 (IMD-18), que Pablo y Cristian acuerden que esa revisión alcanza, y revisar las
+  `convenciones` y la lista `abiertas` del contrato de 2023.
 - **D2b, aprobada por Pablo y Cristian** (26-dic): jefes, vigilancia y almacenaje quedan fuera del personal de producción. Reemplaza los
   puntos 1 y 3 de D2. Sin código ni contrato. Pablo aclaró (26-dic) que las exclusiones van solo para los asalariados.
 - **Falta** reflejar D1a, D1b, O2a, D2, D2b, D3, D4, D4b, D5, D5b, D6, PC y E1 en la especificación v0.2 (Google Doc; regla 4 de `decisiones/README.md`).
@@ -341,7 +345,7 @@ compartir en español e inglés. Archivos en `public/marca/`. No cambia datos ni
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
-Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic) y D1b, D2b, D3, D4b, D5, D5b, D6, PC y E1 (26-dic). Ninguna pendiente. El Hito B no se implementa hasta aceptar el Hito A.
+Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic) y D1b, D2b, D3, D4b, D5, D5b, D6, PC y E1 (26-dic). Ninguna pendiente. El motor del Hito B corre sin publicar valores (ver «Motor de c, v y s 2023»).
 
 ## Preguntas abiertas
 Detalle en `04_preguntas_abiertas.md`; datos en `sesion1_borrador.md`.
