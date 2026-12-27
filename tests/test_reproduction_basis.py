@@ -30,7 +30,7 @@ class TestFiscalBasis(unittest.TestCase):
         self.assertEqual(self.r["basis"], rm.FISCAL_BASIS)
         self.assertFalse(self.r["reproduction_valid"])
         for k in ("value_category_matrix", "simple_reproduction", "expanded_reproduction"):
-            self.assertIsNone(self.r[k])
+            self.assertNotIn(k, self.r)
 
     def test_cou_no_se_mezcla_con_flujos_fiscales(self):
         # Antes se sumaban 1e9 (miles de $ 2018) a una matriz en T ARS
@@ -38,7 +38,7 @@ class TestFiscalBasis(unittest.TestCase):
         self.assertEqual(self.r["departmental_flow_matrix"]["row_totals"][1], 2.0)
 
     def test_sin_categorias_cvs_en_pipeline(self):
-        self.assertTrue(all(e["source_kind"] is None for e in self.r["pipeline"]["edges"]))
+        self.assertTrue(all("source_kind" not in e for e in self.r["pipeline"]["edges"]))
 
     def test_payload_sin_balances(self):
         keys = {k["key"] for k in build_app_c("milei", "nominal", self.r)["kpis"]}

@@ -9,7 +9,7 @@ CLI bridge (serve.py) wraps them with engine/period/mode metadata.
 """
 from __future__ import annotations
 
-from .marxian_metrics import SOURCE_CATEGORIES
+from .fiscal_reclasificado import GRUPO_DEL_RECURSO, clasificar
 from .reproduction_metrics import GROUP_NAMES
 from .participaciones import participaciones
 from . import data_loader
@@ -155,13 +155,11 @@ def build_app_a(period, mode, report, series, flows):
 # --------------------------------------------------------------------------- #
 # App B — Marxian value decomposition
 # --------------------------------------------------------------------------- #
-def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
+def build_app_b(period, mode, report, flows, real_term=100):
     dec = report["decomposition"]["destination"]
     ratios = report["ratios"]
     srv, occ, rop = ratios["rate_of_surplus_value"], ratios["organic_composition"], ratios["rate_of_profit"]
-    quarterly = report.get("quarterly", [])
     reserve_army = report.get("reserve_army", [])
-    quarters = [r["q"] for r in quarterly]
     source_mode = report.get("source_mode", "fiscal")
     flow_labels = report.get("flow_labels", {})
 
@@ -253,33 +251,27 @@ def build_app_b(period, mode, report, flows, real_term=100, imb_alpha=0.5):
             kpi("conv_part_sal", "Wage share (RTA / VAB)",
                 None if conv["participacion_salarial"] is None else round(conv["participacion_salarial"] * 100, 2), "%",
                 TONE_GREEN, "conventional indicator"),
-            kpi("conv_part_ajust", f"Adjusted labor share, α = {conv['alpha']:g} (scenario)",
-                None if conv["participacion_laboral_ajustada_alpha"] is None else round(conv["participacion_laboral_ajustada_alpha"] * 100, 2), "%",
-                TONE_NEUTRAL, "(RTA + α·IMB) / VAB — not variable capital (D1a/D1b)", status="escenario"),
             kpi("conv_ebe_rta", "EBE / RTA — conventional benchmark (not s/v)", conv["benchmark_ebe_rta"], "x",
                 TONE_NEUTRAL, "gross ratio; s/v needs D2–D5"),
         ]
 
-    cats = ["c", "v", "s"]
-    src = flows.get("sources", [])
-    cat_offset = len(src)
-    cat_idx = {c: cat_offset + i for i, c in enumerate(cats)}
-    sankey = {
-        "nodes": [{"name": s["name"], "side": "source"} for s in src] + [
-            {"name": c, "side": "category", "category": c} for c in cats
-        ],
-        "links": [
-            {
-                "source": i,
-                "target": cat_idx[SOURCE_CATEGORIES.get(s["name"], "s")],
-                "source_name": s["name"],
-                "target_name": SOURCE_CATEGORIES.get(s["name"], "s"),
-                "value": round(s["value"] * scale, 2),
-            }
-            for i, s in enumerate(src)
-        ],
-        "matrix": None,
-    }
+    # Solo en la vista fiscal: antes salía también con la CGI, con los flujos divididos por 1000 (H20).
+    sankey = None
+    if source_mode != "cgi_imo":
+        src = flows["sources"]
+        grupos = ["c", "v", "s"]
+        destino = [clasificar(x["name"], GRUPO_DEL_RECURSO, "sources") for x in src]
+        sankey = {
+            "nodes": [{"name": x["name"], "side": "source"} for x in src] + [
+                {"name": g, "side": "category", "category": g} for g in grupos
+            ],
+            "links": [
+                {"source": i, "target": len(src) + grupos.index(g), "source_name": x["name"], "target_name": g,
+                 "value": round(x["value"] * scale, 2)}
+                for i, (x, g) in enumerate(zip(src, destino))
+            ],
+            "matrix": None,
+        }
 
     # EPH (Encuesta Permanente de Hogares) overlay — real INDEC microdata
     eph = report.get("eph")

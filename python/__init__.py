@@ -3,8 +3,9 @@
 Submodules:
   data_loader          — API-first normalization + seedData.js fallback
   cantillon_metrics    — App A: CMPI, FPI
-  marxian_metrics      — App B: s/v, c/v, rate of profit
-  reproduction_metrics — App C: Super-Sankey departmental pipelines
+  marxian_metrics      — App B: conventional account (from python/cuenta) + reserve army
+  fiscal_reclasificado — fiscal flows grouped for display (not value categories)
+  reproduction_metrics — App C: fiscal flows by sector group, COU shown apart
 """
 
 __version__ = "0.1.0"

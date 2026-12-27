@@ -9,22 +9,16 @@
     "period": "milei",
     "mode": "nominal",
     "source": "cgi_imo",
-    "accumulation_rate": 0.5,
-    "real_term": 100,
-    "imb_alpha": 0.5
+    "real_term": 100
   },
   "rangos": {
-    "accumulation_rate": [0, 1],
-    "real_term": [0, 100],
-    "imb_alpha": [0, 1]
+    "real_term": [0, 100]
   },
   "descripcion": {
     "app": "a | b | c | all: motores de la app; cuenta: estado de la cuenta de referencia 2024-T1 (contrato, fuentes, indicadores)",
     "period": "periodo de politica",
     "mode": "nominal | usd",
     "source": "fuente de App B: cgi_imo (CGI del INDEC) o fiscal (flujos fiscales reclasificados). Sin 'auto' (H4)",
-    "accumulation_rate": "App C: proporcion del excedente reinvertida",
-    "real_term": "reescalado a terminos reales, en porcentaje",
-    "imb_alpha": "App B: escenario de reparto del ingreso mixto (sensibilidad de D1a)"
+    "real_term": "reescalado a terminos reales, en porcentaje"
   }
 }

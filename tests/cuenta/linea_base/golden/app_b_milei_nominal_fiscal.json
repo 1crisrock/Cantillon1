@@ -1,6 +1,5 @@
 {
   "engine": "app-b",
-  "imb_alpha": 0.5,
   "mode": "nominal",
   "payload": {
     "charts": {
@@ -143,7 +142,7 @@
     "matrix": {
       "columns": [],
       "kind": "no_disponible",
-      "nota": "serie trimestral modelada oculta: no es un dato observado (H6, Q11)",
+      "nota": "no hay serie trimestral observada de los flujos fiscales",
       "rows": [],
       "unit": "T ARS (2024 real)"
     },
@@ -155,7 +154,6 @@
           "s": 34.9,
           "side": "destination",
           "total": 84.0,
-          "unclassified": [],
           "v": 43.9
         },
         "source": {
@@ -163,7 +161,6 @@
           "s": 66.5,
           "side": "source",
           "total": 84.0,
-          "unclassified": [],
           "v": 17.5
         }
       },
@@ -175,8 +172,7 @@
       },
       "mode": "nominal",
       "period": "milei",
-      "quarterly": [],
-      "quarterly_nota": "serie trimestral modelada oculta: no es un dato observado (H6, Q11)",
+      "quarterly_nota": "no hay serie trimestral observada de los flujos fiscales",
       "ratios": {
         "organic_composition": {
           "estado": "no_disponible",

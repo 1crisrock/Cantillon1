@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 
-from . import motor
+from . import contrato, fuentes, lector, motor
 
 BILLON = Decimal(10) ** 6      # de millones de pesos a billones
 
@@ -42,10 +42,40 @@ def trimestre(periodo: str) -> motor.Cuenta:
     return motor.evaluar(periodo=periodo)
 
 
+def _exigir_controles(cuenta: motor.Cuenta) -> None:
+    fallan = [k for k, v in cuenta.controles.items() if not v.ok]
+    if fallan:
+        raise ValueError(f"no se publica {cuenta.periodo}: fallan los controles {', '.join(fallan)}")
+
+
+# Nombre en las pantallas por período -> variable del contrato
+_COLUMNAS = {"VAB_pb": "VAB", "RTA": "RTA", "IMB": "IMB", "OTROS_IMP": "OINS", "EBE": "EBE"}
+
+
+def serie(pedidos: list[str]) -> dict[str, dict[str, float]]:
+    """{'2024-Q1': {VAB_pb, RTA, IMB, OTROS_IMP, EBE}} de los trimestres pedidos que trae la CGI, en millones de pesos (C10).
+
+    Corre el motor en cada trimestre y exige sus controles. Un dato que falta no aparece: nunca 0 (regla 3).
+    """
+    disponibles = {str(p) for p in lector.trimestres_cgi(fuentes.verificar(contrato.cargar(), "cgi_imo"))}
+    out: dict[str, dict[str, float]] = {}
+    for q in pedidos:
+        if (p := q.replace("-Q", "-T")) not in disponibles:
+            continue
+        cuenta = trimestre(p)
+        _exigir_controles(cuenta)
+        valores = {k: cuenta.valores[v][motor.TOTAL].monto for k, v in _COLUMNAS.items()}
+        out[q] = {k: float(x) for k, x in valores.items() if x is not None}
+    return out
+
+
+def consumo_intermedio_2024() -> float:
+    """CI = VBP − VAB, anual 2024 (ficha VBP), en millones de pesos."""
+    return float(publicar()[0].indicadores["consumo_intermedio"]["valor"])
+
+
 def publicar() -> tuple[motor.Cuenta, dict]:
     """La cuenta y su resumen. Lanza ValueError si algún control no pasa."""
     cuenta = motor.evaluar()
-    fallan = [k for k, v in cuenta.controles.items() if not v.ok]
-    if fallan:
-        raise ValueError(f"no se publica: fallan los controles {', '.join(fallan)}")
+    _exigir_controles(cuenta)
     return cuenta, resumen(cuenta)

@@ -1,38 +1,35 @@
-"""Línea base de python/reproduction_metrics.py (T11, T12, T13).
-
-T11: nombre desconocido en department_of -> Dept III (H9). Se invertirá en C10.
-T12: cou_enhanced_value_category usa split 0.6/0.4 (H7). Se invertirá en C10.
-T13: excepción al cargar COU deja cou_available False (H10). Invertido en C2.3: el error queda en warnings.
-"""
+"""python/reproduction_metrics.py (T11, T12, T13). T11 y T12 invertidos en C10 (H9, H7, H8); T13, en C2.3 (H10)."""
 import json
 
 import pytest
 
 from python import reproduction_metrics as rm
 from python import data_loader
+from python import fiscal_reclasificado as fr
 
 
-def test_t11_department_of_desconocido_va_a_dept_iii():
-    """H9: nombre de flujo inexistente -> Dept III (valor 3)."""
-    assert rm.department_of("Nombre Inexistente XYZ", "source") == 3
-    assert rm.department_of("Otro Nombre Raro", "destination") == 3
+def test_t11_un_flujo_desconocido_es_un_error():
+    """H9 (invertido en C10): antes caía en el grupo III sin aviso. Vale para las tres tablas de clasificación."""
+    for lado in ("source", "destination"):
+        with pytest.raises(fr.FlujoSinClasificar, match="Nombre Raro"):
+            rm.department_of("Nombre Raro", lado)
+        with pytest.raises(fr.FlujoSinClasificar, match="Nombre Raro"):
+            fr.agrupar({"sources": [{"name": "Nombre Raro", "value": 1}], "destinations": [{"name": "Nombre Raro", "value": 1}]}, lado)
 
 
-def test_t12_cou_enhanced_value_category_split_60_40():
-    """H7: v = 0.6*VAB, s = 0.4*VAB (provisional)."""
-    cou = {
-        "dept_value_added": {
-            "dept_intermediate": {"1": 100.0, "2": 50.0, "3": 10.0},
-            "dept_vab": {"1": 200.0, "2": 80.0, "3": 30.0},
-        },
-        "dept_flow_matrix": {"matrix": {}},
-    }
-    res = rm.cou_enhanced_value_category({}, cou)
-    # Dept I
-    assert res[1]["v"] == pytest.approx(120.0)
-    assert res[1]["s"] == pytest.approx(80.0)
-    assert res[1]["c"] == pytest.approx(100.0)
-    assert res[1]["vab"] == pytest.approx(200.0)
+@pytest.mark.parametrize("periodo", ["kirchner", "macri", "fernandez", "milei", "all"])
+def test_t11b_todos_los_flujos_de_la_app_estan_clasificados(periodo):
+    flujos = data_loader.DataSource(prefer_api=False).fiscal_flows(periodo, "nominal")
+    for lado, clave in (("source", "sources"), ("destination", "destinations")):
+        total = round(sum(x["value"] for x in flujos[clave]), 2)
+        assert fr.agrupar(flujos, lado)["total"] == pytest.approx(total)
+        assert sum(rm.department_totals(flujos)[clave].values()) == pytest.approx(total, abs=0.05)
+
+
+def test_t12_sin_60_40_ni_esquemas_sobre_flujos_fiscales():
+    """H7 y H8 (invertido en C10): se borró el reparto v = 0,6·VAB y s = 0,4·VAB, y los balances sobre impuestos y gastos."""
+    for nombre in ("cou_enhanced_value_category", "value_category_matrix", "simple_reproduction", "expanded_reproduction"):
+        assert not hasattr(rm, nombre), nombre
 
 
 def test_t13_cou_exception_queda_en_warnings():

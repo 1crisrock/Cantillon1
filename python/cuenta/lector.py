@@ -35,6 +35,11 @@ def _csv(ruta: str) -> dict[Periodo, dict]:
         return {Periodo.desde_indice_tiempo(fila["indice_tiempo"]): fila for fila in lector}
 
 
+def trimestres_cgi(fuente: FuenteVerificada) -> list[Periodo]:
+    """Trimestres que trae la CGI congelada, en orden."""
+    return sorted(_csv(str(fuente.ruta)), key=lambda p: (p.anio, p.trimestre))
+
+
 def _columnas(hoja, fila_anio: int, fila_trimestre: int, desde: int) -> dict[tuple[int, str], int]:
     """{(2024, 'T1'): j, …, (2024, 'Total'): j} a partir de los dos renglones de encabezado."""
     cols: dict[tuple[int, str], int] = {}

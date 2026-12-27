@@ -19,10 +19,10 @@ export const TONE_CLASS = {
   neutral: 'text-slate-200',
 }
 
-export async function fetchPayload(app, period, mode, realTerm = 100, accumulationRate = 0.5, source = null) {
+export async function fetchPayload(app, period, mode, realTerm = 100, source = null) {
   const sourceParam = source ? `&source=${source}` : ''
   const r = await fetch(
-    `/api/python?app=${app}&period=${period}&mode=${mode}&real_term=${realTerm}&accumulation_rate=${accumulationRate}${sourceParam}`,
+    `/api/python?app=${app}&period=${period}&mode=${mode}&real_term=${realTerm}${sourceParam}`,
     { cache: 'no-store' },
   )
   if (!r.ok) {
@@ -43,7 +43,7 @@ export async function fetchPayload(app, period, mode, realTerm = 100, accumulati
 // after App-Router hydration (isPending stuck true even though the fetch
 // resolved 200). Refetches whenever any dependency in `deps` changes.
 // `inicial`: answer already rendered by the server; used only if it matches the current controls.
-export function useEnginePayload(app, { period, mode, realTerm = 100, accumulationRate = 0.5, source = null, inicial = null }) {
+export function useEnginePayload(app, { period, mode, realTerm = 100, source = null, inicial = null }) {
   const [servida] = useState(() => (inicial && inicial.period === period && inicial.mode === mode
     && inicial.real_term === realTerm && inicial.source === source ? inicial : null))
   const omitirPrimerPedido = useRef(Boolean(servida))
@@ -59,11 +59,11 @@ export function useEnginePayload(app, { period, mode, realTerm = 100, accumulati
     let cancelled = false
     setIsPending(true)
     setError(null)
-    fetchPayload(app, period, mode, realTerm, accumulationRate, source)
+    fetchPayload(app, period, mode, realTerm, source)
       .then((json) => { if (!cancelled) { setData(json); setIsPending(false) } })
       .catch((e) => { if (!cancelled) { setError(e); setIsPending(false) } })
     return () => { cancelled = true }
-  }, [app, period, mode, realTerm, accumulationRate, source, nonce])
+  }, [app, period, mode, realTerm, source, nonce])
 
   return { data, isPending, isError: !!error, error, refetch }
 }

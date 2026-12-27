@@ -119,7 +119,7 @@ def test_pm_precios_mercado_cierra_en_base_anual_2024():
     # Ficha PM: PIB_PM_2024 = VAB_P_2024 + IPN_2024 (columna «Total» 2024 del cuadro 12), tolerancia TOL = 1 millón
     import sys
     sys.path.insert(0, str(ROOT))
-    from python.produccion import produccion_anual
+    from python.cuenta import convencional
     s, filas, _ = _cuadro12()
     anios, trims = s.row_values(3), s.row_values(4)
     anio, j_total = None, None
@@ -132,7 +132,7 @@ def test_pm_precios_mercado_cierra_en_base_anual_2024():
     pib = s.cell_value(filas[v["PIB_PM_2024"]["ubicacion"]["fila"]], j_total)
     ipn = sum(s.cell_value(filas[v[x]["ubicacion"]["codigo"]], j_total)
               for x in ("IPN_netos_subsidios_2024", "IPN_IVA_2024", "IPN_importaciones_2024"))
-    vab_p = produccion_anual(2024)["VAB"]
+    vab_p = float(convencional.trimestre("2024-T1").valores["VAB_P"][None].monto)
     assert abs(pib - (vab_p + ipn)) <= CONTRATO["controles"]["precios_mercado"]["tolerancia"]["valor"]
 
 
