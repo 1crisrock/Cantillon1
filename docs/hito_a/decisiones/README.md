@@ -19,7 +19,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | ID | Tema | Estado | Ficha | Origen / insumos |
 |---|---|---|---|---|
 | Q3 | Fuente de la capa convencional (CSV 323.1, anexo, publicación INDEC) | aprobada | [Q3](Q3_fuente_capa_convencional.md) | `04_preguntas_abiertas.md`; `sesion1_borrador.md` |
-| Q9 | Alcance temporal del motor (solo 2024-T1 o cualquier trimestre) | aprobada | [Q9](Q9_alcance_temporal.md) | `04_preguntas_abiertas.md` |
+| Q9 | Alcance temporal del motor (solo 2024-T1 o cualquier trimestre) | aprobada; para c, v y s rige PC | [Q9](Q9_alcance_temporal.md) | `04_preguntas_abiertas.md` |
 | Q10 | Formato de trimestre (`2024-T1` / `2024-Q1`) | aprobada | [Q10](Q10_formato_trimestre.md) | `04_preguntas_abiertas.md` |
 | Q12 | Ingesta a Mongo (`cgi_imo`): mantener o retirar | aprobada | [Q12](Q12_ingesta_mongo.md) | `sesion1_borrador.md` (Q14/Q12) |
 | VBP | VBP solo anual vs VAB trimestral anualizado (regla 5) | aprobada | [VBP](VBP_vbp_solo_anual.md) | `sesion1_borrador.md` (Q6, hallazgo 2) |
@@ -63,10 +63,14 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | D3 | Impuestos (OINS, IPN) e impuesto inflacionario | aprobada, 26-dic (sin implementar); IVA y retenciones en O2a | [D3](D3_otros_impuestos_e_inflacion.md) | `00_contexto.md`; IMD-15 |
 | O2a | IVA y retenciones en la plusvalía (parte de D3) | aprobada (C), 23-dic (sin implementar) | [O2a](O2a_impuestos_productos_plusvalia.md) | `07_plan_feedback_pablo.md` |
 | D4 | Consumo de capital fijo | aprobada (b), 23-dic (sin implementar) | [D4](D4_consumo_capital_fijo.md) | `00_contexto.md`; IMD-23 |
+| D4b | Depreciación contenida en el ingreso mixto | aprobada (A), 26-dic (sin implementar) | [D4b](D4b_depreciacion_ingreso_mixto.md) | ficha D4 |
 | D5 | Actividades improductivas | aprobada (C), 26-dic (sin implementar) | [D5](D5_actividades_improductivas.md) | `00_contexto.md` |
+| D5b | Renglones de la apertura de la plusvalía | aprobada, 26-dic (sin implementar) | [D5b](D5b_renglones_de_la_plusvalia.md) | ficha D5 |
 | D6 | Parte de la RTA que integra v | aprobada (A), 26-dic (sin implementar) | [D6](D6_contribuciones_patronales.md) | `00_contexto.md` |
+| PC | Período de c, v y s: 2023 anual y después 2024 anual | aprobada (A), 26-dic (sin implementar) | [PC](PC_periodo_cuenta_marxista.md) | fichas Q9 y VBP |
+| E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
-Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D5 y D6 son del Hito B: el contrato no cambia hasta que se implementen.
+Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.
 
 ## Implementación
 | Ficha | Estado | Implementado en |
@@ -80,5 +84,5 @@ Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D5 y D6 son del 
 | PLA, NC, PM | aprobadas 2026-12-16 | contrato y `python/cuenta/tipos.py` (PR #12) |
 | EF | aprobada 2026-12-16 | contrato: `entre_fuentes` en base anual 2024 |
 | ST, O2a, D2, D4 | aprobadas 2026-12-23 | sin implementar (Hito B) |
-| D1b, D3, D5, D6 | aprobadas 2026-12-26 | sin implementar (Hito B) |
+| D1b, D3, D4b, D5, D5b, D6, PC | aprobadas 2026-12-26 | sin implementar (Hito B) |
 | D2 (puntos 1 y 3: D2b) | aprobada 2026-12-26 | sin implementar (Hito B, junto con D2) |
