@@ -11,6 +11,13 @@ import { MARXIAN } from '@/lib/constants/testIds'
 import { numero, porcentaje, rellenar } from '@/lib/formato-numeros'
 import { TEXTOS_CUENTA_2023 } from '@/lib/textos/cuenta2023'
 
+// Publicaciones de cada método (ficha MT).
+const FUENTES = {
+  shaikh_tonak: 'https://github.com/1crisrock/Cantillon1/blob/main/docs/hito_a/decisiones/ST_base_teorica_shaikh_tonak.md',
+  maito: 'https://www.aacademica.org/esteban.maito/7.pdf',
+  inigo_carrera: 'https://bibliotecadigital.economicas.uba.ar/bitstreams/586d99c7-7b00-426c-a068-2a20e481f374/download',
+}
+
 function Tabla({ titulo, bajada, columnas, testId, children, nota }) {
   return (
     <div className="min-w-0">
@@ -110,6 +117,29 @@ export default function Cuenta2023() {
                     <td className="py-2 pr-3 text-slate-200">{nombre}{aviso && <span className="block text-[12px] text-slate-400">{aviso}</span>}</td>
                     <td className={`${celda} pr-3 text-slate-100`}>{ver(x.por_peso_de_v)}</td>
                     <td className={`${celda} text-slate-300`}>{ver(x.billones)}</td>
+                  </tr>
+                )
+              })}
+            </Tabla>
+          </div>
+          <div className="mt-8 xl:max-w-4xl">
+            <Tabla titulo={t.metodos.titulo} bajada={t.metodos.bajada} columnas={t.metodos.columnas} nota={t.metodos.nota} testId={MARXIAN.account2023Methods}>
+              {data.metodos.map((x) => {
+                const [nombre, regla, pregunta, fuente] = t.metodos.lista[x.id]
+                return (
+                  <tr key={x.id} className="border-b border-border/40 align-top">
+                    <td className="py-2 pr-3 text-slate-200">
+                      {nombre}
+                      <span className="block text-[12px] text-slate-400">{regla}</span>
+                      <span className="block text-[12px] text-slate-400">{pregunta}</span>
+                      <a href={FUENTES[x.id]} target="_blank" rel="noopener noreferrer"
+                        className="text-[12px] text-amber-300 underline underline-offset-2 hover:text-amber-200">{fuente}</a>
+                    </td>
+                    {['pais', 'industria'].map((a, i) => (
+                      <td key={a} className={`py-2 text-right ${i ? '' : 'pr-3'} ${x[a] == null ? 'text-[12px] text-slate-400' : 'tabular whitespace-nowrap font-mono text-slate-100'}`}>
+                        {x[a] == null ? t.metodos.noCubre : pct(x[a])}
+                      </td>
+                    ))}
                   </tr>
                 )
               })}
