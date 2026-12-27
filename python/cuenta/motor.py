@@ -20,8 +20,6 @@ from .traza import Traza
 
 VALIDACION = {"estado": "validado", "periodo": "2024-T1", "motivo": "coincide con la planilla de referencia (ficha VAL, IMD-7)"}
 ALPHAS = (Decimal("0"), Decimal("0.5"), Decimal("1"))
-# El contrato no fija tolerancia para `agregacion`. Se usa la de test_c4 (1e-6 relativo). A CONFIRMAR por Pablo y Cristian.
-TOLERANCIA_AGREGACION = {"tipo": "relativa_pct", "valor": "0.0001"}
 
 
 class DefinicionError(ValueError):
@@ -125,7 +123,7 @@ class Motor:
             for madre, subs in self.aperturas.items():
                 if subs[0] in val[x]:
                     pares.append(([replace(val[x][s], rama=madre) for s in subs], [val[x][madre]]))
-        self._control("agregacion", pares, TOLERANCIA_AGREGACION)
+        self._control("agregacion", pares)
 
         if str(self.periodo) in self.c["alcance"]["capas_con_decision"]:
             trimestres = self.lector.cgi_trimestres("VAB", 2024)
@@ -135,8 +133,8 @@ class Motor:
             self._control("precios_mercado", [([val[pib][TOTAL]], [val[x][TOTAL] for x in suma_["suma"]])])
         self.controles["cobertura"] = self._control_cobertura()
 
-    def _control(self, nombre: str, pares, tolerancia: dict | None = None) -> None:
-        self.controles[nombre] = ctl.comparar(nombre, pares, tolerancia or self.c["controles"][nombre]["tolerancia"])
+    def _control(self, nombre: str, pares) -> None:
+        self.controles[nombre] = ctl.comparar(nombre, pares, self.c["controles"][nombre]["tolerancia"])
 
     def _control_cobertura(self) -> ctl.Resultado:
         """Toda rama del conjunto tiene código y correspondencia explícita en cada fuente."""

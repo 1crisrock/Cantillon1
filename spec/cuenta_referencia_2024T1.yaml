@@ -1,4 +1,4 @@
-# spec/cuenta_referencia_2024T1.yaml — BORRADOR
+# spec/cuenta_referencia_2024T1.yaml — APROBADO (ficha CIE, 27-dic-2026)
 # Fuente de verdad conceptual: Especificación v0.2. Si difieren, manda la especificación.
 # Reglas del contrato:
 #  - El motor solo ejecuta operaciones de la lista cerrada. No hay ecuaciones en texto libre.
@@ -6,7 +6,7 @@
 #  - Todo campo PENDIENTE se completa en la sesión 1 / C4. El motor se niega a arrancar con PENDIENTE.
 cuenta: referencia_2024T1
 version: "0.2"
-estado_contrato: borrador
+estado_contrato: aprobado   # ficha CIE; cualquier cambio requiere una ficha nueva
 periodo: 2024-T1            # Q10 (aprobada): formato 2024-T1 en contrato, API y UI
 alcance:                    # Q9 (aprobada): (b)
   capa_convencional: todos_los_trimestres_de_la_fuente   # 2016-T1 → 2026-T2 en cgi_323_1.csv
@@ -139,7 +139,7 @@ controles:
   carga_cgi:
     ambito: rama_y_total
     igual: [VAB, {suma: [RTA, IMB, OINS, EBE]}]
-    tolerancia: {tipo: relativa_pct, valor: 0.01}    # = IDENTITY_PCT_TOL de audit_2024q1.py; a confirmar
+    tolerancia: {tipo: relativa_pct, valor: 0.01}    # ficha CIE (aprobada)
   misma_edicion_cgi:          # ficha Q4: el archivo de D1a y el CSV de la capa convencional son la misma edición
     ambito: rama_y_total
     igual: [[RTA_mo, RTA], [IMB_mo, IMB], [VAB_mo, VAB]]   # VAB_mo: ficha PLA
@@ -159,6 +159,7 @@ controles:
     tolerancia: {tipo: absoluta_millones_ars, valor: 1}   # ficha TOL (aprobada)
   agregacion:
     igual: [{suma_ramas: conjunto}, total]
+    tolerancia: {tipo: relativa_pct, valor: 0.0001}  # ficha CIE (aprobada)
   cobertura:
     exige: [codigo_de_rama, correspondencia_explicita]
 

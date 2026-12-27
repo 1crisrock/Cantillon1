@@ -75,6 +75,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | TG | La tasa de ganancia de la industria en 2023, como rango | aprobada, 27-dic | [TG](TG_tasa_ganancia_industria_2023.md) | fichas PUB, MT y D4 |
 | COB | Cobertura de las ramas sin ingreso mixto y tolerancias contra la planilla 2024-T1 | aprobada (a), 27-dic | [COB](COB_cobertura_y_tolerancias_planilla.md) | fichas Q8 y NC; IMD-7 |
 | VAL | Validación del motor de la cuenta convencional 2024-T1 | aprobada (a), 27-dic | [VAL](VAL_motor_convencional_2024T1.md) | fichas D1a, Q8 y COB; IMD-7 |
+| CIE | Cierre del Hito A: tolerancias, contrato aprobado y aceptación | aprobada (a), 27-dic | [CIE](CIE_cierre_hito_a.md) | `test_reports/hito_a.md`; IMD-12 |
 | E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
 Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.
