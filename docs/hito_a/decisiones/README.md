@@ -57,17 +57,17 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 |---|---|---|---|---|
 | ST | Base teórica: Shaikh y Tonak (1994) | aprobada (a), 23-dic | [ST](ST_base_teorica_shaikh_tonak.md) | `00_contexto.md` (D2) |
 | D1a | Reparto convencional del ingreso mixto | aprobada (a), 17-dic: salario equivalente; α como sensibilidad | [D1a](D1a_reparto_ingreso_mixto.md) | `00_contexto.md` |
-| D1b | Ingreso de productores independientes en la cuenta marxista | aprobada (A, con tope), 26-dic (sin implementar) | [D1b](D1b_cuentapropistas_cuenta_marxista.md) | `00_contexto.md` |
-| D2 | Trabajo productivo / improductivo | aprobada, 23-dic (sin implementar); puntos 1 y 3 reemplazados por D2b | [D2](D2_trabajo_productivo.md) | `00_contexto.md`; IMD-14 |
-| D2b | Jefes, vigilancia y almacenaje fuera del personal de producción | aprobada (b), 26-dic (sin implementar) | [D2b](D2b_jefes_vigilancia_almacenaje.md) | ficha D2 |
-| D3 | Impuestos (OINS, IPN) e impuesto inflacionario | aprobada, 26-dic (sin implementar); IVA y retenciones en O2a | [D3](D3_otros_impuestos_e_inflacion.md) | `00_contexto.md`; IMD-15 |
-| O2a | IVA y retenciones en la plusvalía (parte de D3) | aprobada (C), 23-dic (sin implementar) | [O2a](O2a_impuestos_productos_plusvalia.md) | `07_plan_feedback_pablo.md` |
-| D4 | Consumo de capital fijo | aprobada (b), 23-dic (sin implementar) | [D4](D4_consumo_capital_fijo.md) | `00_contexto.md`; IMD-23 |
-| D4b | Depreciación contenida en el ingreso mixto | aprobada (A), 26-dic (sin implementar) | [D4b](D4b_depreciacion_ingreso_mixto.md) | ficha D4 |
-| D5 | Actividades improductivas | aprobada (C), 26-dic (sin implementar) | [D5](D5_actividades_improductivas.md) | `00_contexto.md` |
-| D5b | Renglones de la apertura de la plusvalía | aprobada, 26-dic (sin implementar) | [D5b](D5b_renglones_de_la_plusvalia.md) | ficha D5 |
-| D6 | Parte de la RTA que integra v | aprobada (A), 26-dic (sin implementar) | [D6](D6_contribuciones_patronales.md) | `00_contexto.md` |
-| PC | Período de c, v y s: 2023 anual y después 2024 anual | aprobada (A), 26-dic (sin implementar) | [PC](PC_periodo_cuenta_marxista.md) | fichas Q9 y VBP |
+| D1b | Ingreso de productores independientes en la cuenta marxista | aprobada (A, con tope), 26-dic (aplicada en el motor de 2023) | [D1b](D1b_cuentapropistas_cuenta_marxista.md) | `00_contexto.md` |
+| D2 | Trabajo productivo / improductivo | aprobada, 23-dic (aplicada en el motor de 2023); puntos 1 y 3 reemplazados por D2b | [D2](D2_trabajo_productivo.md) | `00_contexto.md`; IMD-14 |
+| D2b | Jefes, vigilancia y almacenaje fuera del personal de producción | aprobada (b), 26-dic (aplicada en el motor de 2023) | [D2b](D2b_jefes_vigilancia_almacenaje.md) | ficha D2 |
+| D3 | Impuestos (OINS, IPN) e impuesto inflacionario | aprobada, 26-dic (aplicada en el motor de 2023); IVA y retenciones en O2a | [D3](D3_otros_impuestos_e_inflacion.md) | `00_contexto.md`; IMD-15 |
+| O2a | IVA y retenciones en la plusvalía (parte de D3) | aprobada (C), 23-dic (aplicada en el motor de 2023) | [O2a](O2a_impuestos_productos_plusvalia.md) | `07_plan_feedback_pablo.md` |
+| D4 | Consumo de capital fijo | aprobada (b), 23-dic (aplicada en el motor de 2023) | [D4](D4_consumo_capital_fijo.md) | `00_contexto.md`; IMD-23 |
+| D4b | Depreciación contenida en el ingreso mixto | aprobada (A), 26-dic (aplicada en el motor de 2023) | [D4b](D4b_depreciacion_ingreso_mixto.md) | ficha D4 |
+| D5 | Actividades improductivas | aprobada (C), 26-dic (aplicada en el motor de 2023) | [D5](D5_actividades_improductivas.md) | `00_contexto.md` |
+| D5b | Renglones de la apertura de la plusvalía | aprobada, 26-dic (aplicada en el motor de 2023) | [D5b](D5b_renglones_de_la_plusvalia.md) | ficha D5 |
+| D6 | Parte de la RTA que integra v | aprobada (A), 26-dic (aplicada en el motor de 2023) | [D6](D6_contribuciones_patronales.md) | `00_contexto.md` |
+| PC | Período de c, v y s: 2023 anual y después 2024 anual | aprobada (A), 26-dic (2023 hecho; 2024, ver EST) | [PC](PC_periodo_cuenta_marxista.md) | fichas Q9 y VBP |
 | LV | Siete lecturas para calcular v en 2023 (salarios, cuentapropistas, tope y otras) | aprobada, 26-dic | [LV](LV_lecturas_capital_variable.md) | fichas D1a, D1b, D2 y D2b |
 | PUB | Publicar c, v, s y s/v de 2023 como experimentales | aprobada (B), 27-dic | [PUB](PUB_publicacion_experimental_2023.md) | fichas PC y LV |
 | DR | Excedente que se queda cada rama, 2023 | aprobada, 27-dic | [DR](DR_excedente_por_rama.md) | fichas PC y PUB |
@@ -77,6 +77,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | VAL | Validación del motor de la cuenta convencional 2024-T1 | aprobada (a), 27-dic | [VAL](VAL_motor_convencional_2024T1.md) | fichas D1a, Q8 y COB; IMD-7 |
 | CIE | Cierre del Hito A: tolerancias, contrato aprobado y aceptación | aprobada (a), 27-dic | [CIE](CIE_cierre_hito_a.md) | `test_reports/hito_a.md`; IMD-12 |
 | EST | La cuenta marxista de 2024 y 2025, estimada con proporciones del COU 2023 | propuesta | [EST](EST_cuenta_marxista_2024_2025.md) | fichas PC y PUB |
+| CIB | Cierre del Hito B, con salvedad | propuesta | [CIB](CIB_cierre_hito_b.md) | IMD-14, IMD-18; ficha PUB |
 | E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
 Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.
@@ -93,6 +94,6 @@ Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6
 | PLA, NC, PM | aprobadas 2026-12-16 | contrato y `python/cuenta/tipos.py` (PR #12) |
 | EF | aprobada 2026-12-16 | contrato: `entre_fuentes` en base anual 2024 |
 | PUB, DR, MT, TG | aprobadas 2026-12-27 | `python/cuenta/publicacion.py` (PR #57) |
-| ST, O2a, D2, D4 | aprobadas 2026-12-23 | sin implementar (Hito B) |
-| D1b, D3, D4b, D5, D5b, D6, PC, LV | aprobadas 2026-12-26 | motor 2023 (`python/cuenta/marxista.py`, PR #55), sin publicar |
-| D2 (puntos 1 y 3: D2b) | aprobada 2026-12-26 | sin implementar (Hito B, junto con D2) |
+| ST, O2a, D2, D4 | aprobadas 2026-12-23 | motor 2023 (`python/cuenta/marxista.py`, PR #55) |
+| D1b, D3, D4b, D5, D5b, D6, PC, LV | aprobadas 2026-12-26 | motor 2023 (`python/cuenta/marxista.py`, PR #55); publicado como experimental (ficha PUB) |
+| D2 (puntos 1 y 3: D2b) | aprobada 2026-12-26 | motor 2023 (PR #55) |
