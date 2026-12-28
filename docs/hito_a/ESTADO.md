@@ -1,10 +1,10 @@
 # Estado del Hito A
 
-**Última actualización:** 28-dic-2026. **Hito A aceptado por Pablo y Cristian** (ficha CIE, IMD-12).
+**Última actualización:** 28-dic-2026. **Hito B cerrado con salvedad por Pablo y Cristian** (ficha CIB). Hito A aceptado el 27-dic (ficha CIE, IMD-12).
 
-**En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7) y conectado a la app; c, v y s de 2023 siguen experimentales hasta su revisión humana (IMD-18).
+**En una línea:** el motor C6 está **validado para 2024-T1** (ficha VAL, IMD-7) y conectado a la app; c, v y s de 2023 siguen experimentales hasta completar su revisión humana (IMD-18).
 
-**Para decidir:** la ficha CIB (propuesta) cierra el Hito B con salvedad: revisión humana parcial de v, ninguna de c y s, y las cifras de 2023 siguen experimentales.
+**Hito B (ficha CIB):** la revisión humana de v es parcial (9 reglas confirmadas; 14 de 20 casos coinciden) y c y s no tienen ninguna. Las cifras de 2023 **siguen experimentales**; IMD-18 queda abierta.
 
 **Para decidir:** la ficha EST (propuesta) define cómo estimar y publicar c, v y s de 2024 y 2025 mientras no haya COU de esos años.
 

@@ -1,9 +1,9 @@
-# Cuenta marxista 2023 anual (Hito B; ficha PC). SIN VALIDAR: la app no publica c, v, s ni sus cocientes.
+# Cuenta marxista 2023 anual (Hito B; fichas PC y CIB). SIN VALIDAR: la app publica c, v, s y s/v solo como experimentales (ficha PUB).
 # Reglas económicas aprobadas: fichas ST, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6, O2a y PC.
 # `convenciones`: detalles de cálculo que las fichas no fijan. Se listan para revisarlos, no son decisiones teóricas.
 periodo: 2023
 unidad: millones_ars
-validacion: {estado: sin_validar, motivo: "falta la revisión humana de la lectura de las fichas"}
+validacion: {estado: sin_validar, motivo: "revisión humana parcial de v y ninguna de c y s (ficha CIB)"}
 
 fuentes:            # claves de data/congelado/manifest.json; el motor verifica cada SHA-256
   cgi: cgi_insumo_mano_obra
@@ -107,9 +107,9 @@ controles:
 convenciones:
   - {id: software, texto: "RTA, ingreso mixto y horas de software: letra K según el valor agregado, sin vivienda propia. El excedente sale del valor agregado de software en el COU."}
   - {id: reparaciones, texto: "Reparación de efectos personales: parte de la letra G según el valor agregado. En la EPH se toma la actividad 95."}
-  - {id: eph, texto: "Proporción de producción: ingreso de la ocupación principal ponderado por PONDIIO; promedio de los cuatro trimestres. Se excluyen los casos sin código de ocupación."}
+  - {id: eph, texto: "Proporción de producción: ingreso de la ocupación principal ponderado por PONDIIO; promedio de los cuatro trimestres. Se excluyen los casos sin código de ocupación y las ocupaciones sin especificar (99; ficha CIB, punto 3)."}
   - {id: edificios, texto: "Edificios privados por rama: apertura de 2024 aplicada a 2023. Software entra por su parte en la letra K."}
   - {id: maquinaria, texto: "Maquinaria sin apertura: según el valor agregado, sin vivienda propia ni agro, que ya tiene la suya."}
   - {id: insumos, texto: "c usa el consumo intermedio de las ramas productivas menos los pagos a finanzas y alquileres, que van en s (D5b)."}
 abiertas:
-  - "Compras de servicios empresariales improductivos (legales, publicidad, vigilancia) por ramas productivas: hoy quedan en c."
+  - "Compras de servicios empresariales improductivos (legales, publicidad, vigilancia) por ramas productivas: quedan en c, como simplificación conocida (ficha CIB, punto 4). Pasarlas a s requiere otra ficha."

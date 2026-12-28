@@ -133,6 +133,17 @@ def test_segundo_calculo_se_reproduce(tmp_path, contrato):
             assert x[f"v_{k}"] / total == pytest.approx(guardado[r][k], abs=1e-7), (r, k)
 
 
+def test_cib_cierra_el_hito_b_sin_sacar_el_rotulo():
+    """Ficha CIB: el Hito B se cierra con salvedad. La cuenta sigue sin validar y la app dice que la revisión humana es parcial."""
+    k = m.cargar()
+    assert k["validacion"]["estado"] == "sin_validar" and "ficha CIB" in k["validacion"]["motivo"]
+    assert "99; ficha CIB" in next(x["texto"] for x in k["convenciones"] if x["id"] == "eph")
+    assert all("ficha CIB" in x for x in k["abiertas"])
+    textos = (RAIZ / "lib/textos/cuenta2023.js").read_text(encoding="utf-8")
+    for aviso in ("el resto no tiene revisión humana. No lo cites", "the rest has had no human review. Do not cite"):
+        assert aviso in textos
+
+
 def test_chequeos_no_publica_montos(cuenta):
     salida = subprocess.run([sys.executable, "-m", "python.cuenta.chequeos"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
     doc = json.loads(salida)
