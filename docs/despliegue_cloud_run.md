@@ -103,6 +103,8 @@ gcloud builds triggers create github --name=deploy-main --region=$REGION \
 ```
 
 Desde ahí, cada merge a `main` corre `cloudbuild.yaml`: construye la imagen, la sube y publica una revisión.
+Si hay dos merges seguidos, solo publica el último commit de `main`: la publicación del más viejo se saltea y lo dice en su registro.
+Por eso, para volver a una versión anterior no sirve repetir una publicación vieja: se elige la revisión en Cloud Run o se revierte el commit.
 Para probar el trigger sin mergear nada: `gcloud builds triggers run deploy-main --region=$REGION --branch=main`.
 
 ## Dominio corto: `imdec.ai4x.work` (Firebase Hosting)

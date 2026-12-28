@@ -13,19 +13,26 @@ steps:
     args: ["push", "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$SHORT_SHA"]
   - id: deploy
     name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
-    entrypoint: gcloud
+    entrypoint: bash
     args:
-      - run
-      - deploy
-      - ${_SERVICE}
-      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$SHORT_SHA
-      - --region=${_REGION}
-      - --allow-unauthenticated
-      - --memory=1Gi
-      - --cpu=1
-      - --timeout=120
-      - --min-instances=0
-      - --max-instances=2
+      - -c
+      - |
+        # Dos merges seguidos corren a la vez y el más viejo puede terminar último: solo publica el último commit de main.
+        # Si no se puede averiguar cuál es, publica igual.
+        ultimo="$$(git ls-remote https://github.com/1crisrock/Cantillon1.git refs/heads/main | cut -f1 || true)"
+        if [ -n "$COMMIT_SHA" ] && [ -n "$$ultimo" ] && [ "$$ultimo" != "$COMMIT_SHA" ]; then
+          echo "No se publica $SHORT_SHA: main ya está en $$ultimo, que tiene su propia publicación."
+          exit 0
+        fi
+        gcloud run deploy "${_SERVICE}" \
+          --image="${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$SHORT_SHA" \
+          --region="${_REGION}" \
+          --allow-unauthenticated \
+          --memory=1Gi \
+          --cpu=1 \
+          --timeout=120 \
+          --min-instances=0 \
+          --max-instances=2
 images:
   - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/${_SERVICE}:$SHORT_SHA
 options:
