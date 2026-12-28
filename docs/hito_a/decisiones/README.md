@@ -77,7 +77,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | VAL | Validación del motor de la cuenta convencional 2024-T1 | aprobada (a), 27-dic | [VAL](VAL_motor_convencional_2024T1.md) | fichas D1a, Q8 y COB; IMD-7 |
 | CIE | Cierre del Hito A: tolerancias, contrato aprobado y aceptación | aprobada (a), 27-dic | [CIE](CIE_cierre_hito_a.md) | `test_reports/hito_a.md`; IMD-12 |
 | EST | La cuenta marxista de 2024 y 2025, estimada con proporciones del COU 2023 | propuesta | [EST](EST_cuenta_marxista_2024_2025.md) | fichas PC y PUB |
-| CIB | Cierre del Hito B, con salvedad | propuesta | [CIB](CIB_cierre_hito_b.md) | IMD-14, IMD-18; ficha PUB |
+| CIB | Cierre del Hito B, con salvedad | aprobada (a), 28-dic | [CIB](CIB_cierre_hito_b.md) | IMD-14, IMD-18; ficha PUB |
 | E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
 Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.

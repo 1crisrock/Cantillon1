@@ -1,9 +1,9 @@
 # CIB — Cierre del Hito B, con salvedad
 
-- **Estado:** propuesta
+- **Estado:** aprobada
 - **Fecha:** 2026-12-28
-- **Decidieron:** —
-- **Aprobación registrada:** —
+- **Decidieron:** Pablo, Cristian
+- **Aprobación registrada:** Cristian (2026-12-28) · Pablo (2026-12-28, transmitido por Cristian)
 
 ## Pregunta
 ¿Se cierra el Hito B (primera cuenta de c, v y s, para 2023) con la revisión humana hecha hasta ahora, y con qué límites a la vista?
@@ -31,7 +31,7 @@ nuevos. Los datos copiados del INDEC y las cuentas los comprobó una inteligenci
 - (a) Cerrar con salvedad: se aceptan los límites y las cifras siguen como «experimental».
 - (b) No cerrar hasta tener valores de referencia de c, v y s hechos por una persona.
 
-## Decisión que se propone
+## Decisión
 **Opción (a):**
 1. **Se acepta el Hito B con salvedad.** Se acepta que c y s no tienen revisión humana y que la de v es parcial.
 2. **El rótulo «Experimental» se mantiene**, con el rango y los avisos de la ficha PUB. Para sacarlo sigue haciendo falta la verificación a mano (IMD-18, que queda abierta).
@@ -47,7 +47,7 @@ nuevos. Los datos copiados del INDEC y las cuentas los comprobó una inteligenci
   punto 2 no se separa del punto 1.
 
 ## Consecuencias
-- Si se aprueba: el contrato de 2023 cita esta ficha en los puntos 3 y 4, y la app informa que hubo una revisión humana parcial. Los resultados no cambian.
+- El contrato de 2023 cita esta ficha en los puntos 3 y 4, y la app informa que hubo una revisión humana parcial. Los resultados no cambian.
 - Linear: se cierra IMD-14. IMD-18 sigue abierta y sale del Hito B.
 
 ## Qué NO decide
@@ -55,4 +55,4 @@ nuevos. Los datos copiados del INDEC y las cuentas los comprobó una inteligenci
 - La tasa de ganancia de todo el país ni la serie desde 2016.
 
 ## Implementado en
-—
+`spec/cuenta_marxista_2023.yaml`, `lib/textos/cuenta2023.js`, `lib/textos/controles.js`, `lib/textos/estudiar.js`, `lib/chat/que_falta.js`.
