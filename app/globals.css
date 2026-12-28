@@ -85,13 +85,17 @@
   .text-glow {
     text-shadow: 0 0 12px rgba(255, 176, 32, 0.5);
   }
+  /* Fija a la pantalla: con `absolute`, al bajar alargaba la página y la barra de desplazamiento se movía sola. */
   .scanline::before {
     content: '';
-    position: absolute;
+    position: fixed;
     inset: 0;
     background: linear-gradient(180deg, transparent 0%, rgba(255,176,32,0.02) 50%, transparent 100%);
     pointer-events: none;
     animation: scan 8s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scanline::before { animation: none; }
   }
   @keyframes scan {
     0% { transform: translateY(-100%); }
