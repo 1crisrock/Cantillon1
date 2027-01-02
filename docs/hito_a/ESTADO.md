@@ -413,7 +413,8 @@ compartir en español e inglés. Archivos en `public/marca/`. No cambia datos ni
 Tema nuevo en «Podés estudiar», pedido por Cristian; **falta que lo vea Pablo**. Muestra resultados contables publicados de PedidosYa (sociedades argentinas)
 y de Rappi (Colombia). No son datos del INDEC, no entran al motor y no se calcula ninguna tasa. Cifras en `lib/constants/plataformas.json`.
 - **Por cotejar a mano:** la tabla con el PDF de Delivery Hero (págs. 26 y 30) y la cifra de Rappi con la Superintendencia de Sociedades (hoy sale de la prensa).
-- **Para decidir con Pablo (no se decidió nada):** si los repartidores de apps cuentan como capital variable, y qué parte de la actividad es circulación.
+- **Decidido (2-ene-2027, ficha RP):** los repartidores de apps se cuentan como asalariados encubiertos.
+- **Para decidir con Pablo:** si el reparto a domicilio es transporte productivo o circulación, y si el criterio se extiende a la cuenta nacional.
 
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
