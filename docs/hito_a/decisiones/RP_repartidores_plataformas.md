@@ -30,5 +30,15 @@ Los repartidores de PedidosYa y Rappi figuran como independientes. ¿Cómo se cl
 - Si el criterio se extiende a la cuenta nacional. Ahí sigue valiendo D1b para todos los cuentapropistas.
 - Cómo se estiman los gastos de los repartidores.
 
+## Sensibilidad interna (no es una decisión)
+Prueba exploratoria del 2-ene-2027 sobre la cuenta experimental de 2023, por si el reparto se considerara circulación. **Las cifras no se copian acá,
+porque no son un resultado publicable.**
+- **Mecanismo:** lo que cobran los repartidores sale del capital variable y pasa a la plusvalía por el mismo monto, como el almacenaje en D2b. El valor total no cambia.
+- **Cuenta nacional:** el efecto de los repartidores de apps es chico, mucho menor que el de elegir otro método (ficha MT). Se apoya en supuestos sobre
+  cuántos son y cuánto cobran; falta verificar en qué rama y categoría los registra el INDEC.
+- **Extender el criterio a todo el transporte** sí cambiaría mucho la tasa de plusvalía: no se deduce de esta ficha.
+- **Caso de una empresa:** ahí la diferencia es de fondo. Si el reparto es productivo, los repartidores producen plusvalía y la app se apropia al menos de una parte.
+  Si es circulación, la app se queda con plusvalía producida en otro lado, y el reparto no tiene una tasa de plusvalía propia.
+
 ## Implementado en
 —
