@@ -1,0 +1,24 @@
+{
+  "anio": 2025,
+  "pedidosya": {
+    "fuente": "https://ir.deliveryhero.com/media/document/58c4a8c1-ee64-448e-b822-6770fdf3f2d5/assets/AGM_2026__Annual_Financial_Statement_2025.pdf",
+    "paginas": "26, 30, 31",
+    "consultado": "2027-01-01",
+    "unidad": "millones de euros",
+    "filas": [
+      { "id": "app", "sociedad": "Delivery Hero E-Commerce S.A.", "resultado": 6.00 },
+      { "id": "reparto", "sociedad": "Delivery Hero Logistics S.A.", "resultado": 0.54 },
+      { "id": "finanzas", "sociedad": "Delivery Hero Financial Services S.A.", "resultado": 7.10 },
+      { "id": "cocinas", "sociedad": "Delivery Hero Kitchens SAS", "resultado": 0.00 },
+      { "id": "otra", "sociedad": "Kadabra SAS", "resultado": -1.09 }
+    ]
+  },
+  "rappi_colombia": {
+    "fuente": "https://www.larepublica.co/empresas/rappi-gano-210-176-millones-en-2025-y-tuvo-utilidad-por-segundo-ano-consecutivo-4437171",
+    "consultado": "2027-01-01",
+    "unidad": "millones de pesos colombianos",
+    "ganancia_neta": 210176,
+    "ingresos": 766928,
+    "ganancia_cada_100": 27
+  }
+}

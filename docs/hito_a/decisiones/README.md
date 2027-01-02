@@ -78,6 +78,7 @@ Estado: **pendiente** (sin decidir) · **propuesta** (hay opción base, falta ap
 | CIE | Cierre del Hito A: tolerancias, contrato aprobado y aceptación | aprobada (a), 27-dic | [CIE](CIE_cierre_hito_a.md) | `test_reports/hito_a.md`; IMD-12 |
 | EST | La cuenta marxista de 2024 y 2025, estimada con proporciones del COU 2023 | propuesta | [EST](EST_cuenta_marxista_2024_2025.md) | fichas PC y PUB |
 | CIB | Cierre del Hito B, con salvedad | aprobada (a), 28-dic | [CIB](CIB_cierre_hito_b.md) | IMD-14, IMD-18; ficha PUB |
+| RP | Repartidores de plataformas en el caso de las apps | aprobada (A), 2-ene-2027 | [RP](RP_repartidores_plataformas.md) | fichas D1b, D2 y D2b |
 | E1 | Empalme de series de distintas fuentes | aprobada (A: no se empalma), 26-dic | [E1](E1_empalme_de_series.md) | IMD-17 |
 
 Los estados salen de cada ficha. ST, O2a, D1b, D2, D2b, D3, D4, D4b, D5, D5b, D6 y PC son del Hito B: el contrato no cambia hasta que se implementen.
