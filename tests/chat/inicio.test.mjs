@@ -98,6 +98,7 @@ test('caso de las apps: cifras con fuente, textos para cada fila y avisos de qu√
   assert.deepEqual(filas.map((f) => [f.id, f.resultado]), [['app', 6], ['reparto', 0.54], ['finanzas', 7.1], ['cocinas', 0], ['otra', -1.09]])
   const r = d.rappi_colombia
   assert.equal(r.ganancia_cada_100, Math.round((100 * r.ganancia_neta) / r.ingresos))
+  assert.deepEqual([(100 * 50) / 50, 100 - 40, (100 * 60) / 40], [100, 60, 150]) // ejercicio; cuentapropistas seg√∫n D1b (A)
   for (const x of [d.pedidosya, r]) assert.match(x.fuente, /^https:/)
   for (const i of IDIOMAS) {
     const t = TEXTOS_ESTUDIAR[i].temas.plataformas
