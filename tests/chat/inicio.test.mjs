@@ -74,8 +74,8 @@ test('podés estudiar: datos del motor, cuentas bien hechas, sin cifras de 2023 
     [42, 300, 15, 140, 180, 300, 10, 20])
   for (const i of IDIOMAS) {
     const { temas } = TEXTOS_ESTUDIAR[i]
-    assert.equal(Object.keys(temas).length, 7)
-    for (const id of ['ejercito', 'cvs', 'metodos', 'ganancia']) assert.match(temas[id].ejercicio, i === 'es' ? /^Con números inventados/ : /^With invented numbers/, id)
+    assert.equal(Object.keys(temas).length, 8) // siete temas y el caso de las apps de reparto
+    for (const id of ['ejercito', 'cvs', 'metodos', 'ganancia', 'plataformas']) assert.match(temas[id].ejercicio, i === 'es' ? /^Con números inventados/ : /^With invented numbers/, id)
     // Las cifras del INDEC no se escriben a mano, y las experimentales van solo en su sección.
     for (const id of Object.keys(temas)) assert.ok(!/\d[,.]\d/.test(JSON.stringify(temas[id])), id)
   }
@@ -89,4 +89,21 @@ test('podés estudiar: datos del motor, cuentas bien hechas, sin cifras de 2023 
   const fichas = [...vista.matchAll(/\$\{FICHAS\}([\w.]+)/g)].map((m) => m[1])
   assert.equal(fichas.length, 6)
   for (const f of fichas) assert.ok(existsSync(`docs/hito_a/decisiones/${f}`), f)
+})
+
+test('caso de las apps: cifras con fuente, textos para cada fila y avisos de qué no son', () => {
+  const d = JSON.parse(readFileSync('lib/constants/plataformas.json', 'utf-8'))
+  const { filas } = d.pedidosya
+  // Copiadas del balance de Delivery Hero SE, págs. 26 y 30. Si cambian, se vuelve a mirar el PDF.
+  assert.deepEqual(filas.map((f) => [f.id, f.resultado]), [['app', 6], ['reparto', 0.54], ['finanzas', 7.1], ['cocinas', 0], ['otra', -1.09]])
+  const r = d.rappi_colombia
+  assert.equal(r.ganancia_cada_100, Math.round((100 * r.ganancia_neta) / r.ingresos))
+  for (const x of [d.pedidosya, r]) assert.match(x.fuente, /^https:/)
+  for (const i of IDIOMAS) {
+    const t = TEXTOS_ESTUDIAR[i].temas.plataformas
+    assert.deepEqual(Object.keys(t.tabla.filas), filas.map((f) => f.id))
+    assert.match(t.descripcion, i === 'es' ? /no son del INDEC/ : /not INDEC figures/)
+    assert.match(t.leer, i === 'es' ? /no es plusvalía ni tasa de ganancia/ : /neither surplus value nor a rate of profit/)
+    assert.match(t.mirar, i === 'es' ? /no disponible/ : /not available/)
+  }
 })

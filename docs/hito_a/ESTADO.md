@@ -409,6 +409,12 @@ Google Cloud: `docs/estadisticas.md`. No cambia datos ni cálculos.
 Bandera roja de tres barras con c, v y s, elegida por Cristian; **falta que la vea Pablo**. Encabezado, ícono de la pestaña y del celular, e imagen para
 compartir en español e inglés. Archivos en `public/marca/`. No cambia datos ni cálculos.
 
+## Caso de las apps de reparto en Inicio (1-ene-2027)
+Tema nuevo en «Podés estudiar», pedido por Cristian; **falta que lo vea Pablo**. Muestra resultados contables publicados de PedidosYa (sociedades argentinas)
+y de Rappi (Colombia). No son datos del INDEC, no entran al motor y no se calcula ninguna tasa. Cifras en `lib/constants/plataformas.json`.
+- **Por cotejar a mano:** la tabla con el PDF de Delivery Hero (págs. 26 y 30) y la cifra de Rappi con la Superintendencia de Sociedades (hoy sale de la prensa).
+- **Para decidir con Pablo (no se decidió nada):** si los repartidores de apps cuentan como capital variable, y qué parte de la actividad es circulación.
+
 ## Decisiones económicas
 Registro: `docs/hito_a/decisiones/` (una ficha por decisión; índice en su `README.md`).
 Aprobadas: D1a (17-dic) y, para el Hito B, ST, O2a, D2 y D4 (23-dic) y D1b, D2b, D3, D4b, D5, D5b, D6, PC y E1 (26-dic). Ninguna pendiente. El motor del Hito B corre sin publicar valores (ver «Motor de c, v y s 2023»).

@@ -1,4 +1,4 @@
-// «Podés estudiar», en Inicio: siete temas en tres niveles, cada uno con pregunta, qué mirar, cómo leerlo y un ejercicio.
+// «Podés estudiar», en Inicio: siete temas en tres niveles y un caso, cada uno con pregunta, qué mirar, cómo leerlo y un ejercicio.
 // Usa <details>, como el recorrido: funciona sin JavaScript y el texto plegado llega en el HTML. Textos: lib/textos/estudiar.js.
 
 import { ArrowUpRight } from 'lucide-react'
@@ -7,6 +7,7 @@ import { ENLACE, Rico } from '@/components/Recorrido'
 import { useDashboard } from '@/lib/dashboard-context'
 import { ANCLAS } from '@/lib/anclas'
 import DATOS from '@/lib/constants/estudiar.json'
+import PLATAFORMAS from '@/lib/constants/plataformas.json'
 import { INICIO } from '@/lib/constants/testIds'
 import { numero, rellenar } from '@/lib/formato-numeros'
 import { TEXTOS_ESTUDIAR } from '@/lib/textos/estudiar'
@@ -28,9 +29,38 @@ const TEMAS = {
     metodos: { ancla: ANCLAS.metodos, lectura: `${FICHAS}MT_otros_metodos_2023.md`, experimental: true },
     ganancia: { ancla: ANCLAS.ganancia, lectura: `${FICHAS}TG_tasa_ganancia_industria_2023.md`, experimental: true },
   },
+  caso: {
+    plataformas: { url: PLATAFORMAS.pedidosya.fuente, lectura: PLATAFORMAS.rappi_colombia.fuente, filas: PLATAFORMAS.pedidosya.filas },
+  },
 }
 
 const externo = { target: '_blank', rel: 'noopener noreferrer' }
+
+// Datos publicados por una empresa, no por el INDEC: la fuente va siempre debajo.
+function TablaEmpresa({ tabla, filas, idioma }) {
+  return (
+    <div className="rounded border border-slate-800 bg-[#0e131c] p-4">
+      <table className="w-full text-left text-[15px]">
+        <caption className="mb-2 text-left font-semibold text-slate-100">{tabla.titulo}</caption>
+        <thead className="text-[14px] text-slate-400">
+          <tr>
+            <th scope="col" className="py-2 pr-4 font-normal">{tabla.columnas[0]}</th>
+            <th scope="col" className="py-2 text-right font-normal">{tabla.columnas[1]}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr key={f.id} className="border-t border-slate-800">
+              <th scope="row" className="py-2 pr-4 font-normal text-slate-100">{tabla.filas[f.id]}<span className="block text-[13px] text-slate-400">{f.sociedad}</span></th>
+              <td className="py-2 text-right tabular-nums text-slate-100">{numero(f.resultado, idioma, 2)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-3 text-[14px] text-slate-400">{tabla.nota}</p>
+    </div>
+  )
+}
 
 function Tema({ id, tema, destino, t, idioma, dato }) {
   const r = t.rotulos
@@ -48,10 +78,11 @@ function Tema({ id, tema, destino, t, idioma, dato }) {
         <span aria-hidden="true" className="text-[22px] text-slate-400 transition-transform group-open:rotate-45">+</span>
       </summary>
       <div className="max-w-[760px] space-y-5 pb-8 pt-1 text-[16px] text-slate-300">
-        <p>{tema.descripcion}</p>
+        <p><Rico>{tema.descripcion}</Rico></p>
+        {tema.tabla && <TablaEmpresa tabla={tema.tabla} filas={destino.filas} idioma={idioma} />}
         <div>
           <h5 className="font-semibold text-slate-100">{r.mirar}</h5>
-          <p className="mt-1">{tema.mirar}</p>
+          <p className="mt-1"><Rico>{dato(tema.mirar)}</Rico></p>
           <a href={destino.url ?? `${rutaVista('marxian', idioma)}#${destino.ancla}`} {...externo} data-testid={`${INICIO.topicLink}-${id}`}
             className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded border border-amber-700/70 px-4 text-[15px] font-medium text-amber-300 hover:bg-amber-500/10">
             {tema.enlace} <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -88,6 +119,7 @@ export default function Estudiar() {
   const valores = {
     antes: n(reparto.antes[1]), despues: n(reparto.despues[1]),
     salarial: n(ajustada.salarial), ajustada: n(ajustada.ajustada), mixto: n(ajustada.mixto), puntos: ajustada.puntos,
+    rappi: PLATAFORMAS.rappi_colombia.ganancia_cada_100,
   }
   return (
     <>
